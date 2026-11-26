@@ -179,9 +179,8 @@ export const Admin: React.FC = () => {
     setAuthenticating(true);
     setAuthError(null);
     try {
-      const expectedEnvKey = ((import.meta as any).env?.VITE_ADMIN_PASSWORD || '').trim();
-      const isKnownFounderKey = candidate === 'sn@admin2026' || (expectedEnvKey && candidate === expectedEnvKey);
-
+      // The server is the only judge of the key. The browser bundle must
+      // never contain or compare against the admin password.
       let isApiAuthorized = false;
       try {
         const res = await fetch(getApiUrl('/api/data?resource=leads'), {
@@ -192,10 +191,11 @@ export const Admin: React.FC = () => {
         });
         if (res.ok) isApiAuthorized = true;
       } catch (_) {
-        // Fall back to founder key validation if API network/CORS fails
+        setAuthError('Could not reach the server. Please try again.');
+        return;
       }
 
-      if (isKnownFounderKey || isApiAuthorized) {
+      if (isApiAuthorized) {
         sessionStorage.setItem('sn_admin_key', candidate);
         setAdminKey(candidate);
         setKeyInput('');
@@ -306,8 +306,7 @@ export const Admin: React.FC = () => {
         leadsRes, fitRes, postsRes, scriptsRes, queueRes, mentionsRes, teamRes, blogsRes
       ] = await Promise.all([
         fetch(getApiUrl('/api/data?resource=leads'), { headers: authHeaders }).then(r => {
-          const expectedKey = ((import.meta as any).env?.VITE_ADMIN_PASSWORD || '').trim();
-          if (r.status === 401 && adminKey !== 'sn@admin2026' && adminKey !== expectedKey) {
+          if (r.status === 401) {
             sessionStorage.removeItem('sn_admin_key');
             setAdminKey('');
           }

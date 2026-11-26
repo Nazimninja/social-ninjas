@@ -8,7 +8,9 @@ const KV_URL   = process.env.KV_REST_API_URL;
 const KV_TOKEN = process.env.KV_REST_API_TOKEN;
 
 // ── Admin Auth Helper ─────────────────────────────────────────────────
-const ADMIN_KEY = process.env.ADMIN_API_KEY || process.env.ADMIN_PASSWORD || process.env.VITE_ADMIN_PASSWORD || 'sn@admin2026';
+// Server-only secret. Never add a hardcoded fallback or a VITE_ variable here:
+// this repo is public and VITE_ values are bundled into the browser JS.
+const ADMIN_KEY = process.env.ADMIN_API_KEY || process.env.ADMIN_PASSWORD || '';
 
 function isAuthorizedAdmin(req) {
   if (!ADMIN_KEY) {

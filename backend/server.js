@@ -135,7 +135,7 @@ app.post('/api/chat', async (req, res) => {
 // ─────────────────────────────────────────────────────────────────
 // UNIFIED /api/data — blogs, leads, scripts
 // ─────────────────────────────────────────────────────────────────
-const ADMIN_KEY = process.env.ADMIN_API_KEY || process.env.ADMIN_PASSWORD || process.env.VITE_ADMIN_PASSWORD || 'sn@admin2026';
+const ADMIN_KEY = process.env.ADMIN_API_KEY || process.env.ADMIN_PASSWORD || '';
 
 function isAuthorizedAdmin(req) {
     if (!ADMIN_KEY) return false;
