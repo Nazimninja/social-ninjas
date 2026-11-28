@@ -41,10 +41,11 @@ export async function onRequest(context) {
 
   let response = await next();
 
-  // If asset was not found (404) and this is a page navigation request (no file extension),
-  // fallback to /index.html so React Router SPA handles client-side routing
+  // Unknown page URLs get the real 404 page with a 404 status (a 200 here is a "soft 404" to Google).
+  // Every public page is prerendered to a static file, so only true misses land here.
   if (response.status === 404 && !/\.[a-zA-Z0-9]+$/.test(cleanPath)) {
-    response = await context.env.ASSETS.fetch(new URL('/index.html', request.url));
+    const notFound = await context.env.ASSETS.fetch(new URL('/404', request.url));
+    return new Response(notFound.body, { status: 404, headers: notFound.headers });
   }
 
   // Only process HTML document responses
@@ -52,8 +53,9 @@ export async function onRequest(context) {
   if (!contentType.includes('text/html')) {
     return response;
   }
-  // Clean canonical URL without any query string or hash
-  const canonicalUrl = `${url.origin}${cleanPath}`;
+  // Clean canonical URL (no query/hash) in the trailing-slash form Cloudflare serves
+  // directory pages at; /route 308-redirects to /route/, so the canonical must be /route/.
+  const canonicalUrl = `${url.origin}${cleanPath === '/' || /\.[a-zA-Z0-9]+$/.test(cleanPath) ? cleanPath : `${cleanPath}/`}`;
 
   // Clone headers to inject Google/RFC compliant canonical Link header
   const newHeaders = new Headers(response.headers);
