@@ -1781,7 +1781,8 @@ function prerenderRoute(route, metadata, contentBodyHtml) {
     fs.mkdirSync(targetDir, { recursive: true });
   }
 
-  const url = route ? `https://socialninjas.in/${route}` : 'https://socialninjas.in/';
+  // Trailing slash: Cloudflare Pages serves dir/index.html at /route/ and 308-redirects /route there.
+  const url = route ? `https://socialninjas.in/${route}/` : 'https://socialninjas.in/';
   
   let html = template;
   
@@ -2406,7 +2407,8 @@ function generateSitemap(posts) {
   xml += '        http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">\n\n';
 
   allEntries.forEach(entry => {
-    xml += `  <url><loc>${entry.loc}</loc><lastmod>${entry.lastmod}</lastmod><changefreq>${entry.changefreq}</changefreq><priority>${entry.priority}</priority></url>\n`;
+    const loc = entry.loc.endsWith('/') ? entry.loc : `${entry.loc}/`;
+    xml += `  <url><loc>${loc}</loc><lastmod>${entry.lastmod}</lastmod><changefreq>${entry.changefreq}</changefreq><priority>${entry.priority}</priority></url>\n`;
   });
 
   xml += '\n</urlset>\n';

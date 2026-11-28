@@ -12,4 +12,18 @@
 /standalone-crm /admin 301
 /standalone-crm/ /admin 301
 /api/* https://social-ninjas-main.vercel.app/api/:splat 200
-/* /index.html 200
+# SPA fallback only for real app routes. Prerendered pages are served as static files first;
+# any other unknown URL falls through to 404.html with a true 404 status (no soft 404s).
+/admin /index.html 200
+/admin/* /index.html 200
+/app /index.html 200
+/app/* /index.html 200
+/services/* /index.html 200
+/ai-products/* /index.html 200
+/blog/* /index.html 200
+/case-studies/* /index.html 200
+/tools/* /index.html 200
+/promo/* /index.html 200
+/reels /samples 301
+/portfolio/reels /samples 301
+/samples /index.html 200
