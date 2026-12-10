@@ -79,13 +79,14 @@ export async function onRequestPost(context) {
     const env = context.env || {};
     const body = await context.request.json().catch(() => ({}));
     
+    const clip = (v, n) => String(v || '').trim().slice(0, n);
     const lead = {
-      name: (body.name || '').trim(),
-      email: (body.email || '').trim(),
-      phone: (body.phone || '').trim(),
-      budget: (body.budget || 'Unspecified').trim(),
-      goals: (body.goals || body.message || 'Growth & scale').trim(),
-      source: body.source || 'socialninjas.in/contact'
+      name: clip(body.name, 120),
+      email: clip(body.email, 200),
+      phone: clip(body.phone, 40),
+      budget: clip(body.budget, 60) || 'Unspecified',
+      goals: clip(body.goals || body.message, 2000) || 'Growth & scale',
+      source: clip(body.source, 80) || 'socialninjas.in/contact'
     };
 
     if (!lead.name && !lead.email) {
@@ -109,6 +110,7 @@ export async function onRequestPost(context) {
 
     try {
       const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        signal: AbortSignal.timeout(8000),
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -165,37 +167,61 @@ Service: ${aiAnalysis.recommended_service}
 Summary: ${aiAnalysis.executive_summary}
 Pitch Script: ${aiAnalysis.pitch_script}`;
 
+    // Leads are saved here, server-side, with the service key. The browser's
+    // anon key can no longer write to `leads` (RLS lockdown, Oct 2026), so a
+    // client-side insert silently fails.
+    const dbHeaders = {
+      'apikey': supabaseKey,
+      'Authorization': `Bearer ${supabaseKey}`,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=minimal'
+    };
+    const status = aiAnalysis.priority === 'HIGH' ? 'HOT INBOUND' : 'NEW INBOUND';
+    let saved = false;
+    let leadId = body.lead_id ? clip(body.lead_id, 80) : `lead_${Date.now()}`;
     try {
-      if (body.lead_id) {
-        await fetch(`${supabaseUrl}/rest/v1/leads?id=eq.${body.lead_id}`, {
-          method: 'PATCH',
-          headers: {
-            'apikey': supabaseKey,
-            'Authorization': `Bearer ${supabaseKey}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            follow_up_notes: formattedNotes,
-            status: aiAnalysis.priority === 'HIGH' ? 'Hot Inbound' : 'New Inbound'
+      const res = body.lead_id
+        ? await fetch(`${supabaseUrl}/rest/v1/leads?id=eq.${encodeURIComponent(leadId)}`, {
+            method: 'PATCH',
+            headers: dbHeaders,
+            body: JSON.stringify({ follow_up_notes: formattedNotes, status })
           })
-        });
-      }
+        : await fetch(`${supabaseUrl}/rest/v1/leads`, {
+            method: 'POST',
+            headers: dbHeaders,
+            body: JSON.stringify({
+              id: leadId,
+              name: lead.name,
+              email: lead.email || null,
+              phone: lead.phone || null,
+              message: `[Budget: ${lead.budget}] ${lead.goals}`,
+              source: lead.source,
+              status,
+              follow_up_notes: formattedNotes
+            })
+          });
+      saved = res.ok;
+      if (!res.ok) console.warn('Supabase lead save failed:', res.status, await res.text());
     } catch (dbErr) {
-      console.warn('Supabase lead update error:', dbErr.message);
+      console.warn('Supabase lead save error:', dbErr.message);
     }
 
-    // 3. Optional: Dispatch Telegram Alert to Nazim's phone if configured
+    // 3. Telegram alert to Nazim's phone (plain text: lead text can break Markdown)
     const telegramToken = env.TELEGRAM_BOT_TOKEN;
     const telegramChatId = env.TELEGRAM_CHAT_ID;
     if (telegramToken && telegramChatId) {
       try {
-        const text = `🚨 *J.A.R.V.I.S. Inbound Alert* 🚨\n\n` +
-          `*Name:* ${lead.name}\n` +
-          `*Budget:* ${lead.budget}\n` +
-          `*Phone:* ${lead.phone || 'N/A'}\n` +
-          `*Priority:* *${aiAnalysis.priority}*\n\n` +
-          `*Brief:* ${aiAnalysis.executive_summary}\n\n` +
-          `*WhatsApp Pitch:* \n\`${aiAnalysis.pitch_script}\``;
+        const text = `🚨 New website lead (${aiAnalysis.priority})\n\n` +
+          `Name: ${lead.name || 'N/A'}\n` +
+          `Email: ${lead.email || 'N/A'}\n` +
+          `Phone: ${lead.phone || 'N/A'}\n` +
+          `Budget: ${lead.budget}\n` +
+          `Source: ${lead.source}\n\n` +
+          `Wants: ${lead.goals.slice(0, 600)}\n\n` +
+          `Brief: ${aiAnalysis.executive_summary}\n\n` +
+          `Suggested reply: ${aiAnalysis.pitch_script}\n\n` +
+          (saved ? `Saved in CRM as ${leadId}.` : `⚠️ NOT saved in CRM. Copy is in info@ email.`) +
+          `\nReply within 1 hour.`;
 
         await fetch(`https://api.telegram.org/bot${telegramToken}/sendMessage`, {
           method: 'POST',
@@ -203,7 +229,7 @@ Pitch Script: ${aiAnalysis.pitch_script}`;
           body: JSON.stringify({
             chat_id: telegramChatId,
             text,
-            parse_mode: 'Markdown'
+            disable_web_page_preview: true
           })
         });
       } catch (tgErr) {
@@ -262,6 +288,8 @@ Pitch Script: ${aiAnalysis.pitch_script}`;
 
     return new Response(JSON.stringify({
       success: true,
+      saved,
+      lead_id: saved ? leadId : null,
       analysis: aiAnalysis,
       timestamp: new Date().toISOString()
     }), {

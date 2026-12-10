@@ -5,7 +5,6 @@ import SEO from '../components/SEO';
 import SpotlightCard from '../components/SpotlightCard';
 import AuroraBackground from '../components/AuroraBackground';
 import ShinyButton from '../components/ShinyButton';
-import { supabase } from './supabase';
 
 const PRODUCT_NAMES: Record<string, string> = {
   'ai-sales-agent': 'AI Sales Agent (Waitlist / Early Access)',
@@ -177,23 +176,9 @@ const Contact: React.FC = () => {
                     setIsSubmitting(true);
                     setErrorMessage(null);
 
-                    const payload = {
-                      name: fullName.trim(),
-                      email: email.trim(),
-                      phone: phone.trim() || null,
-                      company: goals ? goals.substring(0, 100) : null,
-                      message: `[Budget: ${budget}] ${goals}`.trim(),
-                      source: productKey ? `waitlist-${productKey}` : 'main-contact-page',
-                      status: 'new'
-                    };
-
                     try {
-                      // 1. Insert lead directly into Supabase CRM
-                      try {
-                        await supabase.from('leads').insert([payload]);
-                      } catch (sbErr) {
-                        console.warn('Supabase lead insert note:', sbErr);
-                      }
+                      // 1. The lead is saved to the CRM server-side by /api/jarvis
+                      //    (step 3). The browser's anon key cannot write to `leads`.
 
                       // 2. Send instant email notification via FormSubmit
                       try {
