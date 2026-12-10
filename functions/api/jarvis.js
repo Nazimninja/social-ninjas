@@ -25,9 +25,27 @@ export async function onRequestOptions() {
   return new Response(null, { headers: CORS_HEADERS });
 }
 
+// Constant-time string compare for the admin key.
+function safeEqual(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
 export async function onRequestGet(context) {
   try {
     const env = context.env || {};
+    // The briefing contains lead names, emails and phones: admin only.
+    const adminKey = env.ADMIN_API_KEY || env.ADMIN_PASSWORD || '';
+    const auth = context.request.headers.get('authorization') || '';
+    const given = context.request.headers.get('x-admin-key') || (auth.startsWith('Bearer ') ? auth.slice(7).trim() : '');
+    if (!safeEqual(given, adminKey)) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' }
+      });
+    }
     const supabaseUrl = env.SUPABASE_CRM_URL || env.SUPABASE_URL || DEFAULT_SUPABASE_URL;
     const supabaseKey = env.SUPABASE_CRM_SERVICE_KEY || env.SUPABASE_SERVICE_ROLE_KEY || DEFAULT_SUPABASE_KEY;
 
@@ -256,11 +274,11 @@ Pitch Script: ${aiAnalysis.pitch_script}`;
 
     // 5. Direct WhatsApp Alert to Nazim via Evolution API (Live on Railway)
     const evoApiUrl = env.EVOLUTION_API_URL || 'https://evolution-api-production-b3d9.up.railway.app';
-    const evoApiKey = env.EVOLUTION_API_KEY || 'NinjaFitSecret2026';
+    const evoApiKey = env.EVOLUTION_API_KEY || '';
     const evoInstance = env.EVOLUTION_INSTANCE || 'fitninja';
     const adminPhone = env.ADMIN_WHATSAPP_NUMBER || '918147757479';
 
-    try {
+    if (evoApiKey) try {
       const waAlert = `🚨 *J.A.R.V.I.S. Inbound Lead Alert* 🚨\n\n` +
         `👤 *Name:* ${lead.name}\n` +
         `💰 *Budget:* ${lead.budget}\n` +

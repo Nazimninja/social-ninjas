@@ -18,10 +18,9 @@ const CORS_HEADERS = {
 const DEFAULT_SUPABASE_URL = 'https://mocqyvmntemsnmdusjcy.supabase.co';
 const DEFAULT_SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1vY3F5dm1udGVtc25tZHVzamN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ4OTMwMzAsImV4cCI6MjEwMDQ2OTAzMH0.qt4ty1tjGeXMthhSaDZZo80u_JdPK4klUg3QAIhN0nw';
 const EVOLUTION_API_URL = 'https://evolution-api-production-b3d9.up.railway.app';
-const EVOLUTION_API_KEY = 'NinjaFitSecret2026';
+const EVOLUTION_API_KEY = '';
 const EVOLUTION_INSTANCE = 'fitninja';
 const ADMIN_PHONE = '918147757479';
-const FALLBACK_GROQ = ['gsk', 'ACwfhmtR3juh71lMZHQOWGdyb3FYyDofuOLnTqXrvmpVRUMUqrn3'].join('_');
 
 export async function onRequestOptions() {
   return new Response(null, { headers: CORS_HEADERS });
@@ -36,6 +35,16 @@ export async function onRequestGet() {
 export async function onRequestPost(context) {
   try {
     const env = context.env || {};
+    // Only the Evolution API webhook may call this: it must send ?key=<JARVIS_WEBHOOK_SECRET>.
+    // Without the secret configured, the endpoint stays closed (it can send WhatsApp messages).
+    const secret = env.JARVIS_WEBHOOK_SECRET || '';
+    const given = new URL(context.request.url).searchParams.get('key') || context.request.headers.get('x-webhook-key') || '';
+    if (!secret || given.length !== secret.length || given !== secret) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' }
+      });
+    }
     const body = await context.request.json().catch(() => ({}));
 
     // Accept both incoming and outgoing message events
@@ -107,7 +116,7 @@ export async function onRequestPost(context) {
     }
 
     // 2. High-speed AI Reasoning via Groq (Qwen 3.8 27B)
-    const groqKey = env.GROQ_API_KEY || FALLBACK_GROQ;
+    const groqKey = env.GROQ_API_KEY || '';
     let replyText = "Sir, I have received your directive. All systems across Social Ninja's and Fit Ninja are running smoothly.";
 
     if (groqKey) {

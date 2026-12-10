@@ -589,7 +589,7 @@ Source: ${lead.source}`
 
         // Direct WhatsApp Alert to Nazim via Evolution API (Live on Railway)
         const evoApiUrl = process.env.EVOLUTION_API_URL || 'https://evolution-api-production-b3d9.up.railway.app';
-        const evoApiKey = process.env.EVOLUTION_API_KEY || 'NinjaFitSecret2026';
+        const evoApiKey = process.env.EVOLUTION_API_KEY || '';
         const evoInstance = process.env.EVOLUTION_INSTANCE || 'fitninja';
         const adminPhone = process.env.ADMIN_WHATSAPP_NUMBER || '918147757479';
 
@@ -711,7 +711,7 @@ BEHAVIORAL DIRECTIVES:
 
         // Send reply back via Evolution API
         const evoApiUrl = process.env.EVOLUTION_API_URL || 'https://evolution-api-production-b3d9.up.railway.app';
-        const evoApiKey = process.env.EVOLUTION_API_KEY || 'NinjaFitSecret2026';
+        const evoApiKey = process.env.EVOLUTION_API_KEY || '';
         const evoInstance = process.env.EVOLUTION_INSTANCE || 'fitninja';
 
         await fetch(`${evoApiUrl}/message/sendText/${evoInstance}`, {
