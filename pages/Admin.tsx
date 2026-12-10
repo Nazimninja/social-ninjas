@@ -12,6 +12,7 @@ import {
 import SEO from '../components/SEO';
 import { supabase } from './supabase';
 import { getApiUrl } from '../services/api';
+import HQWorkspace from './admin/HQ';
 
 // ── Multi-Brand Ecosystem Configuration ──────────────────────────────
 const PROFILES = [
@@ -216,6 +217,7 @@ export const Admin: React.FC = () => {
 
   // ── Navigation & Global States ──────────────────────────────────────
   const [activeTab, setActiveTab] = useState<string>('tasks');
+  const [hqMode, setHqMode] = useState<boolean>(true);
   const [userRole, setUserRole] = useState<string>('founder');
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(true);
@@ -866,6 +868,17 @@ export const Admin: React.FC = () => {
     );
   }
 
+  if (hqMode) {
+    return (
+      <HQWorkspace
+        adminKey={adminKey}
+        onLogout={handleLogout}
+        onOpenLegacy={(t) => { setActiveTab(t); setHqMode(false); }}
+        legacyTabs={ALL_TABS.map(t => ({ id: t.id, label: t.label }))}
+      />
+    );
+  }
+
   return (
     <div data-lenis-prevent="true" className="min-h-screen bg-[#06080e] text-slate-100 font-sans selection:bg-brand-primary/30 antialiased pb-28">
       <SEO title="Social Ninja's | Agency Command Deck" description="Executive Operations Dashboard" />
@@ -929,6 +942,13 @@ export const Admin: React.FC = () => {
               className="bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm active:scale-95"
             >
               <UserPlus size={14} /> <span className="hidden sm:inline">+ Add Lead</span>
+            </button>
+
+            <button
+              onClick={() => setHqMode(true)}
+              className="bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5"
+            >
+              ← Back to HQ
             </button>
 
             <button

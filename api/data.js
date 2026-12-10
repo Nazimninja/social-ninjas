@@ -390,5 +390,86 @@ export default async function handler(req, res) {
     }
   }
 
+  // ── HQ WORKSPACE (admin only): post queue, agency clients, daily checklist ──
+  if (['queue', 'clients', 'tasklog'].includes(resource)) {
+    if (!isAuthorizedAdmin(req)) {
+      return res.status(401).json({ error: 'Unauthorized: Admin authentication required' });
+    }
+    if (!CRM_KEY) return res.status(500).json({ error: 'CRM key not configured' });
+    const H = { apikey: CRM_KEY, Authorization: `Bearer ${CRM_KEY}`, 'Content-Type': 'application/json' };
+    const rest = (path, init = {}) => fetch(`${CRM_URL}/rest/v1/${path}`, { ...init, headers: { ...H, ...(init.headers || {}) } });
+    const isoDay = /^\d{4}-\d{2}-\d{2}$/;
+    const body = req.body || {};
+
+    if (resource === 'queue') {
+      if (req.method === 'GET') {
+        const from = new Date(req.query.from || Date.now() - 86400000);
+        const to = new Date(req.query.to || Date.now() + 8 * 86400000);
+        if (isNaN(from) || isNaN(to)) return res.status(400).json({ error: 'bad range' });
+        const sel = 'id,brand_id,scheduled_at,media_type,caption,title,platforms,status,post_deliveries(platform,status,post_url,error)';
+        const r = await rest(`content_posts?select=${sel}&scheduled_at=gte.${from.toISOString()}&scheduled_at=lt.${to.toISOString()}&status=neq.cancelled&order=scheduled_at.asc`);
+        if (!r.ok) return res.status(500).json({ error: await r.text() });
+        return res.json(await r.json());
+      }
+      if (req.method === 'PATCH') {
+        // Pause (draft) or resume (scheduled) a post that hasn't started publishing.
+        const next = body.status;
+        if (!id || !['draft', 'scheduled'].includes(next)) return res.status(400).json({ error: 'id and status draft|scheduled required' });
+        const r = await rest(`content_posts?id=eq.${encodeURIComponent(id)}&status=in.(draft,scheduled)`, {
+          method: 'PATCH', headers: { Prefer: 'return=representation' },
+          body: JSON.stringify({ status: next, updated_at: new Date().toISOString() })
+        });
+        const rows = r.ok ? await r.json() : [];
+        if (!rows.length) return res.status(409).json({ error: 'Post is already publishing or done' });
+        return res.json({ success: true, post: rows[0] });
+      }
+    }
+
+    if (resource === 'clients') {
+      const fields = ['brand_name', 'niche', 'email', 'phone', 'plan', 'plan_name', 'payment_status', 'active', 'join_date', 'next_follow_up', 'notes'];
+      const pick = () => Object.fromEntries(fields.filter(f => body[f] !== undefined).map(f => [f, body[f]]));
+      if (req.method === 'GET') {
+        const r = await rest('content_studio_clients?select=*&source=eq.agency&order=created_at.desc');
+        return r.ok ? res.json(await r.json()) : res.status(500).json({ error: await r.text() });
+      }
+      if (req.method === 'POST') {
+        if (!body.brand_name) return res.status(400).json({ error: 'brand_name required' });
+        const row = { id: `client_${Date.now()}`, source: 'agency', active: true, ...pick() };
+        if (!row.email) row.email = `no-email+${row.id}@socialninjas.in`; // column is NOT NULL and UNIQUE
+        const r = await rest('content_studio_clients', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(row) });
+        return r.ok ? res.status(201).json((await r.json())[0]) : res.status(500).json({ error: await r.text() });
+      }
+      if (req.method === 'PATCH') {
+        if (!id) return res.status(400).json({ error: 'id required' });
+        const r = await rest(`content_studio_clients?id=eq.${encodeURIComponent(id)}&source=eq.agency`, {
+          method: 'PATCH', headers: { Prefer: 'return=representation' },
+          body: JSON.stringify({ ...pick(), updated_at: new Date().toISOString() })
+        });
+        return r.ok ? res.json((await r.json())[0] || {}) : res.status(500).json({ error: await r.text() });
+      }
+    }
+
+    if (resource === 'tasklog') {
+      if (req.method === 'GET') {
+        const day = String(req.query.day || '');
+        if (!isoDay.test(day)) return res.status(400).json({ error: 'day=YYYY-MM-DD required' });
+        const r = await rest(`task_log?select=task_id,completed_at&day_key=eq.${day}`);
+        return r.ok ? res.json(await r.json()) : res.status(500).json({ error: await r.text() });
+      }
+      if (req.method === 'POST') {
+        const day = String(body.day || '');
+        const task = String(body.task_id || '').slice(0, 80);
+        if (!isoDay.test(day) || !task) return res.status(400).json({ error: 'day and task_id required' });
+        await rest(`task_log?day_key=eq.${day}&task_id=eq.${encodeURIComponent(task)}`, { method: 'DELETE' });
+        if (body.done) {
+          const r = await rest('task_log', { method: 'POST', body: JSON.stringify({ task_id: task, day_key: day, completed_at: new Date().toISOString() }) });
+          if (!r.ok) return res.status(500).json({ error: await r.text() });
+        }
+        return res.json({ success: true });
+      }
+    }
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
   return res.status(404).json({ error: 'Unknown resource' });
 }
