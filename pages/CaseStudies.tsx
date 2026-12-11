@@ -9,7 +9,7 @@ import { caseStudies } from '../data/caseStudies';
 
 const CaseStudies: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState('All');
-  const categories = ['All', 'E-Commerce', 'B2B Lead Gen', 'App Growth', 'High-Ticket Healthcare', 'Enterprise Outbound', 'Local Business'];
+  const categories = ['All', 'Automotive', 'Sample Playbook'];
 
   const filteredStudies = activeCategory === 'All'
     ? caseStudies
@@ -18,24 +18,24 @@ const CaseStudies: React.FC = () => {
   return (
     <div className="page-wrap bg-[#07090e] text-white">
       <SEO
-        title="Case Studies | Real Client Growth Results"
-        description="Real growth results from Social Ninja's clients — ROAS, lead volume and revenue outcomes from AI automation and performance marketing."
+        title="Case Studies & Playbooks | Social Ninja's"
+        description="A real client result (12 luxury cars sold in 90 days from Instagram) plus sample playbooks showing how we approach D2C and restaurant growth."
       />
 
       {/* HERO */}
       <AuroraBackground className="pt-36 pb-20 border-b border-neutral-800/80">
         <div className="max-w-5xl mx-auto px-4 text-center space-y-6">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#1F4B99]/15 border border-[#1F4B99]/30 text-[#38bdf8] text-xs font-bold uppercase tracking-wider">
-            <Zap size={12} /> Proven Track Record
+            <Zap size={12} /> Real Results
           </div>
           <h1 className="text-4xl sm:text-6xl font-black tracking-tight leading-tight animate-text-shimmer text-white">
-            Client Results & Case Studies
+            Case Studies & Playbooks
           </h1>
           <p className="text-xl sm:text-2xl font-bold text-[#38bdf8] tracking-tight">
-            We let the data do the talking.
+            Real numbers. Clearly labelled playbooks.
           </p>
           <p className="text-sm sm:text-base text-neutral-400 max-w-2xl mx-auto leading-relaxed">
-            No fluff. No vanity metrics. Just engineered growth systems that print revenue for our partners.
+            Client results come from the client's own ad accounts and Instagram analytics. Pages marked "Sample Playbook" show how we would approach a brand, not results we've delivered.
           </p>
         </div>
       </AuroraBackground>
@@ -44,10 +44,10 @@ const CaseStudies: React.FC = () => {
       <section className="py-12 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Ad Spend Managed', value: '$50M+' },
-            { label: 'Avg. ROAS', value: '4.5x' },
-            { label: 'Client Retention', value: '97%' },
-            { label: 'Global Presence', value: 'Worldwide' },
+            { label: 'Luxury Cars Sold in 90 Days', value: '12' },
+            { label: 'Instagram Reach Growth', value: '5.4x' },
+            { label: 'Cost per Verified Lead', value: '~$0.41' },
+            { label: 'Shares Growth', value: '8.9x' },
           ].map((stat, i) => (
             <SpotlightCard key={i} className="p-6 bg-[#0e121d] border border-neutral-800 text-center hover:border-[#1F4B99]/30 transition-colors duration-300">
               <p className="text-2xl md:text-3xl font-black text-white mb-1">{stat.value}</p>
@@ -91,12 +91,15 @@ const CaseStudies: React.FC = () => {
                     {study.logo && (
                       <img src={study.logo} alt={study.client} className="h-10 w-auto object-contain brightness-0 invert opacity-80" />
                     )}
-                    <div className="h-4 w-px bg-neutral-700" />
+                    {study.logo && <div className="h-4 w-px bg-neutral-700" />}
                     <span className="text-[#4281f5] text-xs font-bold uppercase tracking-widest">{study.category}</span>
+                    {study.isSample && (
+                      <span className="text-amber-300 text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-amber-400/10 border border-amber-400/25">Not a client result</span>
+                    )}
                   </div>
 
                   <h2 className="text-2xl md:text-3xl font-black text-white mb-6 leading-tight">
-                    {study.client}: <span className="text-neutral-400 font-medium">{study.metricLabel}</span>
+                    {study.client}: <span className="text-neutral-400 font-medium">{study.isSample ? `${study.mainMetric}-${study.metricLabel}` : study.metricLabel}</span>
                   </h2>
 
                   <div className="space-y-5 mb-8">
@@ -140,7 +143,7 @@ const CaseStudies: React.FC = () => {
                 <div className="bg-[#0b0e17] border border-neutral-800 rounded-2xl p-8 mb-5 hover:border-neutral-700 transition-colors duration-300">
                   <div className="flex justify-between items-start mb-6">
                     <div>
-                      <p className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest mb-1">Primary Outcome</p>
+                      <p className="text-[10px] font-bold text-neutral-500 uppercase tracking-widest mb-1">{study.isSample ? 'Playbook' : 'Primary Outcome'}</p>
                       <p className="text-5xl md:text-6xl font-black text-white">{study.mainMetric}</p>
                     </div>
                     <div className="p-3 rounded-xl bg-[#1F4B99]/15 border border-[#1F4B99]/25 text-[#4281f5]">

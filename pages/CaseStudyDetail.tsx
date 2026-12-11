@@ -49,10 +49,14 @@ const CaseStudyDetail: React.FC = () => {
   const currentIndex = caseStudies.findIndex(s => s.id === study.id);
   const nextStudy = caseStudies[(currentIndex + 1) % caseStudies.length];
 
+  const headline = study.isSample
+    ? `Sample Playbook: ${study.mainMetric}-${study.metricLabel}`
+    : `How We Scaled ${study.client}: ${study.mainMetric} ${study.metricLabel}`;
+
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": `How We Scaled ${study.client}: ${study.mainMetric} ${study.metricLabel}`,
+    "headline": headline,
     "description": `Detailed case study on how Social Ninja's engineered growth for ${study.client} (${study.industry || study.category}) using ${study.servicesUsed?.join(', ') || 'performance marketing'}.`,
     "image": study.image,
     "author": {
@@ -76,8 +80,10 @@ const CaseStudyDetail: React.FC = () => {
   return (
     <div className="pt-28 pb-20 min-h-screen bg-[#0c0c0e] text-white">
       <SEO 
-        title={`How We Scaled ${study.client}: ${study.mainMetric} ${study.metricLabel} | Social Ninja's`} 
-        description={`In-depth case study: How Social Ninja's helped ${study.client} achieve ${study.mainMetric} ${study.metricLabel}. Read the background, core bottlenecks, tactical playbook, and verified results.`}
+        title={`${headline} | Social Ninja's`} 
+        description={study.isSample
+          ? `Sample playbook (not a client result): how Social Ninja's would approach ${study.client.toLowerCase()} — the usual problems, the steps we'd take, and what we'd focus on.`
+          : `Case study: how Social Ninja's helped ${study.client.toLowerCase()} reach ${study.mainMetric} ${study.metricLabel.toLowerCase()}. Background, problems, what we did and the results.`}
         image={study.image}
         keywords={`${study.client} case study, ${study.category} growth, ${study.industry || ''}, ROI proof, performance marketing case study India`}
       />
@@ -104,6 +110,11 @@ const CaseStudyDetail: React.FC = () => {
         <div className="border-b border-white/10 pb-12 mb-12">
           {/* Metadata Badges */}
           <div className="flex flex-wrap items-center gap-3 mb-6">
+            {study.isSample && (
+              <span className="text-amber-300 text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/25">
+                Not a client result
+              </span>
+            )}
             <span className="text-[#38bdf8] text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-[#38bdf8]/10 border border-[#38bdf8]/20">
               {study.category}
             </span>
@@ -126,12 +137,18 @@ const CaseStudyDetail: React.FC = () => {
 
           {/* Primary H1 Heading */}
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.15] mb-6">
-            How We Scaled {study.client}: <span className="text-[#38bdf8]">{study.mainMetric}</span> {study.metricLabel}
+            {study.isSample ? (
+              <>Sample Playbook: <span className="text-[#38bdf8]">{study.mainMetric}</span>-{study.metricLabel}</>
+            ) : (
+              <>How We Scaled {study.client}: <span className="text-[#38bdf8]">{study.mainMetric}</span> {study.metricLabel}</>
+            )}
           </h1>
 
           {/* Subtitle / Executive Summary */}
           <p className="text-lg sm:text-xl text-neutral-300 font-normal leading-relaxed max-w-3xl mb-8">
-            A comprehensive growth engineering breakdown: How our performance and automation systems eliminated acquisition bottlenecks and unlocked predictable profit margins for {study.client}.
+            {study.isSample
+              ? `How we would approach ${study.client.toLowerCase()}: the usual problems and the steps we'd take. This is an example plan, not a result we've delivered.`
+              : `A step-by-step breakdown of what we changed for ${study.client} and what it delivered.`}
           </p>
 
           {/* Services Deployed Pills */}
@@ -165,7 +182,7 @@ const CaseStudyDetail: React.FC = () => {
               {/* Primary Anchor Metric */}
               <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-white/10 pb-6 lg:pb-0 lg:pr-8">
                 <span className="text-[11px] font-bold text-[#38bdf8] uppercase tracking-widest block mb-1">
-                  Primary Outcome Metric
+                  {study.isSample ? 'Playbook' : 'Primary Outcome Metric'}
                 </span>
                 <p className="text-5xl sm:text-6xl font-black text-white tracking-tight">
                   {study.mainMetric}
@@ -209,10 +226,10 @@ const CaseStudyDetail: React.FC = () => {
           {study.clientBackground && (
             <section className="space-y-4">
               <div className="flex items-center gap-2.5 text-[#38bdf8] text-xs font-bold uppercase tracking-wider">
-                <Briefcase size={16} /> 01. Client Background & Baseline
+                <Briefcase size={16} /> 01. {study.isSample ? 'Who This Is For' : 'Client Background & Baseline'}
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold text-white">
-                Who Is {study.client}?
+                {study.isSample ? 'The Kind of Brand' : 'About the Client'}
               </h2>
               <p className="text-base sm:text-lg text-neutral-300 leading-relaxed font-normal">
                 {study.clientBackground}
@@ -242,7 +259,7 @@ const CaseStudyDetail: React.FC = () => {
               Tactical Execution & Architecture
             </h2>
             <p className="text-neutral-400 text-base leading-relaxed">
-              We eliminated fragmented ad experiments and deployed our structured growth architecture designed for scalable customer acquisition.
+              {study.isSample ? 'The steps we would take, in order:' : 'What we did, step by step:'}
             </p>
 
             {study.whatWeDid && (
@@ -281,7 +298,7 @@ const CaseStudyDetail: React.FC = () => {
                 Before vs. After Performance Data
               </h2>
               <p className="text-neutral-400 text-base leading-relaxed">
-                Measured over verified client ad accounts, Google Analytics 4, and CRM revenue reporting.
+                Measured from the client's own ad accounts and platform analytics.
               </p>
 
               {/* Data Table */}

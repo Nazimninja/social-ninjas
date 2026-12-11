@@ -47,13 +47,13 @@ interface ServiceData {
 
 const paidAdsData: ServiceData = {
   title: 'Paid Ads & Performance Marketing',
-  metaTitle: 'Meta & Google Ads Agency | 4.5x Average ROAS',
-  metaDescription: 'Performance marketing engineered on unit economics: creative testing systems averaging 4.5x ROAS by month 3. Get a free Meta & Google ads audit.',
+  metaTitle: 'Meta & Google Ads Agency | Creative-First Performance Marketing',
+  metaDescription: 'Performance marketing built on unit economics and weekly creative testing. Get a free Meta & Google ads audit.',
   h1: 'Meta & Google Ads Engineered for Profit',
   tagline: 'Creative-first campaigns run on unit economics, not vanity metrics.',
   Icon: BarChart2,
   color: '#38bdf8',
-  hero: 'Performance marketing engineered on unit economics: creative testing systems averaging 4.5x ROAS by month 3. We engineer full-funnel media buying campaigns across Meta, Google, and LinkedIn that target high-intent buyers, optimize unit economics, and eliminate wasted spend.',
+  hero: 'Performance marketing built on unit economics and weekly creative testing. We engineer full-funnel media buying campaigns across Meta, Google, and LinkedIn that target high-intent buyers, optimize unit economics, and eliminate wasted spend.',
   problem: 'You have likely tried boosting posts, running ads yourself, or working with agencies that deliver vanity metrics like clicks and impressions while sales stay flat. Rising customer acquisition costs (CAC), uncalibrated attribution, and ad fatigue destroy campaign margins when media buying lacks direct-response discipline.',
   solution: 'We rebuild your entire customer acquisition architecture. Starting with full conversion tracking verification (Meta CAPI & GA4), we design high-converting direct-response creatives, launch disciplined A/B testing matrices, and optimize bids mathematically based on net contribution margin — scaling what generates profit and cutting what does not.',
   benefits: [
@@ -65,10 +65,10 @@ const paidAdsData: ServiceData = {
     'Full-funnel dynamic retargeting & custom audience segmentation',
   ],
   stats: [
-    ['4.5x', 'Avg ROAS by month 3'],
-    ['150+', 'Brands Scaled'],
-    ['₹40Cr+', 'Media Spend Managed'],
-    ['97%', 'Client Retention Rate'],
+    ['12', 'Cars sold in 90 days (client)'],
+    ['~$0.41', 'Cost per verified lead'],
+    ['5.4x', 'Instagram reach growth'],
+    ['Weekly', 'Performance reports'],
   ],
   process: [
     { step: '01', title: 'Audit', desc: 'Deep forensic audit of past ad accounts, tracking architecture (Meta CAPI & GA4), and baseline unit economics.' },
@@ -636,55 +636,23 @@ function useReveal() {
   }, []);
 }
 
-const serviceToCaseStudies: Record<string, { slug: string; client: string; metric: string; metricLabel: string; category: string }[]> = {
-  'paid-ads': [
-    { slug: 'zara-skin-co', client: 'Zara Skin Co.', metric: '6.1x', metricLabel: 'ROAS in 90 Days', category: 'E-Commerce D2C' },
-    { slug: 'nexvue-technologies', client: 'Nexvue Technologies', metric: '+134%', metricLabel: 'Qualified Pipeline', category: 'B2B Lead Gen' }
-  ],
-  'performance-marketing': [
-    { slug: 'zara-skin-co', client: 'Zara Skin Co.', metric: '6.1x', metricLabel: 'ROAS in 90 Days', category: 'E-Commerce D2C' },
-    { slug: 'pocketfit-india', client: 'PocketFit India', metric: '-61%', metricLabel: 'Cost Per Install', category: 'App Growth' }
-  ],
-  'meta-ads-audit': [
-    { slug: 'zara-skin-co', client: 'Zara Skin Co.', metric: '6.1x', metricLabel: 'ROAS in 90 Days', category: 'E-Commerce D2C' },
-    { slug: 'nexvue-technologies', client: 'Nexvue Technologies', metric: '+134%', metricLabel: 'Qualified Pipeline', category: 'B2B Lead Gen' }
-  ],
-  'content-production': [
-    { slug: 'the-biryani-house', client: 'The Biryani House', metric: '4.2M+', metricLabel: 'Organic Views in 60 Days', category: 'Hospitality & F&B' },
-    { slug: 'zara-skin-co', client: 'Zara Skin Co.', metric: '6.1x', metricLabel: 'ROAS in 90 Days', category: 'UGC & Reels' }
-  ],
-  'creative-studio': [
-    { slug: 'the-biryani-house', client: 'The Biryani House', metric: '4.2M+', metricLabel: 'Organic Views in 60 Days', category: 'Hospitality & F&B' },
-    { slug: 'pocketfit-india', client: 'PocketFit India', metric: '-61%', metricLabel: 'Cost Per Install', category: 'App Growth' }
-  ],
-  'instagram-seo': [
-    { slug: 'the-biryani-house', client: 'The Biryani House', metric: '4.2M+', metricLabel: 'Organic Views in 60 Days', category: 'Local Business' }
-  ],
-  'social-media': [
-    { slug: 'the-biryani-house', client: 'The Biryani House', metric: '4.2M+', metricLabel: 'Organic Views in 60 Days', category: 'Local Business' }
-  ],
-  'ai-appointment-setter': [
-    { slug: 'aura-aesthetics-clinic', client: 'Aura Aesthetics & Dental', metric: '₹46L+', metricLabel: 'High-Ticket Revenue', category: 'High-Ticket Healthcare' },
-    { slug: 'nexvue-technologies', client: 'Nexvue Technologies', metric: '+134%', metricLabel: 'Qualified Pipeline', category: 'B2B Lead Gen' }
-  ],
-  'email-whatsapp': [
-    { slug: 'cloudscale-logistics', client: 'CloudScale Logistics', metric: '₹3.4Cr+', metricLabel: 'Closed Enterprise Value', category: 'Enterprise Outbound' },
-    { slug: 'aura-aesthetics-clinic', client: 'Aura Aesthetics & Dental', metric: '₹46L+', metricLabel: 'High-Ticket Revenue', category: 'WhatsApp Automation' }
-  ],
-  'ai-automation': [
-    { slug: 'nexvue-technologies', client: 'Nexvue Technologies', metric: '+134%', metricLabel: 'Qualified Pipeline', category: 'B2B Lead Gen' },
-    { slug: 'cloudscale-logistics', client: 'CloudScale Logistics', metric: '₹3.4Cr+', metricLabel: 'Closed Enterprise Value', category: 'Outbound Automation' }
-  ],
-  'growth-consulting': [
-    { slug: 'pocketfit-india', client: 'PocketFit India', metric: '-61%', metricLabel: 'Cost Per Install', category: 'App Growth' },
-    { slug: 'cloudscale-logistics', client: 'CloudScale Logistics', metric: '₹3.4Cr+', metricLabel: 'Closed Enterprise Value', category: 'Enterprise Outbound' }
-  ],
-  'geo-agency': [
-    { slug: 'nexvue-technologies', client: 'Nexvue Technologies', metric: '+134%', metricLabel: 'Qualified Pipeline', category: 'B2B SaaS' }
-  ],
-  'web-seo': [
-    { slug: 'the-biryani-house', client: 'The Biryani House', metric: '4.2M+', metricLabel: 'Organic Views in 60 Days', category: 'Local SEO' }
-  ]
+const CS_REAL = { slug: 'luxury-car-dealer', client: 'A Luxury Car Dealer', metric: '12', metricLabel: 'Cars Sold in 90 Days', category: 'Automotive', sample: false };
+const CS_D2C = { slug: 'sample-playbook-d2c-skincare', client: 'D2C Skincare Brand', metric: '90-Day', metricLabel: 'Paid Ads Playbook', category: 'Sample Playbook', sample: true };
+const CS_REST = { slug: 'sample-playbook-restaurant', client: 'Local Restaurant', metric: '60-Day', metricLabel: 'Organic Growth Playbook', category: 'Sample Playbook', sample: true };
+
+const serviceToCaseStudies: Record<string, { slug: string; client: string; metric: string; metricLabel: string; category: string; sample: boolean }[]> = {
+  'paid-ads': [CS_REAL, CS_D2C],
+  'performance-marketing': [CS_REAL, CS_D2C],
+  'meta-ads-audit': [CS_REAL, CS_D2C],
+  'content-production': [CS_REAL, CS_REST],
+  'creative-studio': [CS_REAL, CS_REST],
+  'instagram-seo': [CS_REAL, CS_REST],
+  'social-media': [CS_REAL, CS_REST],
+  'ai-appointment-setter': [CS_REAL],
+  'email-whatsapp': [CS_REAL],
+  'ai-automation': [CS_REAL],
+  'growth-consulting': [CS_REAL, CS_D2C],
+  'web-seo': [CS_REST]
 };
 
 const ServiceDetail: React.FC = () => {
@@ -945,13 +913,13 @@ const ServiceDetail: React.FC = () => {
           <div style={{ maxWidth: 1140, margin: '0 auto 80px', width: '100%', boxSizing: 'border-box' }}>
             <div style={{ textAlign: 'center', marginBottom: 36 }}>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 14px', borderRadius: 999, background: 'rgba(56, 189, 248, 0.1)', border: '1px solid rgba(56, 189, 248, 0.25)', color: '#38bdf8', fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', marginBottom: 14 }}>
-                VERIFIED PROOF & CASE STUDIES
+                PROOF & PLAYBOOKS
               </div>
               <h2 style={{ fontFamily: "'Bricolage Grotesque',system-ui", fontSize: 'clamp(26px, 3vw, 36px)', fontWeight: 800, letterSpacing: '-0.02em', color: '#ffffff', margin: 0 }}>
-                Real Client Growth Outcomes.
+                Real Results, Clearly Labelled.
               </h2>
               <p style={{ fontSize: 15, color: '#94a3b8', maxWidth: 540, margin: '12px auto 0', lineHeight: 1.6 }}>
-                Transparent revenue metrics and unit economic improvements delivered through our {s.title} systems.
+                A real client result, plus sample playbooks (marked as such) showing how we'd apply {s.title} to a brand like yours.
               </p>
             </div>
 
@@ -978,7 +946,7 @@ const ServiceDetail: React.FC = () => {
                       <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: '#38bdf8', background: 'rgba(56, 189, 248, 0.1)', border: '1px solid rgba(56, 189, 248, 0.2)', padding: '4px 10px', borderRadius: 999 }}>
                         {cs.category}
                       </span>
-                      <span style={{ fontSize: 11.5, color: '#64748b', fontWeight: 600 }}>Verified Case Study</span>
+                      <span style={{ fontSize: 11.5, color: cs.sample ? '#fbbf24' : '#64748b', fontWeight: 600 }}>{cs.sample ? 'Sample Playbook' : 'Client Result'}</span>
                     </div>
                     <h3 style={{ fontSize: 20, fontWeight: 800, color: '#ffffff', margin: '0 0 10px', letterSpacing: '-0.01em' }}>
                       {cs.client}
@@ -995,7 +963,7 @@ const ServiceDetail: React.FC = () => {
 
                   <Link to={`/case-studies/${cs.slug}`} style={{ textDecoration: 'none' }}>
                     <button style={{ width: '100%', background: 'rgba(255, 255, 255, 0.05)', color: '#ffffff', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: 10, padding: '12px 18px', fontSize: 13.5, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, transition: 'all 0.2s ease' }}>
-                      Read Complete Case Study <ArrowRight size={14} />
+                      {cs.sample ? 'Read the Playbook' : 'Read the Case Study'} <ArrowRight size={14} />
                     </button>
                   </Link>
                 </div>

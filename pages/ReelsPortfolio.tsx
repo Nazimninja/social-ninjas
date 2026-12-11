@@ -38,18 +38,6 @@ interface ShowcaseReel {
 
 const SHOWCASE_REELS: ShowcaseReel[] = [
   {
-    id: 'automotive-luxury',
-    reelId: 'DXZRFYTESme',
-    category: 'Automotive & Luxury',
-    creator: '@9thgear_',
-    title: 'BMW iX vs. Mercedes EQS Comparison',
-    views: '52K+ Views',
-    retentionStat: '88% Hold Rate',
-    videoSrc: '/videos/reel-luxury-automotive.mp4',
-    cleanUrl: 'https://www.instagram.com/reel/DXZRFYTESme/',
-    ctaMessage: 'Hey Nazim, I love the Luxury Automotive Reel style on your samples page. Can we produce this for my brand?'
-  },
-  {
     id: 'hook-strategy',
     reelId: 'Dey4nf4B3Wg',
     category: 'Retention & Hook Strategy',
@@ -109,13 +97,11 @@ const FAQS = [
 const ReelsPortfolio: React.FC = () => {
   const [activeReelIndex, setActiveReelIndex] = useState<number>(0);
   const [playingStates, setPlayingStates] = useState<{ [key: string]: boolean }>({
-    'automotive-luxury': true,
     'hook-strategy': true,
     'kinetic-explainer': true,
     'brand-authority': true
   });
   const [mutedStates, setMutedStates] = useState<{ [key: string]: boolean }>({
-    'automotive-luxury': true,
     'hook-strategy': true,
     'kinetic-explainer': true,
     'brand-authority': true
@@ -193,8 +179,7 @@ const ReelsPortfolio: React.FC = () => {
         }
       });
       setMutedStates({
-        'automotive-luxury': true,
-        'hook-strategy': true,
+            'hook-strategy': true,
         'kinetic-explainer': true,
         'brand-authority': true,
         [id]: false

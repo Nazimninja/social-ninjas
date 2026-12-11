@@ -25,10 +25,10 @@ function useReveal() {
 
 /* ─── DATA ───────────────────────────────────────────────── */
 const STATS = [
-  { num: '4.8×',   label: 'Average Client ROAS', desc: 'Across Meta & Google Ads' },
-  { num: '₹40Cr+', label: 'Media Spend Managed', desc: 'Data-driven ad campaigns' },
-  { num: '150+',   label: 'Active Brand Partners', desc: 'Worldwide client base' },
-  { num: '97%',    label: 'Client Retention Rate', desc: 'Month-over-month stability' },
+  { num: '12',     label: 'Luxury Cars Sold', desc: 'In 90 days, for a car dealer client' },
+  { num: '5.4×',   label: 'Instagram Reach Growth', desc: 'Same client, month-on-month average' },
+  { num: '6.9×',   label: 'Video Views Growth', desc: 'Daily reels + AI posting system' },
+  { num: '8.9×',   label: 'Shares Growth', desc: 'Content people pass on' },
 ];
 
 const SERVICES = [
@@ -141,7 +141,7 @@ const Home: React.FC = () => {
     <div className="min-h-screen bg-[#07090e] text-white font-sans selection:bg-brand-primary selection:text-white">
       <SEO
         title="AI Performance Marketing Agency | Social Ninja's"
-        description="We build AI lead pipelines, run high-ROAS Meta & Google ads, and automate content for 150+ brands. Book a free strategy session."
+        description="We build AI lead pipelines, run high-ROAS Meta & Google ads, and automate content for growing brands. Book a free strategy session."
       />
 
       {/* ── 1. HERO SECTION WITH AURORA & METEORS ──────────────── */}
@@ -155,7 +155,7 @@ const Home: React.FC = () => {
             <motion.div style={{ y: smoothY, opacity: smoothOp }} className="space-y-6">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-primary/10 border border-brand-primary/25 text-brand-primary text-xs font-bold uppercase tracking-wider shadow-lg">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                150+ Brands Scaled Globally Since 2022
+                AI-Powered Growth Agency · Bengaluru
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.05] animate-text-shimmer">
@@ -196,7 +196,7 @@ const Home: React.FC = () => {
               <div className="pt-6 border-t border-neutral-800/80 flex items-center gap-6 text-xs text-neutral-400">
                 <div className="flex items-center gap-1.5">
                   <Shield size={14} className="text-emerald-400" />
-                  <span>Guaranteed ROAS Target</span>
+                  <span>Weekly Performance Reports</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Zap size={14} className="text-amber-400" />

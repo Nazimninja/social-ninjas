@@ -19,7 +19,7 @@ const About: React.FC = () => {
     <div className="page-wrap bg-[#07090e] text-white">
       <SEO
         title="About Us | AI Growth Agency for Global Brands"
-        description="Social Ninja's is an AI-powered performance marketing agency founded in Bangalore in 2022, scaling 150+ brands across the US, UK, UAE and India."
+        description="Social Ninja's is an AI-powered performance marketing agency founded in Bangalore in 2022, building ads, content and AI lead systems for brands in India and abroad."
       />
 
       {/* HERO WITH AURORA BACKGROUND */}
@@ -46,30 +46,30 @@ const About: React.FC = () => {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
             <SpotlightCard className="p-6 bg-[#0e121d] border border-neutral-800">
               <div className="text-3xl sm:text-4xl font-black text-[#1F4B99]">
-                <AnimatedNumber value="150+" />
+                <AnimatedNumber value="12" />
               </div>
-              <div className="text-xs font-bold text-neutral-200 mt-2">Active Brand Partners</div>
+              <div className="text-xs font-bold text-neutral-200 mt-2">Cars Sold in 90 Days (Client)</div>
             </SpotlightCard>
 
             <SpotlightCard className="p-6 bg-[#0e121d] border border-neutral-800">
               <div className="text-3xl sm:text-4xl font-black text-[#1F4B99]">
-                <AnimatedNumber value="₹40Cr+" />
+                <AnimatedNumber value="5.4×" />
               </div>
-              <div className="text-xs font-bold text-neutral-200 mt-2">Ad Spend Managed</div>
+              <div className="text-xs font-bold text-neutral-200 mt-2">Instagram Reach Growth</div>
             </SpotlightCard>
 
             <SpotlightCard className="p-6 bg-[#0e121d] border border-neutral-800">
               <div className="text-3xl sm:text-4xl font-black text-[#1F4B99]">
-                <AnimatedNumber value="4.8×" />
+                <AnimatedNumber value="6.9×" />
               </div>
-              <div className="text-xs font-bold text-neutral-200 mt-2">Average Client ROAS</div>
+              <div className="text-xs font-bold text-neutral-200 mt-2">Video Views Growth</div>
             </SpotlightCard>
 
             <SpotlightCard className="p-6 bg-[#0e121d] border border-neutral-800">
               <div className="text-3xl sm:text-4xl font-black text-[#1F4B99]">
-                <AnimatedNumber value="97%" />
+                <AnimatedNumber value="8.9×" />
               </div>
-              <div className="text-xs font-bold text-neutral-200 mt-2">Retention Rate</div>
+              <div className="text-xs font-bold text-neutral-200 mt-2">Shares Growth</div>
             </SpotlightCard>
           </div>
         </div>

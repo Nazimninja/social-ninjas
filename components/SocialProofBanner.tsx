@@ -13,15 +13,15 @@ const SocialProofBanner: React.FC = () => {
             <React.Fragment key={i}>
                 <div className="flex items-center gap-2 opacity-80 hover:opacity-100 transition-opacity">
                     <Star size={10} className="text-brand-primary fill-brand-primary" />
-                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-700">Trusted by 100+ Premium Brands</span>
+                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-700">Ads · Content · AI Lead Systems</span>
                 </div>
                 <div className="flex items-center gap-2 opacity-80 hover:opacity-100 transition-opacity">
                     <TrendingUp size={10} className="text-brand-primary" />
-                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-700">$50M+ Revenue Generated</span>
+                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-700">12 Cars Sold in 90 Days for a Client</span>
                 </div>
                 <div className="flex items-center gap-2 opacity-80 hover:opacity-100 transition-opacity">
                     <ShieldCheck size={10} className="text-brand-primary" />
-                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-700">Official Meta & Google Partner</span>
+                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-700">Weekly Performance Reports</span>
                 </div>
             </React.Fragment>
         ))}

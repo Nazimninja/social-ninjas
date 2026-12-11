@@ -23,7 +23,7 @@ const sections = [
   {
     icon: AlertTriangle,
     title: '4. Performance Disclaimers',
-    content: `While Social Ninja's maintains a strong track record with average 4.5x ROAS across clients, individual campaign performance depends on factors including market competition, product-market fit, budget allocation, and platform algorithm changes. We make no guarantee of specific revenue outcomes. Historical results shared in case studies are real but are not guarantees of future performance.`,
+    content: `Campaign performance depends on factors including market competition, product-market fit, budget allocation, and platform algorithm changes. We make no guarantee of specific revenue outcomes. Client results shared in case studies are real but are not guarantees of future performance. Pages marked "Sample Playbook" describe our approach and are not client results.`,
   },
   {
     icon: Clock,

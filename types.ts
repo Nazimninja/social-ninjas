@@ -13,6 +13,7 @@ export interface CaseStudyMetric {
 export interface CaseStudy {
   id: number;
   slug: string;
+  isSample?: boolean;
   client: string;
   logo: string;
   category: string;

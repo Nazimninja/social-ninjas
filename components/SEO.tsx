@@ -54,7 +54,7 @@ const SEO: React.FC<SEOProps> = ({
   const cleanPath = location.pathname.length > 1 ? location.pathname.replace(/\/+$/, '') : location.pathname;
   const canonicalUrl = `${origin}${cleanPath}`;
   const siteTitle = "AI Performance Marketing Agency | Social Ninja's";
-  const defaultDescription = "We build AI lead pipelines, run high-ROAS Meta & Google ads, and automate content for 150+ brands. Book a free strategy session.";
+  const defaultDescription = "We build AI lead pipelines, run high-ROAS Meta & Google ads, and automate content for growing brands. Book a free strategy session.";
   const defaultKeywords = "performance marketing agency, AI automation agency, global digital marketing agency, AI lead automation, growth marketing agency, paid ads, international media buying";
 
   const fullTitle = title ? `${title}` : siteTitle;
