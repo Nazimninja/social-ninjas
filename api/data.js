@@ -285,6 +285,11 @@ export default async function handler(req, res) {
       }
 
       // Complete lead creation/upsert with deduplication & status protection (Public Inbound permitted)
+      // Leads Nazim types into HQ: never merged by name alone, and a real match is reported instead of merged.
+      const isManual = body._action === 'manual';
+      if (isManual && !isAuthorizedAdmin(req)) {
+        return res.status(401).json({ error: 'Unauthorized: Admin authentication required' });
+      }
       let existingLead = null;
       if (body.website) {
         const rows = await crmGet('leads', { filter: `website=eq.${encodeURIComponent(body.website)}`, limit: 1 });
@@ -294,11 +299,14 @@ export default async function handler(req, res) {
         const rows = await crmGet('leads', { filter: `email=eq.${encodeURIComponent(body.email)}`, limit: 1 });
         if (rows && rows.length > 0) existingLead = rows[0];
       }
-      if (!existingLead && body.name) {
+      if (!existingLead && body.name && !isManual) {
         const rows = await crmGet('leads', { filter: `name=eq.${encodeURIComponent(body.name)}`, limit: 1 });
         if (rows && rows.length > 0) existingLead = rows[0];
       }
 
+      if (existingLead && isManual) {
+        return res.status(409).json({ error: `Already saved as "${existingLead.name}" (${existingLead.status || 'no stage'})` });
+      }
       if (existingLead) {
         // PRESERVE touched/progressed status: do not overwrite touched status with 'New Inbound' or 'NEW LEAD'
         const existingStatus = existingLead.status;
@@ -391,7 +399,7 @@ export default async function handler(req, res) {
   }
 
   // ── HQ WORKSPACE (admin only): post queue, agency clients, daily checklist ──
-  if (['queue', 'clients', 'tasklog'].includes(resource)) {
+  if (['queue', 'clients', 'clientlog', 'tasklog', 'todos'].includes(resource)) {
     if (!isAuthorizedAdmin(req)) {
       return res.status(401).json({ error: 'Unauthorized: Admin authentication required' });
     }
@@ -400,6 +408,22 @@ export default async function handler(req, res) {
     const rest = (path, init = {}) => fetch(`${CRM_URL}/rest/v1/${path}`, { ...init, headers: { ...H, ...(init.headers || {}) } });
     const isoDay = /^\d{4}-\d{2}-\d{2}$/;
     const body = req.body || {};
+
+    // Keeps one task_log row per prefix + period. Saves the new row before dropping older ones,
+    // so a failure never loses the record. value null removes it. Returns an error text or null.
+    const replaceLog = async (prefix, value, period) => {
+      let keep = '';
+      if (value !== null) {
+        const r = await rest('task_log', {
+          method: 'POST', headers: { Prefer: 'return=representation' },
+          body: JSON.stringify({ task_id: prefix + value, day_key: period, completed_at: new Date().toISOString() })
+        });
+        if (!r.ok) return await r.text();
+        keep = `&id=neq.${(await r.json())[0].id}`;
+      }
+      const d = await rest(`task_log?day_key=eq.${period}&task_id=like.${encodeURIComponent(prefix)}*${keep}`, { method: 'DELETE' });
+      return !d.ok && value === null ? await d.text() : null;
+    };
 
     if (resource === 'queue') {
       if (req.method === 'GET') {
@@ -437,15 +461,98 @@ export default async function handler(req, res) {
         const row = { id: `client_${Date.now()}`, source: 'agency', active: true, ...pick() };
         if (!row.email) row.email = `no-email+${row.id}@socialninjas.in`; // column is NOT NULL and UNIQUE
         const r = await rest('content_studio_clients', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(row) });
+        if (r.status === 409) return res.status(409).json({ error: 'That email already belongs to another client' });
         return r.ok ? res.status(201).json((await r.json())[0]) : res.status(500).json({ error: await r.text() });
       }
       if (req.method === 'PATCH') {
         if (!id) return res.status(400).json({ error: 'id required' });
+        const changes = pick();
+        if (changes.brand_name !== undefined && !String(changes.brand_name).trim()) return res.status(400).json({ error: 'brand_name required' });
+        if (changes.email === '') changes.email = `no-email+${id}@socialninjas.in`;
         const r = await rest(`content_studio_clients?id=eq.${encodeURIComponent(id)}&source=eq.agency`, {
           method: 'PATCH', headers: { Prefer: 'return=representation' },
-          body: JSON.stringify({ ...pick(), updated_at: new Date().toISOString() })
+          body: JSON.stringify({ ...changes, updated_at: new Date().toISOString() })
         });
-        return r.ok ? res.json((await r.json())[0] || {}) : res.status(500).json({ error: await r.text() });
+        if (r.status === 409) return res.status(409).json({ error: 'That email already belongs to another client' });
+        if (!r.ok) return res.status(500).json({ error: await r.text() });
+        const rows = await r.json();
+        return rows.length ? res.json(rows[0]) : res.status(404).json({ error: 'Client not found' });
+      }
+    }
+
+    // Per-client records, kept in task_log so no new table is needed.
+    // task_id = "client:<clientId>:<key>:<value>", day_key = "YYYY-MM" (monthly) or "setup" (one-off).
+    if (resource === 'clientlog') {
+      if (req.method === 'GET') {
+        const r = await rest('task_log?select=task_id,day_key,completed_at&task_id=like.client:*&order=completed_at.desc&limit=1000');
+        if (!r.ok) return res.status(500).json({ error: await r.text() });
+        const seen = new Set();
+        const out = [];
+        for (const row of await r.json()) {
+          const [, client_id, key, value] = row.task_id.split(':');
+          const k = `${client_id}:${key}:${row.day_key}`;
+          if (seen.has(k)) continue; // newest wins
+          seen.add(k);
+          out.push({ client_id, key, value, period: row.day_key, at: row.completed_at });
+        }
+        return res.json(out);
+      }
+      if (req.method === 'POST') {
+        const clientId = String(body.client_id || '');
+        const key = String(body.key || '');
+        const period = String(body.period || '');
+        const value = body.value === null || body.value === undefined ? null : String(body.value);
+        const monthly = ['paid', 'delivered'].includes(key);
+        const setup = key === 'target' || /^onboard_[a-z]+$/.test(key);
+        if (!/^[A-Za-z0-9_-]{1,60}$/.test(clientId) || !(monthly || setup)
+          || !(monthly ? /^\d{4}-(0[1-9]|1[0-2])$/.test(period) : period === 'setup')
+          || (value !== null && !/^\d{1,4}$/.test(value))) {
+          return res.status(400).json({ error: 'bad client record' });
+        }
+        const failed = await replaceLog(`client:${clientId}:${key}:`, value, period);
+        if (failed) return res.status(500).json({ error: failed });
+        return res.json({ success: true });
+      }
+    }
+
+    // Nazim's own tasks and reminders: task_id = "todo:<id>:<json>", day_key = "todo".
+    if (resource === 'todos') {
+      if (req.method === 'GET') {
+        const r = await rest('task_log?select=task_id,completed_at&day_key=eq.todo&order=completed_at.desc&limit=1000');
+        if (!r.ok) return res.status(500).json({ error: await r.text() });
+        const seen = new Set();
+        const out = [];
+        for (const row of await r.json()) {
+          const m = row.task_id.match(/^todo:([A-Za-z0-9-]+):([\s\S]*)$/);
+          if (!m || seen.has(m[1])) continue; // newest wins
+          seen.add(m[1]);
+          try { out.push({ ...JSON.parse(m[2]), id: m[1] }); } catch { /* skip a damaged row */ }
+        }
+        return res.json(out);
+      }
+      const todoId = String(id || body.id || '');
+      if (!/^[A-Za-z0-9-]{1,40}$/.test(todoId)) return res.status(400).json({ error: 'bad task id' });
+      if (req.method === 'DELETE') {
+        const failed = await replaceLog(`todo:${todoId}:`, null, 'todo');
+        return failed ? res.status(500).json({ error: failed }) : res.json({ success: true });
+      }
+      if (req.method === 'POST') {
+        const title = String(body.title || '').trim().slice(0, 200);
+        if (!title || !isoDay.test(String(body.due || ''))) return res.status(400).json({ error: 'title and due date required' });
+        if (body.link && !/^https?:\/\//i.test(body.link)) return res.status(400).json({ error: 'link must start with http' });
+        const todo = {
+          title, due: body.due,
+          time: /^\d{2}:\d{2}$/.test(body.time || '') ? body.time : '',
+          repeat: ['daily', 'weekdays', 'weekly', 'monthly'].includes(body.repeat) ? body.repeat : '',
+          day: Number(body.day) >= 1 && Number(body.day) <= 31 ? Number(body.day) : undefined, // monthly repeats keep their day
+          area: String(body.area || '').slice(0, 30),
+          note: String(body.note || '').slice(0, 400),
+          link: String(body.link || '').slice(0, 300),
+          doneOn: isoDay.test(String(body.doneOn || '')) ? body.doneOn : '',
+          prevDue: isoDay.test(String(body.prevDue || '')) ? body.prevDue : ''
+        };
+        const failed = await replaceLog(`todo:${todoId}:`, JSON.stringify(todo), 'todo');
+        return failed ? res.status(500).json({ error: failed }) : res.json({ ...todo, id: todoId });
       }
     }
 
