@@ -38,4 +38,4 @@
 /promo/* /index.html 200
 /reels /samples 301
 /portfolio/reels /samples 301
-/samples /index.html 200
+# /samples is a prerendered page (dist/samples). Do not add a rewrite here: it sends visitors to the home page.

@@ -2,10 +2,20 @@ import { getApiUrl } from '../services/api';
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { ArrowLeft, Clock, Tag, Share2, ArrowRight, Twitter, Linkedin, Search } from 'lucide-react';
 import SEO from '../components/SEO';
 import AdSense from '../components/AdSense';
 import { POSTS, categoryColors } from '../data/blogPosts';
+
+const MD_PLUGINS: any[] = [[remarkGfm, { singleTilde: false }]];
+// Wide tables scroll sideways on phones instead of stretching the page
+const MD_COMPONENTS: any = {
+  table: ({ node, ...props }: any) => <div className="table-scroll" tabIndex={0} role="region" aria-label="Table"><table {...props} /></div>,
+};
+const Markdown: React.FC<{ children: string }> = ({ children }) => (
+  <ReactMarkdown remarkPlugins={MD_PLUGINS} components={MD_COMPONENTS}>{children}</ReactMarkdown>
+);
 
 // Map post category & topic to the most relevant service page
 const getServiceCta = (p: any) => {
@@ -131,15 +141,15 @@ const BlogPost: React.FC = () => {
   const renderBlogContent = (content: string) => {
     const headings = content.split('\n## ');
     if (headings.length <= 2) {
-      return <ReactMarkdown>{content}</ReactMarkdown>;
+      return <Markdown>{content}</Markdown>;
     }
     const firstHalf = headings.slice(0, 2).join('\n## ');
     const secondHalf = '\n## ' + headings.slice(2).join('\n## ');
     return (
       <>
-        <ReactMarkdown>{firstHalf}</ReactMarkdown>
+        <Markdown>{firstHalf}</Markdown>
         <AdSense client="ca-pub-7295477262076788" slot="1337170960" />
-        <ReactMarkdown>{secondHalf}</ReactMarkdown>
+        <Markdown>{secondHalf}</Markdown>
       </>
     );
   };
@@ -382,6 +392,11 @@ const BlogPost: React.FC = () => {
         .blog-content li{color:#90a0b8;font-weight:400;}
         .blog-content blockquote{border-left:3px solid #1F4B99;padding:14px 22px;background:rgba(31,75,153,0.1);border-radius:0 12px 12px 0;margin:28px 0;font-style:italic;color:#8090a8;}
         .blog-content code{font-family:'Geist Mono',monospace;font-size:13px;background:rgba(255,255,255,0.08);padding:2px 7px;border-radius:5px;color:#c0d0e8;}
+        .blog-content .table-scroll{overflow-x:auto;margin:0 0 28px;border:1px solid rgba(255,255,255,0.1);border-radius:12px;}
+        .blog-content table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.5;}
+        .blog-content th,.blog-content td{padding:12px 16px;text-align:left;vertical-align:top;min-width:120px;border-bottom:1px solid rgba(255,255,255,0.08);}
+        .blog-content th{color:#ffffff;font-weight:700;background:rgba(31,75,153,0.22);}
+        .blog-content tr:last-child td{border-bottom:none;}
         .blog-content hr{border:none;height:1px;background:rgba(255,255,255,0.08);margin:36px 0;}
         @media(max-width:640px){.related-grid{grid-template-columns:1fr!important;} article{padding:48px 18px 60px!important;}}
       `}</style>

@@ -92,7 +92,17 @@ function markdownToHtml(md) {
   let html = md.trim();
   html = html.replace(/\r\n/g, '\n');
   
-  // Replace headers
+  // Tables: header row, |---| row, then body rows
+  const cells = row => row.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+  html = html.replace(/^\|.+\|[ \t]*\n\|[ \t:|-]+\|[ \t]*\n(?:\|.+\|[ \t]*(?:\n|$))+/gm, block => {
+    const [head, , ...rows] = block.trim().split('\n');
+    const cell = (tag, c) => `<${tag} style="padding:12px 16px;text-align:left;color:${tag === 'th' ? '#ffffff' : '#a0a0b0'};border-bottom:1px solid #26262b;">${c}</${tag}>`;
+    return `\n<table style="width:100%;border-collapse:collapse;margin-bottom:24px;"><thead><tr>${cells(head).map(c => cell('th', c)).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cells(r).map(c => cell('td', c)).join('')}</tr>`).join('')}</tbody></table>\n\n`;
+  });
+
+  // Replace dividers and headers
+  html = html.replace(/^---$/gm, '<hr style="border:none;height:1px;background:#26262b;margin:36px 0;">');
+  html = html.replace(/^###\s+(.+)$/gm, '<h3 style="font-size:19px;font-weight:700;color:#ffffff;margin-top:28px;margin-bottom:12px;">$1</h3>');
   html = html.replace(/^##\s+(.+)$/gm, '<h2 style="font-size:24px;font-weight:700;color:#ffffff;margin-top:36px;margin-bottom:16px;">$1</h2>');
   html = html.replace(/^#\s+(.+)$/gm, '<h1 style="font-size:32px;font-weight:800;color:#ffffff;margin-top:40px;margin-bottom:20px;">$1</h1>');
   
@@ -116,7 +126,7 @@ function markdownToHtml(md) {
   const formattedLines = lines.map(line => {
     const trimmed = line.trim();
     if (!trimmed) return '';
-    if (trimmed.startsWith('<h') || trimmed.startsWith('<ul') || trimmed.startsWith('<li')) return trimmed;
+    if (trimmed.startsWith('<h') || trimmed.startsWith('<table') || trimmed.startsWith('<ul') || trimmed.startsWith('<li')) return trimmed;
     return `<p style="font-size:16px;line-height:1.75;color:#a0a0b0;margin-bottom:24px;">${trimmed}</p>`;
   });
   
@@ -2084,6 +2094,7 @@ function generateSitemap(posts) {
     { loc: 'https://socialninjas.in/services/instagram-seo', lastmod: '2026-09-29', changefreq: 'weekly', priority: '0.8' },
     { loc: 'https://socialninjas.in/services/meta-ads-audit', lastmod: '2026-09-29', changefreq: 'weekly', priority: '0.8' },
     { loc: 'https://socialninjas.in/services/ai-appointment-setter', lastmod: '2026-09-29', changefreq: 'weekly', priority: '0.8' },
+    { loc: 'https://socialninjas.in/samples', lastmod: '2026-12-15', changefreq: 'monthly', priority: '0.8' },
     { loc: 'https://socialninjas.in/tools', lastmod: '2026-09-29', changefreq: 'weekly', priority: '0.8' },
     { loc: 'https://socialninjas.in/about', lastmod: '2026-09-26', changefreq: 'monthly', priority: '0.7' },
     { loc: 'https://socialninjas.in/ai-products', lastmod: '2026-09-26', changefreq: 'monthly', priority: '0.7' },
