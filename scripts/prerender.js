@@ -1573,7 +1573,7 @@ function prerenderRoute(route, metadata, contentBodyHtml) {
 const routes = {
   '': {
     title: "AI Performance Marketing Agency | Social Ninja's",
-    description: "We build AI lead pipelines, run high-ROAS Meta & Google ads, and automate content for growing brands. Book a free strategy session."
+    description: "We build AI lead pipelines, run Meta & Google ads, and automate content for growing brands. Book a free strategy session."
   },
   'services': {
     title: "Digital Marketing Services | AI, Ads, Content & SEO",
