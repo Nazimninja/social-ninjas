@@ -77,7 +77,7 @@ Social Ninja's builds custom [B2B sales pipelines](/services/ai-automation) that
     author: "Social Ninja's Team",
     title: 'The GCC Expansion Playbook: Scaling Paid Media to ₹50L/Month in Dubai and Saudi Arabia',
     excerpt: 'Dubai and Riyadh have some of the highest average order values (AOV) in the world—and the highest ad costs. Here is our mathematical framework for scaling Meta and Google ads profitably in the GCC.',
-    stat: { value: '₹50L+', label: 'Scale threshold with 3.8x average ROAS' },
+    stat: { value: '₹50L+', label: 'Monthly ad spend this playbook plans for' },
     sections: [
       {
         heading: 'The High-AOV Goldmine of the Middle East',
@@ -764,9 +764,9 @@ Social Ninja's designs and deploys custom [WhatsApp conversational commerce syst
     date: 'Jun 26, 2026',
     publishedAt: '2026-06-26T10:00:00Z',
     author: "Social Ninja's Team",
-    title: 'Beat Creative Fatigue: Meta Ads Design Workflows that Maintain 4x ROAS',
+    title: 'Beat Creative Fatigue: A Meta Ads Design Workflow That Keeps Ads Fresh',
     excerpt: 'Creative fatigue is the number one campaign killer on Meta Ads. Learn the precise creative testing workflow used by top-tier D2C brands to maintain high returns at scale.',
-    stat: { value: '4.2×', label: 'Average ROAS using dynamic creative iteration' },
+    stat: { value: '2 weeks', label: 'How fast a winning ad can start to fade' },
     sections: [
       {
         heading: 'Why Great Ads Suddenly Stop Working',
@@ -776,7 +776,7 @@ Social Ninja's designs and deploys custom [WhatsApp conversational commerce syst
       },
       {
         heading: 'The Dynamic Creative Testing Workflow',
-        body: 'To maintain a consistent 4x ROAS, you need an assembly line for creative testing. Do not guess what works. Instead, build a systematic workflow to test, identify, and scale winning creative angles:',
+        body: 'To keep returns steady, you need an assembly line for creative testing. Do not guess what works. Instead, build a systematic workflow to test, identify, and scale winning creative angles:',
         list: [
           'Hook Variations: Test 3 to 5 different opening hooks (verbal or text overlay) for every single video concept.',
           'Aspect Ratio Matching: Ensure every creative is built in 9:16 (Reels/Stories), 1:1 (Feed), and 16:9 (Right Column) ratios.',
@@ -802,7 +802,7 @@ In 2026, targeting options are highly automated, meaning that the creative itsel
 
 ## The Dynamic Creative Testing Workflow
 
-To maintain a consistent 4x ROAS, you need an assembly line for creative testing. Do not guess what works. Instead, build a systematic workflow to test, identify, and scale winning creative angles:
+To keep returns steady, you need an assembly line for creative testing. Do not guess what works. Instead, build a systematic workflow to test, identify, and scale winning creative angles:
 
 1. **Hook Variations**: Test 3 to 5 different opening hooks (verbal or text overlay) for every single video concept. The first 3 seconds are critical.
 2. **Aspect Ratio Matching**: Ensure every creative is built in 9:16 (Reels/Stories), 1:1 (Feed), and 16:9 (Right Column) ratios for optimal placement bidding.

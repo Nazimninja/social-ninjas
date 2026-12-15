@@ -47,8 +47,8 @@ const SERVICES = [
     title: 'Performance Paid Ads Engine',
     path: '/services/paid-ads',
     cta: 'Explore Paid Ads Engine',
-    desc: 'Creative-first Meta and Google campaigns engineered on unit economics, not vanity metrics. Average client reaches 4.5× ROAS by month 3 with our automated ad testing system.',
-    tags: ['Meta & Google Ads', '4.5× Avg ROAS', 'Creative Matrix Testing'],
+    desc: 'Creative-first Meta and Google campaigns engineered on unit economics, not vanity metrics. We test new creatives every week and move budget to what sells.',
+    tags: ['Meta & Google Ads', 'Weekly Creative Tests', 'Creative Matrix Testing'],
     color: 'from-blue-500/20 to-indigo-500/10',
     borderColor: 'border-blue-500/30'
   },
@@ -141,7 +141,7 @@ const Home: React.FC = () => {
     <div className="min-h-screen bg-[#07090e] text-white font-sans selection:bg-brand-primary selection:text-white">
       <SEO
         title="AI Performance Marketing Agency | Social Ninja's"
-        description="We build AI lead pipelines, run high-ROAS Meta & Google ads, and automate content for growing brands. Book a free strategy session."
+        description="We build AI lead pipelines, run Meta & Google ads, and automate content for growing brands. Book a free strategy session."
       />
 
       {/* ── 1. HERO SECTION WITH AURORA & METEORS ──────────────── */}
@@ -339,10 +339,10 @@ const Home: React.FC = () => {
                 PROFIT CALCULATOR
               </span>
               <h2 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
-                Calculate Your Projected Ad Revenue & Profit
+                See What Your Ad Budget Could Return
               </h2>
               <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
-                Adjust your estimated monthly ad budget below to see projected revenue built on our historical 4.2× ROAS average.
+                Adjust your estimated monthly ad budget below to see what it could return. This is an example that assumes 4.2× ROAS, not a promise or an average of our clients.
               </p>
             </div>
 
@@ -365,12 +365,12 @@ const Home: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-4 pt-4 border-t border-neutral-800">
                 <div className="bg-[#141a29] p-4 rounded-xl border border-neutral-800">
-                  <div className="text-[11px] text-neutral-400 font-bold uppercase">Projected Revenue</div>
+                  <div className="text-[11px] text-neutral-400 font-bold uppercase">Example Revenue</div>
                   <div className="text-xl font-black text-emerald-400 mt-1">₹{rev.toLocaleString('en-IN')}</div>
                 </div>
 
                 <div className="bg-[#141a29] p-4 rounded-xl border border-neutral-800">
-                  <div className="text-[11px] text-neutral-400 font-bold uppercase">Estimated Profit</div>
+                  <div className="text-[11px] text-neutral-400 font-bold uppercase">Example Profit</div>
                   <div className="text-xl font-black text-brand-primary mt-1">₹{profit.toLocaleString('en-IN')}</div>
                 </div>
               </div>

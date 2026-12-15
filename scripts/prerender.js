@@ -393,7 +393,7 @@ const marketingPagesContent = {
       <p style="font-size:16px;line-height:1.75;color:#a0a0b0;margin-bottom:20px;">We reject vanity metrics like clicks and impressions. Our media buyers focus on unit economics and Contribution Margin (net profit after ad spend, COGS, and shipping). By combining AI automation with conversion-focused design, we help D2C and B2B brands achieve predictable scale.</p>
       
       <h2 style="font-size:24px;font-weight:700;color:#ffffff;margin-top:40px;margin-bottom:16px;">Our Experience</h2>
-      <p style="font-size:16px;line-height:1.75;color:#a0a0b0;margin-bottom:20px;">Since 2022, we have partnered with over 150 companies. Our engineers deploy custom LLM pipelines, HubSpot integrations, and outbound sales tools. We run advertising operations out of Bangalore and support clients across India, North America, and the GCC region.</p>
+      <p style="font-size:16px;line-height:1.75;color:#a0a0b0;margin-bottom:20px;">We have been building growth systems since 2022. Our engineers deploy custom LLM pipelines, HubSpot integrations, and outbound sales tools. We run advertising operations out of Bangalore and support clients across India, North America, and the GCC region.</p>
     </main>
   `,
   'ai-products': `

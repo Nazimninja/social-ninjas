@@ -36,17 +36,17 @@ const BRANDS: Record<string, { label: string; color: string }> = {
 };
 
 const ROUTINE_DAILY = [
-  { id: 'brief', label: 'Read the morning brief on Telegram', time: '08:30' },
+  { id: 'brief', label: 'Read the morning brief (2 min)', time: '09:15' },
+  { id: 'leads', label: 'Reply to every waiting lead', time: '10:00' },
   { id: 'muse_decisions', label: "Answer Muse's decision list (max 5)", time: '11:00' },
   { id: 'dm_taps', label: "Tap Muse's Instagram DM approvals (20)", time: '11:00' },
-  { id: 'videos', label: 'Record personal videos for the best leads (max 3)', time: '11:30' },
+  { id: 'videos', label: 'Personal message to the best leads (max 3, video optional)', time: '11:30' },
   { id: 'collab', label: 'Accept the @socialninja.s collab + reply to comments', time: 'Evening' },
 ];
 const ROUTINE_WEEKLY: Record<number, { id: string; label: string }[]> = {
-  3: [{ id: 'approve_week', label: "Approve next week's content (Content tab)" }],
+  3: [{ id: 'approve_week', label: "Look at next week's preview and reply yes (10 min)" }],
   5: [{ id: 'muse_numbers', label: "Review Muse's weekly numbers and decide one change" }],
-  6: [{ id: 'review_pack', label: 'Review the shoot pack (20 min)' }],
-  0: [{ id: 'shoot', label: 'Shoot day: 6 videos, about 90 minutes' }],
+  6: [{ id: 'one_line', label: 'Optional: film one line from the script (5 min)' }],
 };
 
 const AREAS = ["Social Ninja's", 'Nazim Ninja', 'Vice Vault', '9th Gear', 'Client work', 'Personal'];
