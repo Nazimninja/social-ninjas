@@ -80,7 +80,7 @@ const getServiceCta = (p: any) => {
       serviceName: 'Performance Paid Ads Engine',
       serviceUrl: '/services/paid-ads',
       badge: 'PERFORMANCE PAID MEDIA',
-      heading: 'Scale Your Meta & Google Ads to 4.5× ROAS',
+      heading: 'Get More From Your Meta & Google Ads',
       desc: 'Creative-first performance marketing run on unit economics, automated creative testing, and high-converting landing pages.',
       buttonText: 'Explore Paid Ads Engine →'
     };

@@ -30,7 +30,6 @@ interface ShowcaseReel {
   creator: string;
   title: string;
   views: string;
-  retentionStat: string;
   videoSrc: string;
   cleanUrl: string;
   ctaMessage: string;
@@ -44,7 +43,6 @@ const SHOWCASE_REELS: ShowcaseReel[] = [
     creator: '@hellowjai',
     title: 'Saurabh Joshi Immediate Payoff Breakdown',
     views: '587K+ Views',
-    retentionStat: '92% 5s Retention',
     videoSrc: '/videos/reel-hook-strategy.mp4',
     cleanUrl: 'https://www.instagram.com/reel/Dey4nf4B3Wg/',
     ctaMessage: 'Hey Nazim, I want high-retention hook strategy Reels like the one on your samples page. How do we start?'
@@ -56,7 +54,6 @@ const SHOWCASE_REELS: ShowcaseReel[] = [
     creator: '@rohitiyerexplains',
     title: 'Mercedes Naming Decoded & Explained',
     views: '640K+ Plays',
-    retentionStat: '4.8x Re-watch Ratio',
     videoSrc: '/videos/reel-kinetic-explainer.mp4',
     cleanUrl: 'https://www.instagram.com/reel/DanU-jWK_bP/',
     ctaMessage: 'Hey Nazim, I want kinetic educational explainers like the Rohit Iyer sample. Can we talk?'
@@ -68,7 +65,6 @@ const SHOWCASE_REELS: ShowcaseReel[] = [
     creator: '@kccinstitutes',
     title: 'Marcus Aurelius: 5 Rules for Leadership',
     views: '309K+ Views',
-    retentionStat: '86% Completion Rate',
     videoSrc: '/videos/reel-brand-authority.mp4',
     cleanUrl: 'https://www.instagram.com/reel/Dcs_ND2vUsc/',
     ctaMessage: 'Hey Nazim, I love the Brand Leadership Reel style on your samples page. Can we create this for my business?'
@@ -411,7 +407,6 @@ const ReelsPortfolio: React.FC = () => {
                           <span className="flex items-center gap-1">
                             <TrendingUp size={11} /> {reel.views}
                           </span>
-                          <span className="text-[#38bdf8]">{reel.retentionStat}</span>
                         </div>
                       </div>
                     </div>

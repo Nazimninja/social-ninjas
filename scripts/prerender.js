@@ -247,7 +247,7 @@ const marketingPagesContent = {
           <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:28px;">
             <div style="font-size:24px;font-weight:800;color:#38bdf8;margin-bottom:12px;">02</div>
             <h3 style="font-size:20px;font-weight:700;color:#ffffff;margin-bottom:12px;"><a href="/services/paid-ads" style="color:#ffffff;text-decoration:none;">Performance Paid Ads Engine</a></h3>
-            <p style="font-size:14.5px;color:#94a3b8;line-height:1.65;margin:0 0 16px;">Creative-first Meta and Google campaigns engineered on unit economics, not vanity metrics. Average client reaches 4.5× ROAS by month 3 with our automated ad testing system.</p>
+            <p style="font-size:14.5px;color:#94a3b8;line-height:1.65;margin:0 0 16px;">Creative-first Meta and Google campaigns engineered on unit economics, not vanity metrics. We test new creatives every week and move budget to what sells.</p>
             <a href="/services/paid-ads" style="color:#38bdf8;text-decoration:none;font-weight:600;font-size:14px;">Explore Performance Paid Ads →</a>
           </div>
           <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:28px;">
@@ -1930,7 +1930,7 @@ function getBlogServiceCta(post) {
   if (cat.includes('paid') || cat.includes('performance') || cat.includes('advertising') || text.includes('roas') || text.includes('meta ads')) {
     return {
       title: 'Scale Paid Media With Proven Unit Economics',
-      desc: 'Creative-first Meta and Google ad campaigns engineered on real contribution margin, averaging 4.5× ROAS by month 3.',
+      desc: 'Creative-first Meta and Google ad campaigns engineered on real contribution margin.',
       cta: 'Explore Performance Paid Ads',
       path: '/services/paid-ads',
       badge: 'Paid Ads Service'
