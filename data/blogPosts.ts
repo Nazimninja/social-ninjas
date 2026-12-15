@@ -1779,14 +1779,19 @@ The research is from 2011, so treat the numbers as a guide. The lesson is still 
 
 ## AI Setter vs. Human SDR: Side by Side
 
-| The job | AI appointment setter | Human SDR |
-|:---|:---|:---|
-| **First reply** | Can answer at any hour | Depends on working hours and workload |
-| **Basic qualifying questions** | Asks the same questions every time | Can skip or adapt them |
-| **Unusual questions** | Can get them wrong, so it needs a handover rule | Stronger |
-| **Trust and negotiation** | Weak | Stronger |
-| **Many chats at once** | Handles them in parallel | Limited |
-| **Needs checking** | Yes, read its conversations regularly | Yes, through normal coaching |
+### Where AI is stronger
+
+- **First reply:** it can answer at any hour.
+- **Basic questions:** it asks the same ones every time.
+- **Busy periods:** it can handle many chats at once.
+
+### Where a person is stronger
+
+- **Unusual questions:** AI can get these wrong, so it needs a clear rule for handing over.
+- **Trust and negotiation:** buyers want a person for the big decisions.
+- **Judgement:** a person can tell when a lead needs a different approach.
+
+Both need checking. Read your AI's conversations regularly, the same way you would coach a new team member.
 
 ---
 
