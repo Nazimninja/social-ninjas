@@ -214,8 +214,9 @@ const BlogPost: React.FC = () => {
       }} />
 
       <SEO
-        title={`${post.title} | Social Ninja's Blog`}
+        title={post.seoTitle || `${post.title} | Social Ninja's Blog`}
         description={post.excerpt}
+        canonical={post.canonical}
         type="article"
         article={{
           publishedTime: post.publishedAt,

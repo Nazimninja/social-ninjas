@@ -168,6 +168,12 @@ function extractBlogPostsFull() {
     const publishedAtMatch = postSegment.match(/publishedAt:\s*['"`]([^'"`]+)['"`]/);
     const publishedAt = publishedAtMatch ? publishedAtMatch[1].substring(0, 10) : '';
 
+    const canonicalMatch = postSegment.match(/\bcanonical:\s*['"`]([^'"`]+)['"`]/);
+    const canonical = canonicalMatch ? canonicalMatch[1] : undefined;
+
+    const seoTitleMatch = postSegment.match(/\bseoTitle:\s*['"`]([^'"`]+)['"`]/);
+    const seoTitle = seoTitleMatch ? seoTitleMatch[1].replace(/\\'/g, "'") : undefined;
+
     const readTimeMatch = postSegment.match(/readTime:\s*['"`]([^'"`]+)['"`]/);
     const readTime = readTimeMatch ? readTimeMatch[1] : '5 min';
     
@@ -188,6 +194,8 @@ function extractBlogPostsFull() {
       date,
       publishedAt,
       readTime,
+      canonical,
+      seoTitle,
       author: "Social Ninja's Team",
       content: content.trim()
     });
@@ -677,7 +685,7 @@ const marketingPagesContent = {
 // Prerender individual service pages with exact 1.1A copy spec
 const servicesPrerenderData = {
   'paid-ads': {
-    title: "Meta & Google Ads Agency | Creative-First Performance Marketing",
+    title: "Meta & Google Ads Agency | Creative-First Performance",
     h1: "Meta & Google Ads Engineered for Profit",
     tagline: "Creative-first campaigns run on unit economics, not vanity metrics.",
     description: "Performance marketing built on unit economics and weekly creative testing. Get a free Meta & Google ads audit.",
@@ -1514,6 +1522,14 @@ function prerenderRoute(route, metadata, contentBodyHtml) {
 
   // Trailing slash: Cloudflare Pages serves dir/index.html at /route/ and 308-redirects /route there.
   const url = route ? `https://socialninjas.in/${route}/` : 'https://socialninjas.in/';
+  const canonicalHref = metadata.canonical || url;
+  // Keep titles <= 60 chars (drop brand suffix if needed) and descriptions <= 160
+  if (metadata.title && metadata.title.length > 60) {
+    metadata = { ...metadata, title: metadata.title.replace(/\s*\|\s*Social Ninja's( Blog)?$/, '') };
+  }
+  if (metadata.description && metadata.description.length > 160) {
+    metadata = { ...metadata, description: metadata.description.slice(0, 157).replace(/[\s,;:–—-]+\S*$/, '') + '…' };
+  }
   
   let html = template;
   
@@ -1544,7 +1560,7 @@ function prerenderRoute(route, metadata, contentBodyHtml) {
   );
   html = html.replace(
     /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i,
-    `<link rel="canonical" href="${url}" />`
+    `<link rel="canonical" href="${canonicalHref}" />`
   );
 
   // Replace Twitter metadata
@@ -1598,7 +1614,7 @@ const routes = {
     description: "Explore Social Ninja's AI product suite — including Fit Ninja, athletic training SaaS. Request trial access."
   },
   'ai-products/fit-ninja': {
-    title: "Fit Ninja — Athletic Training & Progressive Overload System | Social Ninja's",
+    title: "Fit Ninja: Athletic Training & Progressive Overload",
     description: "Fit Ninja workout companion: 4,000+ animated exercises, automatic progressive overload calculations, persistent rest timer and precision macro nutrition."
   },
   'ai-products/ai-sales-agent': {
@@ -2057,8 +2073,9 @@ blogPosts.forEach(post => {
     };
 
     prerenderRoute(route, {
-      title: `${post.title} | Social Ninja's Blog`,
+      title: post.seoTitle || `${post.title} | Social Ninja's Blog`,
       description: post.excerpt,
+      canonical: post.canonical,
       schemas: [articleSchema]
     }, articleHtml);
     console.log(`✓ Pre-rendered: /${route} (Complete body & Article schema written)`);
@@ -2112,7 +2129,7 @@ function generateSitemap(posts) {
   ];
 
   // Blog posts sorted descending by publishedAt
-  const sortedPosts = [...posts].sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''));
+  const sortedPosts = [...posts].filter(p => !p.canonical).sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''));
   const blogEntries = sortedPosts.map(p => ({
     loc: `https://socialninjas.in/blog/${p.id}`,
     lastmod: p.publishedAt || '2026-06-28',

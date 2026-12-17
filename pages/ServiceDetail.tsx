@@ -47,7 +47,7 @@ interface ServiceData {
 
 const paidAdsData: ServiceData = {
   title: 'Paid Ads & Performance Marketing',
-  metaTitle: 'Meta & Google Ads Agency | Creative-First Performance Marketing',
+  metaTitle: 'Meta & Google Ads Agency | Creative-First Performance',
   metaDescription: 'Performance marketing built on unit economics and weekly creative testing. Get a free Meta & Google ads audit.',
   h1: 'Meta & Google Ads Engineered for Profit',
   tagline: 'Creative-first campaigns run on unit economics, not vanity metrics.',

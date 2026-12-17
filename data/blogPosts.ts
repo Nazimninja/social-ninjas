@@ -12,6 +12,7 @@ export const POSTS = [
     publishedAt: '2026-06-15T10:00:00Z',
     author: "Social Ninja's Team",
     title: 'The HubSpot + AI Agent Stack: How to Automate 90% of B2B Sales Operations',
+    seoTitle: "HubSpot + AI Agents: Automate Your B2B Sales Pipeline",
     excerpt: 'B2B client acquisition is expensive. Here is the exact architectural blueprint to connect HubSpot CRM with custom LLM agents to automate prospecting, scheduling, and follow-ups.',
     stat: { value: '90%', label: 'Of CRM data entry automated' },
     sections: [
@@ -76,6 +77,7 @@ Social Ninja's builds custom [B2B sales pipelines](/services/ai-automation) that
     publishedAt: '2026-06-14T11:00:00Z',
     author: "Social Ninja's Team",
     title: 'The GCC Expansion Playbook: Scaling Paid Media to ₹50L/Month in Dubai and Saudi Arabia',
+    seoTitle: "GCC Expansion: Scaling Paid Media in Dubai & Saudi Arabia",
     excerpt: 'Dubai and Riyadh have some of the highest average order values (AOV) in the world—and the highest ad costs. Here is our mathematical framework for scaling Meta and Google ads profitably in the GCC.',
     stat: { value: '₹50L+', label: 'Monthly ad spend this playbook plans for' },
     sections: [
@@ -139,6 +141,7 @@ At Social Ninja's, we help international brands scale profitably in the GCC mark
     publishedAt: '2026-06-14T10:00:00Z',
     author: "Social Ninja's Team",
     title: 'Generative Engine Optimization (GEO): How to Rank inside Perplexity, ChatGPT, and Claude',
+    seoTitle: "Generative Engine Optimization: Rank in ChatGPT & Perplexity",
     excerpt: 'SEO is shifting from Google algorithms to LLM search engines. Here is the framework for optimizing your brand to ensure AI models cite you as a top recommendation.',
     stat: { value: '73%', label: 'Of AI-sourced queries lead to conversion clicks' },
     sections: [
@@ -202,6 +205,7 @@ At Social Ninja's, we build [GEO-optimized growth systems](/services/web-seo) th
     publishedAt: '2026-06-12T10:00:00Z',
     author: "Social Ninja's Team",
     title: 'The Rise of Autonomous AI Agents: Why Your Next Hire Will Be a Digital Worker',
+    seoTitle: "The Rise of Autonomous AI Agents: Your Next Digital Hire",
     excerpt: 'Forget simple chatbots. Autonomous AI agents are running complex workflows, qualifying prospects, and syncing CRM data on autopilot. Here is how to build your digital workforce.',
     stat: { value: '10×', label: 'Reduction in operational cost per qualified lead' },
     sections: [
@@ -265,6 +269,7 @@ Social Ninja's specializes in deploying [custom AI automation agents](/services/
     publishedAt: '2026-03-08T09:00:00Z',
     author: "Social Ninja's Team",
     title: 'Why 70% of Your Leads Go Cold — And How AI Fixes It in 60 Seconds',
+    seoTitle: "Why Most Leads Go Cold, and How AI Replies in 60 Seconds",
     excerpt: 'The average company takes 47 hours to respond to a lead. Your competitor responds in 0.8 seconds. Here\'s the math behind why that\'s costing you millions.',
     stat: { value: '47hrs', label: 'Avg response time across industries' },
     sections: [
@@ -323,6 +328,7 @@ You can also use our [free WhatsApp link generator](/tools/whatsapp-link-generat
     publishedAt: '2026-03-01T09:00:00Z',
     author: "Social Ninja's Team",
     title: 'The Posting Frequency Myth: Why Posting More Is Killing Your Reach',
+    seoTitle: "The Posting Frequency Myth: Why More Posts Kill Reach",
     excerpt: 'Most brands post 7× a week and get 0.3% engagement. The top 10% post 3× a week and dominate. The difference isn\'t effort — it\'s intelligence.',
     stat: { value: '3.2×', label: 'Posts/week by top 10% of accounts' },
     sections: [
@@ -444,6 +450,7 @@ At Social Ninja's, our [performance paid ads engine](/services/paid-ads) and [re
     publishedAt: '2026-06-08T09:00:00Z',
     author: "Social Ninja's Team",
     title: 'How to Choose a Performance Marketing Agency: 7 Hard Questions to Ask',
+    seoTitle: "How to Choose a Performance Marketing Agency: 7 Questions",
     excerpt: 'Looking for a performance marketing partner? Don\'t fall for vanity metrics like CTR or impressions. Here are the 7 hard-hitting questions you must ask to find an agency that drives real profit.',
     stat: { value: '3-10x', label: 'Typical ROAS scaling with profit-focused campaigns' },
     sections: [
@@ -516,6 +523,7 @@ If you are ready to audit your current campaigns, explore our [Performance Paid 
     publishedAt: '2026-06-05T09:00:00Z',
     author: "Social Ninja's Team",
     title: 'The Autopilot Growth Engine: How AI-Powered Marketing Automation Drives Sales 24/7',
+    seoTitle: "AI Marketing Automation: How It Drives Sales 24/7",
     excerpt: 'How leading global brands are replacing slow, manual lead qualification with instant, conversational AI agents that book meetings, follow up, and close deals on autopilot.',
     stat: { value: '0.8s', label: 'Average AI reply time to customer inquiries' },
     sections: [
@@ -576,6 +584,7 @@ Automating your lead qualification isn't just about saving time—it's about max
     publishedAt: '2026-05-28T09:00:00Z',
     author: "Social Ninja's Team",
     title: 'Instagram SEO Secrets: How to Optimize Your Profile and Reels for Search Traffic',
+    seoTitle: "Instagram SEO: Optimize Your Profile and Reels for Search",
     excerpt: 'Social media search is replacing traditional Google queries for Gen Z. Here is the step-by-step guide to ranking your Reels, optimizing your bio, and driving free organic traffic using Instagram SEO.',
     stat: { value: '40%', label: 'Of Gen Z users search on social platforms over Google' },
     sections: [
@@ -639,6 +648,7 @@ To start scaling your social search strategy, sign up for a [Free Organic Strate
     publishedAt: '2026-06-28T10:00:00Z',
     author: "Social Ninja's Team",
     title: 'B2B Outbound Deliverability: How to Avoid Spam Filters in 2026',
+    seoTitle: "B2B Outbound Deliverability: Avoid Spam Filters in 2026",
     excerpt: 'Outbound email is not dead, but the old rules are. In 2026, strict ESP rules require a new setup. Here is the technical guide to keeping your campaigns out of spam.',
     stat: { value: '99.2%', label: 'Deliverability rate achieved using dynamic warm-up' },
     sections: [
@@ -702,6 +712,7 @@ Social Ninja's builds scalable B2B outbound engines and [email & WhatsApp automa
     publishedAt: '2026-06-27T10:00:00Z',
     author: "Social Ninja's Team",
     title: 'Conversational Commerce: Turning WhatsApp Chats into 24/7 Revenue Channels',
+    seoTitle: "WhatsApp Conversational Commerce: Turn Chats into Revenue",
     excerpt: 'Discover how modern brands are shifting customer journeys from slow websites to frictionless, automated WhatsApp checkouts that generate revenue around the clock.',
     stat: { value: '38%', label: 'Average conversion rate from WhatsApp AI carts' },
     sections: [
@@ -765,6 +776,7 @@ Social Ninja's designs and deploys custom [WhatsApp conversational commerce syst
     publishedAt: '2026-06-26T10:00:00Z',
     author: "Social Ninja's Team",
     title: 'Beat Creative Fatigue: A Meta Ads Design Workflow That Keeps Ads Fresh',
+    seoTitle: "Beat Creative Fatigue: A Meta Ads Design Workflow",
     excerpt: 'Creative fatigue is the number one campaign killer on Meta Ads. Learn the precise creative testing workflow used by top-tier D2C brands to maintain high returns at scale.',
     stat: { value: '2 weeks', label: 'How fast a winning ad can start to fade' },
     sections: [
@@ -828,6 +840,7 @@ Social Ninja's implements high-velocity creative testing systems for D2C brands 
     publishedAt: '2026-06-25T10:00:00Z',
     author: "Social Ninja's Team",
     title: 'The Automated Handoff: How AI Qualifiers Double SaaS Sales Demo Rates',
+    seoTitle: "How AI Lead Qualifiers Double SaaS Demo Rates",
     excerpt: 'Stop letting hot inbound leads wait for manual qualification. Here is how modern SaaS companies connect AI qualifiers directly to sales calendars to double demo rates.',
     stat: { value: '2.1×', label: 'Increase in qualified sales demos booked' },
     sections: [
@@ -891,6 +904,7 @@ Social Ninja's builds custom [AI lead automation systems](/services/ai-automatio
     publishedAt: '2026-06-24T10:00:00Z',
     author: "Social Ninja's Team",
     title: 'GEO Blueprint: How to Optimize Your Brand for Perplexity, Gemini, and ChatGPT Search',
+    seoTitle: "GEO Blueprint: Optimize for Perplexity, Gemini & ChatGPT",
     excerpt: 'Traditional SEO is dying. Learn the Generative Engine Optimization (GEO) blueprint to make sure AI engines like ChatGPT, Gemini, and Perplexity list your brand as a top answer.',
     stat: { value: '64%', label: 'Search share captured via generative citations' },
     sections: [
@@ -946,6 +960,8 @@ Social Ninja's designs [GEO growth frameworks and web architectures](/services/w
   },
   {
     id: 'how-to-create-whatsapp-link',
+    // Same topic as LinkWA's guide: point Google there so the two sites don't compete
+    canonical: 'https://linkwa.in/blog/how-to-create-whatsapp-link/',
     category: 'AI & Automation',
     color: '#25D366',
     icon: React.createElement(MessageSquare, { size: 18 }),
@@ -954,6 +970,7 @@ Social Ninja's designs [GEO growth frameworks and web architectures](/services/w
     publishedAt: '2026-07-14T10:00:00Z',
     author: "Social Ninja's Team",
     title: 'How to Create a WhatsApp Link (with Custom Message): 2026 Step-by-Step Guide',
+    seoTitle: "How to Create a WhatsApp Link with a Custom Message (2026)",
     excerpt: 'Learn how to create a custom wa.me link with pre-filled text in under 60 seconds. Drive instant conversations from Instagram, TikTok, websites, and QR codes.',
     stat: { value: '3.8x', label: 'Higher response rate than web contact forms' },
     sections: [
@@ -1079,6 +1096,7 @@ Generate your link today on our [WhatsApp Link Generator](/tools/whatsapp-link-g
     publishedAt: '2026-07-28T10:00:00Z',
     author: "Social Ninja's Financial Research Desk",
     title: '$25 an Hour is How Much a Year? Real Take-Home Pay & Budget Breakdown (2026)',
+    seoTitle: "$25 an Hour Is How Much a Year? Take-Home Pay (2026)",
     excerpt: 'Calculate how much $25 an hour is a year before and after taxes. Includes $20/hr and $30/hr comparisons, take-home pay matrices, and monthly budget breakdowns.',
     stat: { value: '$52,000', label: 'Gross annual salary based on 2,080 work hours' },
     sections: [
@@ -1238,6 +1256,7 @@ Calculate your exact salary equivalents and take-home pay with our free [Hourly 
     publishedAt: '2026-08-11T10:00:00Z',
     author: "Social Ninja's Team",
     title: 'Instagram SEO: How to Rank on Instagram Search in 2026 (The Complete Guide)',
+    seoTitle: "Instagram SEO: How to Rank in Instagram Search (2026)",
     excerpt: 'Learn how to rank on Instagram search in 2026. Optimize your profile name, captions, Reel audio transcripts, and OCR text to capture Gen Z social search traffic.',
     stat: { value: '40%+', label: 'Of Gen Z search queries happen on social apps over Google' },
     sections: [
@@ -1358,6 +1377,7 @@ Claim a [Free Organic Growth Strategy Call](/contact) or explore our [Instagram 
     publishedAt: '2026-08-25T10:00:00Z',
     author: "Social Ninja's Team",
     title: 'What is Generative Engine Optimization (GEO)? The Definitive 2026 Guide',
+    seoTitle: "What Is Generative Engine Optimization (GEO)? 2026 Guide",
     excerpt: 'What is Generative Engine Optimization (GEO)? Learn how AI search engines like ChatGPT, Perplexity, and Gemini cite brands, and how to optimize for LLM citations.',
     stat: { value: '73%', label: 'Of AI-generated search answers result in verified brand clicks' },
     sections: [
@@ -1469,6 +1489,7 @@ Claim your [Free Brand GEO Audit](/services/geo-agency) or explore our [Technica
     publishedAt: '2026-09-08T10:00:00Z',
     author: "Social Ninja's Team",
     title: "Meta Ads Agency Pricing in India (2026): What Good Management Actually Costs",
+    seoTitle: "Meta Ads Agency Pricing in India (2026): Real Costs",
     excerpt: "An unvarnished guide to Meta and Google ads management costs in India. Retainer bands, % of spend models, cheap agency traps, and our 5-question hiring checklist.",
     stat: { value: '₹40k–₹1.5L', label: 'Typical monthly retainer range in India' },
     sections: [
@@ -1597,6 +1618,7 @@ Explore our full [Meta & Google Ads Management services](/services/paid-ads) or 
     id: 'hourly-to-salary-conversion-benchmarks-2026',
     slug: 'hourly-to-salary-conversion-benchmarks-2026',
     title: '2026 US Hourly to Salary Benchmarks: What 10,000 Calculations Reveal About Real Take-Home Pay',
+    seoTitle: "2026 US Hourly to Salary Benchmarks: Real Take-Home Pay",
     excerpt: 'We analyzed 10,000 salary conversions from our financial tools to uncover real $/hr wage distributions, the 40-hour workweek discrepancy, and the $5,400 state tax divide.',
     category: 'Insights',
     color: '#38bdf8',

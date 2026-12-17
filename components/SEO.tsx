@@ -6,6 +6,7 @@ import { useLocation } from 'react-router-dom';
 interface SEOProps {
   title?: string;
   description?: string;
+  canonical?: string;
   image?: string;
   type?: string;
   keywords?: string;
@@ -38,6 +39,7 @@ interface SEOProps {
 const SEO: React.FC<SEOProps> = ({
   title,
   description,
+  canonical,
   image = 'https://socialninjas.in/og-image.png',
   type = 'website',
   keywords,
@@ -52,12 +54,15 @@ const SEO: React.FC<SEOProps> = ({
     ? window.location.origin
     : 'https://socialninjas.in';
   const cleanPath = location.pathname.length > 1 ? location.pathname.replace(/\/+$/, '') : location.pathname;
-  const canonicalUrl = `${origin}${cleanPath}`;
+  const canonicalUrl = canonical || `${origin}${cleanPath}`;
   const siteTitle = "AI Performance Marketing Agency | Social Ninja's";
   const defaultDescription = "We build AI lead pipelines, run Meta & Google ads, and automate content for growing brands. Book a free strategy session.";
   const defaultKeywords = "performance marketing agency, AI automation agency, global digital marketing agency, AI lead automation, growth marketing agency, paid ads, international media buying";
 
-  const fullTitle = title ? `${title}` : siteTitle;
+  // Keep titles <= 60 chars by dropping the brand suffix when needed
+  const fullTitle = title
+    ? (title.length > 60 ? title.replace(/\s*\|\s*Social Ninja's( Blog)?$/, '') : title)
+    : siteTitle;
 
   const localBusinessSchema = localBusiness ? {
     "@context": "https://schema.org",
