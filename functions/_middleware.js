@@ -55,7 +55,12 @@ export async function onRequest(context) {
   }
   // Clean canonical URL (no query/hash) in the trailing-slash form Cloudflare serves
   // directory pages at; /route 308-redirects to /route/, so the canonical must be /route/.
-  const canonicalUrl = `${url.origin}${cleanPath === '/' || /\.[a-zA-Z0-9]+$/.test(cleanPath) ? cleanPath : `${cleanPath}/`}`;
+  const selfCanonical = `${url.origin}${cleanPath === '/' || /\.[a-zA-Z0-9]+$/.test(cleanPath) ? cleanPath : `${cleanPath}/`}`;
+  // Pages that duplicate a sister site's content point Google at the original instead
+  const CROSS_DOMAIN_CANONICALS = {
+    '/blog/how-to-create-whatsapp-link': 'https://linkwa.in/blog/how-to-create-whatsapp-link/',
+  };
+  const canonicalUrl = CROSS_DOMAIN_CANONICALS[cleanPath.replace(/\/+$/, '')] || selfCanonical;
 
   // Clone headers to inject Google/RFC compliant canonical Link header
   const newHeaders = new Headers(response.headers);
