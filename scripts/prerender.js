@@ -1353,6 +1353,14 @@ const caseStudiesPrerenderData = Object.fromEntries(caseStudiesList.map(cs => [c
 const caseStudyHeadline = (d) => d.isSample
   ? `Sample Playbook: ${d.mainMetric}-${d.metricLabel}`
   : `How We Scaled ${d.client}: ${d.mainMetric} ${d.metricLabel}`;
+// Search title (<= 60 chars); the on-page headline stays as caseStudyHeadline
+const caseStudySeoTitle = (d) => {
+  const full = `${caseStudyHeadline(d)} | Social Ninja's`;
+  if (full.length <= 60) return full;
+  const h = caseStudyHeadline(d);
+  if (h.length <= 60) return h;
+  return d.isSample ? `Sample ${d.mainMetric}-${d.metricLabel}` : `Case Study: ${d.mainMetric} ${d.metricLabel}`;
+};
 const caseStudyDescription = (d) => d.isSample
   ? `Sample playbook (not a client result): how Social Ninja's would approach ${d.client.toLowerCase()}: the usual problems and the steps we'd take.`
   : `Case study: how Social Ninja's helped ${d.client.toLowerCase()} reach ${d.mainMetric} ${d.metricLabel.toLowerCase()}. Background, problems, what we did and the results.`;
@@ -1902,7 +1910,7 @@ for (const [slug, data] of Object.entries(caseStudiesPrerenderData)) {
     };
 
     prerenderRoute(route, {
-      title: `${caseStudyHeadline(data)} | Social Ninja's`,
+      title: caseStudySeoTitle(data),
       description: caseStudyDescription(data),
       schemas: [articleSchema]
     }, caseStudyHtml);

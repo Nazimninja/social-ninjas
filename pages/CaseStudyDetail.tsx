@@ -80,7 +80,11 @@ const CaseStudyDetail: React.FC = () => {
   return (
     <div className="pt-28 pb-20 min-h-screen bg-[#0c0c0e] text-white">
       <SEO 
-        title={`${headline} | Social Ninja's`} 
+        title={(() => {
+          if (`${headline} | Social Ninja's`.length <= 60) return `${headline} | Social Ninja's`;
+          if (headline.length <= 60) return headline;
+          return study.isSample ? `Sample ${study.mainMetric}-${study.metricLabel}` : `Case Study: ${study.mainMetric} ${study.metricLabel}`;
+        })()}
         description={study.isSample
           ? `Sample playbook (not a client result): how Social Ninja's would approach ${study.client.toLowerCase()} — the usual problems, the steps we'd take, and what we'd focus on.`
           : `Case study: how Social Ninja's helped ${study.client.toLowerCase()} reach ${study.mainMetric} ${study.metricLabel.toLowerCase()}. Background, problems, what we did and the results.`}
