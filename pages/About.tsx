@@ -19,7 +19,7 @@ const About: React.FC = () => {
     <div className="page-wrap bg-[#07090e] text-white">
       <SEO
         title="About Us | AI Growth Agency for Global Brands"
-        description="Social Ninja's is an AI-powered performance marketing agency founded in Bangalore in 2022, building ads, content and AI lead systems for brands in India and abroad."
+        description="Social Ninja's is an AI-powered performance marketing agency founded in Bangalore in 2022, building ads, content and AI lead systems for brands worldwide."
       />
 
       {/* HERO WITH AURORA BACKGROUND */}
@@ -35,7 +35,7 @@ const About: React.FC = () => {
             We Build Revenue Systems, <span className="text-[#1F4B99]">Not Vanity Campaigns.</span>
           </p>
           <p className="text-sm sm:text-base text-neutral-300 max-w-2xl mx-auto leading-relaxed">
-            Social Ninja’s is an AI-powered performance marketing agency operating globally across North America, the GCC, Europe, and Asia-Pacific. We fuse autonomous AI agents with high-margin media buying to build predictable growth engines.
+            Social Ninja’s is an AI-powered performance marketing agency working with brands worldwide. We fuse autonomous AI agents with high-margin media buying to build predictable growth engines.
           </p>
         </div>
       </AuroraBackground>

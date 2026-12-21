@@ -59,7 +59,7 @@ const Footer: React.FC = () => {
             <div style={{ marginTop: 22, paddingTop: 16, borderTop: '1px solid rgba(255, 255, 255, 0.06)', fontSize: 12, color: '#888888', lineHeight: 1.6 }}>
               <div style={{ fontWeight: 600, color: '#cccccc', marginBottom: 2 }}>Headquarters:</div>
               <div style={{ color: '#aaaaaa' }}>Social Ninja's Agency, Bangalore, Karnataka, India</div>
-              <div style={{ marginTop: 4, color: '#666666', fontSize: 11 }}>Global Partner Hub: Business Bay, Dubai, UAE</div>
+              <div style={{ marginTop: 4, color: '#666666', fontSize: 11 }}>Working with brands worldwide</div>
             </div>
           </div>
 
@@ -159,7 +159,7 @@ const Footer: React.FC = () => {
             </Link>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            {['Global', 'US', 'UK', 'UAE', 'India'].map((city, i) => (
+            {['Working with brands worldwide'].map((city, i) => (
               <span key={city} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 {i > 0 && <span style={{ width: 3, height: 3, borderRadius: '50%', background: '#333333' }} />}
                 <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#666666' }}>{city}</span>

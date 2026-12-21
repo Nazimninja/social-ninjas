@@ -40,7 +40,7 @@ const FOOTER_HTML = `
       <p style="font-size:13.5px;color:#707080;line-height:1.6;">Automated growth systems and premium performance marketing partnerships for digital brands.</p>
       <div style="margin-top:14px;font-size:12px;color:#808090;line-height:1.5;">
         <span style="color:#a0a0b0;font-weight:600;">HQ:</span> Social Ninja's Agency, Bangalore, Karnataka, India<br>
-        <span style="color:#606070;">Global Partner Hub: Business Bay, Dubai, UAE</span>
+        <span style="color:#606070;">Working with brands worldwide</span>
       </div>
     </div>
     <div style="display:flex;gap:60px;">
@@ -211,7 +211,7 @@ const marketingPagesContent = {
       <div style="text-align:center;max-width:840px;margin:0 auto 48px;">
         <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:999px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.25);color:#38bdf8;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:20px;">
           <span style="width:8px;height:8px;border-radius:50%;background:#34d399;display:inline-block;"></span>
-          AI-Powered Growth Agency · Bengaluru
+          AI-Powered Growth Agency · Worldwide
         </div>
         <h1 style="font-size:clamp(32px,5vw,56px);font-weight:900;color:#ffffff;line-height:1.1;margin:0 0 20px;letter-spacing:-0.03em;">
           AI-Powered Growth Systems <span style="color:#38bdf8;">That Scale Revenue.</span>
@@ -411,7 +411,7 @@ const marketingPagesContent = {
       <p style="font-size:16px;line-height:1.75;color:#a0a0b0;margin-bottom:20px;">We reject vanity metrics like clicks and impressions. Our media buyers focus on unit economics and Contribution Margin (net profit after ad spend, COGS, and shipping). By combining AI automation with conversion-focused design, we help D2C and B2B brands achieve predictable scale.</p>
       
       <h2 style="font-size:24px;font-weight:700;color:#ffffff;margin-top:40px;margin-bottom:16px;">Our Experience</h2>
-      <p style="font-size:16px;line-height:1.75;color:#a0a0b0;margin-bottom:20px;">We have been building growth systems since 2022. Our engineers deploy custom LLM pipelines, HubSpot integrations, and outbound sales tools. We run advertising operations out of Bangalore and support clients across India, North America, and the GCC region.</p>
+      <p style="font-size:16px;line-height:1.75;color:#a0a0b0;margin-bottom:20px;">We have been building growth systems since 2022. Our engineers deploy custom LLM pipelines, HubSpot integrations, and outbound sales tools. We run advertising operations out of Bangalore and support clients worldwide.</p>
     </main>
   `,
   'ai-products': `
@@ -568,7 +568,7 @@ const marketingPagesContent = {
       <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:36px;text-align:left;margin-bottom:40px;">
         <h3 style="font-size:20px;color:#ffffff;margin-bottom:20px;">Contact Details</h3>
         <p style="color:#a0a0b0;font-size:15px;margin-bottom:8px;line-height:1.6;"><strong>Office Headquarters:</strong> Social Ninja's Agency, Bangalore, Karnataka, India</p>
-        <p style="color:#707080;font-size:13.5px;margin-bottom:8px;line-height:1.6;"><strong>Global Partner Hub:</strong> Business Bay, Dubai, UAE</p>
+        <p style="color:#707080;font-size:13.5px;margin-bottom:8px;line-height:1.6;"><strong>Clients:</strong> Working with brands worldwide</p>
         <p style="margin-bottom:12px;"><a href="https://www.google.com/maps/place/Social+Ninja's/@21.0680074,82.7525294,17z/data=!3m1!4b1!4m6!3m5!1s0x2027c91d5288325f:0xbad4c06d3856e671!8m2!3d21.0680074!4d82.7525294!16s%2Fg%2F11zyznkfn_" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-size:13.5px;font-weight:600;text-decoration:none;">View on Google Maps →</a></p>
         <p style="color:#a0a0b0;font-size:15px;margin-bottom:12px;line-height:1.6;"><strong>Email:</strong> info@socialninjas.in</p>
         <p style="color:#a0a0b0;font-size:15px;margin-bottom:24px;line-height:1.6;"><strong>Hours:</strong> Mon - Sat | 10:00 AM - 7:00 PM IST</p>
@@ -1615,7 +1615,7 @@ const routes = {
   },
   'about': {
     title: "About Us | AI Growth Agency for Global Brands",
-    description: "Social Ninja's is an AI-powered performance marketing agency founded in Bangalore in 2022, building ads, content and AI lead systems for brands in India and abroad."
+    description: "Social Ninja's is an AI-powered performance marketing agency founded in Bangalore in 2022, building ads, content and AI lead systems for brands worldwide."
   },
   'ai-products': {
     title: "AI Products & SaaS | Fit Ninja by Social Ninja's",

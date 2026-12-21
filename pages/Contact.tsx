@@ -121,7 +121,7 @@ const Contact: React.FC = () => {
                 Social Ninja's Agency, Bangalore, Karnataka, India
               </div>
               <p className="text-[11px] text-neutral-500 pt-1">
-                Global Partner Hub: Business Bay, Dubai, UAE
+                Working with brands worldwide
               </p>
               <a
                 href="https://www.google.com/maps/place/Social+Ninja's/@21.0680074,82.7525294,17z/data=!3m1!4b1!4m6!3m5!1s0x2027c91d5288325f:0xbad4c06d3856e671!8m2!3d21.0680074!4d82.7525294!16s%2Fg%2F11zyznkfn_"

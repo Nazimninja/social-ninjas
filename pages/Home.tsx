@@ -155,7 +155,7 @@ const Home: React.FC = () => {
             <motion.div style={{ y: smoothY, opacity: smoothOp }} className="space-y-6">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-primary/10 border border-brand-primary/25 text-brand-primary text-xs font-bold uppercase tracking-wider shadow-lg">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                AI-Powered Growth Agency · Bengaluru
+                AI-Powered Growth Agency · Worldwide
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.05] animate-text-shimmer">
