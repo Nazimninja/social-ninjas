@@ -32,9 +32,82 @@ function isAuthorizedAdmin(req) {
   }
 }
 
+// ── Who is asking ─────────────────────────────────────────────────────
+// The owner signs in with ADMIN_API_KEY and can do everything. Each team member has a login of their own,
+// "sn-<id>-<secret>", limited to the parts ticked for them. Only a hash of it is stored, in task_log:
+// task_id = "user:<id>:<json>", day_key = "team".
+const PARTS = ['sales', 'marketing', 'clients', 'money'];
+const sha256 = t => crypto.createHash('sha256').update(t).digest('hex');
+const tokenOf = req => {
+  const h = req.headers.authorization || req.headers.Authorization || '';
+  return String((h.startsWith('Bearer ') ? h.slice(7).trim() : '') || req.headers['x-admin-key'] || req.headers['x-admin-password'] || '');
+};
+
+async function teamRows() {
+  const r = await rest('task_log?select=task_id,completed_at&day_key=eq.team&order=completed_at.desc&limit=1000');
+  if (!r.ok) throw new Error('Could not load the team');
+  const seen = new Set();
+  const out = [];
+  for (const row of await r.json()) {
+    const m = row.task_id.match(/^user:([a-z0-9]+):([\s\S]*)$/);
+    if (!m || seen.has(m[1])) continue; // newest wins
+    seen.add(m[1]);
+    try { out.push({ ...JSON.parse(m[2]), id: m[1] }); } catch { /* skip a damaged row */ }
+  }
+  return out;
+}
+
+async function identify(req) {
+  if (isAuthorizedAdmin(req)) return { id: 'owner', name: 'Nazim', owner: true, parts: PARTS };
+  const token = tokenOf(req);
+  const m = token.match(/^sn-([a-z0-9]{1,20})-[a-z0-9]{20,}$/);
+  if (!m || !CRM_KEY) return null;
+  const user = (await teamRows()).find(u => u.id === m[1]);
+  if (!user || !user.active || !user.hash) return null;
+  const a = Buffer.from(sha256(token)), b = Buffer.from(user.hash);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  return { id: user.id, name: user.name, owner: false, parts: user.parts || [] };
+}
+
 // ── Supabase CRM helpers ──────────────────────────────────────────────
 const CRM_URL = process.env.SUPABASE_CRM_URL || process.env.SUPABASE_URL || 'https://mocqyvmntemsnmdusjcy.supabase.co';
 const CRM_KEY = process.env.SUPABASE_CRM_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+const rest = (path, init = {}) => fetch(`${CRM_URL}/rest/v1/${path}`, {
+  ...init, headers: { apikey: CRM_KEY, Authorization: `Bearer ${CRM_KEY}`, 'Content-Type': 'application/json', ...(init.headers || {}) }
+});
+
+// Supabase returns at most 1,000 rows at a time, so long lists are read page by page.
+async function restAll(path) {
+  const out = [];
+  for (let offset = 0; ; offset += 1000) {
+    const r = await rest(`${path}&limit=1000&offset=${offset}`);
+    if (!r.ok) throw new Error(await r.text());
+    const rows = await r.json();
+    out.push(...rows);
+    if (rows.length < 1000) return out;
+  }
+}
+
+// Keeps one task_log row per prefix + period. Saves the new row before dropping older ones,
+// so a failure never loses the record. value null removes it. Returns an error text or null.
+async function replaceLog(prefix, value, period) {
+  let keep = '';
+  if (value !== null) {
+    const r = await rest('task_log', {
+      method: 'POST', headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ task_id: prefix + value, day_key: period, completed_at: new Date().toISOString() })
+    });
+    if (!r.ok) return await r.text();
+    keep = `&id=neq.${(await r.json())[0].id}`;
+  }
+  const d = await rest(`task_log?day_key=eq.${period}&task_id=like.${encodeURIComponent(prefix)}*${keep}`, { method: 'DELETE' });
+  return !d.ok && value === null ? await d.text() : null;
+}
+
+const istDay = (d = new Date()) => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+const istShort = () => new Date().toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' });
+const isAppLead = l => /fitninja|membership/i.test(l.source || '') || ['active member', 'paid pro member', 'cancelled'].includes((l.status || '').toLowerCase());
 
 async function crmGet(table, options = {}) {
   if (!CRM_URL || !CRM_KEY) {
@@ -177,6 +250,17 @@ export default async function handler(req, res) {
   const resource = req.query.resource;
   const id       = req.query.id || req.query.clientId;
 
+  // Public requests (blog, website forms) carry no key and stay anonymous.
+  let me = null;
+  if (tokenOf(req)) {
+    try { me = await identify(req); }
+    catch { return res.status(503).json({ error: 'Could not check your login. Try again.' }); }
+  }
+  const can = part => !!me && (me.owner || me.parts.includes(part));
+  const deny = () => me
+    ? res.status(403).json({ error: 'Your login does not open this part' })
+    : res.status(401).json({ error: 'Unauthorized: Admin authentication required' });
+
   // ── BLOGS ─────────────────────────────────────────────────────
   if (resource === 'blogs') {
 
@@ -237,16 +321,22 @@ export default async function handler(req, res) {
   // ── LEADS (Supabase CRM) ─────────────────────────────────────
   if (resource === 'leads') {
     if (req.method === 'GET') {
-      if (!isAuthorizedAdmin(req)) {
-        return res.status(401).json({ error: 'Unauthorized: Admin authentication required' });
+      if (!can('sales')) return deny();
+      try {
+        const [rows, who] = await Promise.all([
+          restAll('leads?select=*&order=created_at.desc,id.asc'),
+          restAll('task_log?select=task_id,completed_at&day_key=eq.leadwho&order=completed_at.asc,id.asc')
+        ]);
+        const handler = {};
+        for (const w of who) { const m = w.task_id.match(/^lead:([^:]+):(.+)$/); if (m) handler[m[1]] = m[2]; } // newest wins
+        return res.json(rows.filter(l => me.owner || !isAppLead(l)).map(l => ({ ...l, handled_by: handler[l.id] || null })));
+      } catch (e) {
+        console.error('leads GET failed:', e);
+        return res.status(500).json({ error: 'Could not load the leads. Try again.' });
       }
-      const rows = await crmGet('leads', { order: 'created_at.desc' });
-      return res.json(rows || []);
     }
     if (req.method === 'PATCH') {
-      if (!isAuthorizedAdmin(req)) {
-        return res.status(401).json({ error: 'Unauthorized: Admin authentication required' });
-      }
+      if (!can('sales')) return deny();
       const targetId = id || req.body?.id;
       if (!targetId) return res.status(400).json({ error: 'id required for PATCH' });
       
@@ -258,8 +348,27 @@ export default async function handler(req, res) {
       if (req.body && req.body.nextFollowUp !== undefined && updates.next_follow_up === undefined) updates.next_follow_up = req.body.nextFollowUp;
       if (req.body && req.body.followUpNotes !== undefined && updates.follow_up_notes === undefined) updates.follow_up_notes = req.body.followUpNotes;
 
-      const result = await crmPatch('leads', 'id', targetId, updates);
-      if (!result) return res.status(500).json({ error: 'Failed to update lead' });
+      // append_note adds to the notes as they are now, so two people (or Muse) never overwrite each other.
+      const line = String(req.body?.append_note || '').trim();
+      if (line || !me.owner) {
+        const rows = await crmGet('leads', { filter: `id=eq.${encodeURIComponent(targetId)}`, limit: 1 });
+        if (!rows) return res.status(500).json({ error: 'Could not load the lead. Try again.' });
+        if (!rows.length || (!me.owner && isAppLead(rows[0]))) return res.status(404).json({ error: 'Lead not found' });
+        if (!me.owner) delete updates.notes; // team members add to the notes, they never replace them
+        if (line) updates.notes = `${rows[0].notes || ''}\n[${istShort()} · ${me.name}] ${line}`.trim();
+      }
+      const handledBy = req.body?.handled_by;
+      if (handledBy !== undefined && handledBy !== null && !/^[a-z0-9]{1,20}$/.test(handledBy)) return res.status(400).json({ error: 'bad person' });
+
+      let result = true;
+      if (Object.keys(updates).length) {
+        result = await crmPatch('leads', 'id', encodeURIComponent(targetId), updates);
+        if (!result) return res.status(500).json({ error: 'Failed to update lead' });
+      }
+      if (handledBy !== undefined) {
+        const failed = await replaceLog(`lead:${targetId}:`, handledBy, 'leadwho');
+        if (failed) return res.status(500).json({ error: 'Saved, but not who handles it' });
+      }
       return res.json({ success: true, updated: result });
     }
     if (req.method === 'POST') {
@@ -268,9 +377,7 @@ export default async function handler(req, res) {
 
       // Partial update scenario (e.g. updating status, notes, or follow up) - requires Admin auth
       if (targetId && (body._action === 'update' || !body.name)) {
-        if (!isAuthorizedAdmin(req)) {
-          return res.status(401).json({ error: 'Unauthorized: Admin authentication required' });
-        }
+        if (!can('sales')) return deny();
         const allowedFields = ['status', 'notes', 'next_follow_up', 'follow_up_notes', 'message', 'company', 'website', 'phone', 'email', 'name', 'source'];
         const updates = {};
         for (const f of allowedFields) {
@@ -279,7 +386,12 @@ export default async function handler(req, res) {
         if (body.nextFollowUp !== undefined && updates.next_follow_up === undefined) updates.next_follow_up = body.nextFollowUp;
         if (body.followUpNotes !== undefined && updates.follow_up_notes === undefined) updates.follow_up_notes = body.followUpNotes;
 
-        const result = await crmPatch('leads', 'id', targetId, updates);
+        if (!me.owner) {
+          const rows = await crmGet('leads', { filter: `id=eq.${encodeURIComponent(targetId)}`, limit: 1 });
+          if (!rows?.length || isAppLead(rows[0])) return res.status(404).json({ error: 'Lead not found' });
+          delete updates.notes;
+        }
+        const result = await crmPatch('leads', 'id', encodeURIComponent(targetId), updates);
         if (!result) return res.status(500).json({ error: 'Failed to update lead' });
         return res.json({ success: true, updated: result });
       }
@@ -287,9 +399,7 @@ export default async function handler(req, res) {
       // Complete lead creation/upsert with deduplication & status protection (Public Inbound permitted)
       // Leads Nazim types into HQ: never merged by name alone, and a real match is reported instead of merged.
       const isManual = body._action === 'manual';
-      if (isManual && !isAuthorizedAdmin(req)) {
-        return res.status(401).json({ error: 'Unauthorized: Admin authentication required' });
-      }
+      if (isManual && !can('sales')) return deny();
       let existingLead = null;
       if (body.website) {
         const rows = await crmGet('leads', { filter: `website=eq.${encodeURIComponent(body.website)}`, limit: 1 });
@@ -304,6 +414,10 @@ export default async function handler(req, res) {
         if (rows && rows.length > 0) existingLead = rows[0];
       }
 
+      // A typed-in lead is always a new row, so it can never land on top of a saved one.
+      if (isManual && body.id && (await crmGet('leads', { filter: `id=eq.${encodeURIComponent(body.id)}`, limit: 1 }))?.length !== 0) {
+        return res.status(409).json({ error: 'Could not add this lead. Try again.' });
+      }
       if (existingLead && isManual) {
         return res.status(409).json({ error: `Already saved as "${existingLead.name}" (${existingLead.status || 'no stage'})` });
       }
@@ -352,9 +466,7 @@ export default async function handler(req, res) {
       return res.status(201).json({ success: true, lead: leadRow });
     }
     if (req.method === 'DELETE') {
-      if (!isAuthorizedAdmin(req)) {
-        return res.status(401).json({ error: 'Unauthorized: Admin authentication required' });
-      }
+      if (!me?.owner) return deny();
       if (!id) return res.status(400).json({ error: 'id required' });
       const ok = await crmDelete('leads', 'id', id);
       if (!ok) return res.status(500).json({ error: 'Failed to delete lead' });
@@ -399,31 +511,75 @@ export default async function handler(req, res) {
   }
 
   // ── HQ WORKSPACE (admin only): post queue, agency clients, daily checklist ──
-  if (['queue', 'clients', 'clientlog', 'tasklog', 'todos'].includes(resource)) {
-    if (!isAuthorizedAdmin(req)) {
-      return res.status(401).json({ error: 'Unauthorized: Admin authentication required' });
-    }
+  if (['me', 'team', 'queue', 'clients', 'clientlog', 'tasklog', 'todos'].includes(resource)) {
+    if (!me) return deny();
     if (!CRM_KEY) return res.status(500).json({ error: 'CRM key not configured' });
-    const H = { apikey: CRM_KEY, Authorization: `Bearer ${CRM_KEY}`, 'Content-Type': 'application/json' };
-    const rest = (path, init = {}) => fetch(`${CRM_URL}/rest/v1/${path}`, { ...init, headers: { ...H, ...(init.headers || {}) } });
     const isoDay = /^\d{4}-\d{2}-\d{2}$/;
     const body = req.body || {};
 
-    // Keeps one task_log row per prefix + period. Saves the new row before dropping older ones,
-    // so a failure never loses the record. value null removes it. Returns an error text or null.
-    const replaceLog = async (prefix, value, period) => {
-      let keep = '';
-      if (value !== null) {
-        const r = await rest('task_log', {
-          method: 'POST', headers: { Prefer: 'return=representation' },
-          body: JSON.stringify({ task_id: prefix + value, day_key: period, completed_at: new Date().toISOString() })
-        });
-        if (!r.ok) return await r.text();
-        keep = `&id=neq.${(await r.json())[0].id}`;
+    // Who am I, what can I open, and who can work be given to.
+    if (resource === 'me' && req.method === 'GET') {
+      const team = await teamRows().catch(() => []);
+      if (!me.owner) {
+        const seen = `task_log?day_key=eq.${istDay()}&task_id=eq.${encodeURIComponent(`${me.id}~seen`)}`;
+        const r = await rest(`${seen}&select=id&limit=1`);
+        if (r.ok && !(await r.json()).length) {
+          await rest('task_log', { method: 'POST', body: JSON.stringify({ task_id: `${me.id}~seen`, day_key: istDay(), completed_at: new Date().toISOString() }) });
+        }
       }
-      const d = await rest(`task_log?day_key=eq.${period}&task_id=like.${encodeURIComponent(prefix)}*${keep}`, { method: 'DELETE' });
-      return !d.ok && value === null ? await d.text() : null;
-    };
+      return res.json({ ...me, people: [{ id: 'owner', name: 'Nazim', parts: PARTS }, ...team.filter(u => u.active).map(u => ({ id: u.id, name: u.name, parts: u.parts }))] });
+    }
+
+    if (resource === 'team') {
+      if (!me.owner) return deny();
+      let team;
+      try { team = await teamRows(); } catch { return res.status(500).json({ error: 'Could not load the team' }); }
+      const save = u => replaceLog(`user:${u.id}:`, JSON.stringify({ name: u.name, parts: u.parts, active: u.active, hash: u.hash, created: u.created }), 'team');
+      const newLogin = uid => `sn-${uid}-${Array.from(crypto.randomBytes(24), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('')}`;
+      const shown = ({ hash, ...u }) => u;
+      const goodParts = p => Array.isArray(p) && p.length > 0 && p.every(x => PARTS.includes(x));
+
+      if (req.method === 'GET') {
+        const from = isoDay.test(String(req.query.from || '')) ? req.query.from : istDay();
+        const [s, w] = await Promise.all([
+          rest('task_log?select=task_id,day_key&task_id=like.*~seen&order=day_key.desc&limit=1000'),
+          rest(`task_log?select=task_id&day_key=gte.${from}&day_key=lte.${istDay()}&task_id=like.*~*&limit=1000`)
+        ]);
+        const seen = s.ok ? await s.json() : [];
+        const work = w.ok ? await w.json() : [];
+        return res.json(team.map(u => ({
+          ...shown(u),
+          lastSeen: seen.find(r => r.task_id === `${u.id}~seen`)?.day_key || null,
+          doneThisWeek: work.filter(r => r.task_id.startsWith(`${u.id}~`) && !/~(seen|day_done|short_day|hide-.*)$/.test(r.task_id)).length
+        })));
+      }
+      if (req.method === 'POST') {
+        const name = String(body.name || '').replace(/[\[\]·\n]/g, '').trim().slice(0, 30);
+        if (!name) return res.status(400).json({ error: 'Add a name' });
+        if (!goodParts(body.parts)) return res.status(400).json({ error: 'Tick at least one part' });
+        if ([...team.map(u => u.name), 'Nazim'].some(n => n.toLowerCase() === name.toLowerCase())) return res.status(409).json({ error: 'That name is already used' });
+        const uid = `${name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) || 'person'}${crypto.randomInt(100, 1000)}`;
+        const login = newLogin(uid);
+        const user = { id: uid, name, parts: body.parts, active: true, hash: sha256(login), created: istDay() };
+        const failed = await save(user);
+        if (failed) return res.status(500).json({ error: 'Could not save this person' });
+        return res.status(201).json({ ...shown(user), lastSeen: null, doneThisWeek: 0, login }); // shown once, never stored
+      }
+      if (req.method === 'PATCH') {
+        const user = team.find(u => u.id === id);
+        if (!user) return res.status(404).json({ error: 'Person not found' });
+        if (body.parts !== undefined) { if (!goodParts(body.parts)) return res.status(400).json({ error: 'Tick at least one part' }); user.parts = body.parts; }
+        if (typeof body.active === 'boolean') user.active = body.active;
+        const login = body.new_login ? newLogin(user.id) : undefined;
+        if (login) user.hash = sha256(login);
+        const failed = await save(user);
+        if (failed) return res.status(500).json({ error: 'Could not save the change' });
+        return res.json({ ...shown(user), ...(login ? { login } : {}) });
+      }
+    }
+
+    if (resource === 'queue' && !can('marketing')) return deny();
+    if (['clients', 'clientlog'].includes(resource) && !can('clients')) return deny();
 
     if (resource === 'queue') {
       if (req.method === 'GET') {
@@ -451,10 +607,11 @@ export default async function handler(req, res) {
 
     if (resource === 'clients') {
       const fields = ['brand_name', 'niche', 'email', 'phone', 'plan', 'plan_name', 'payment_status', 'active', 'join_date', 'next_follow_up', 'notes'];
-      const pick = () => Object.fromEntries(fields.filter(f => body[f] !== undefined).map(f => [f, body[f]]));
+      const noMoney = c => { if (can('money')) return c; const { plan, payment_status, ...rest } = c; return rest; };
+      const pick = () => Object.fromEntries(fields.filter(f => body[f] !== undefined && (can('money') || !['plan', 'payment_status'].includes(f))).map(f => [f, body[f]]));
       if (req.method === 'GET') {
         const r = await rest('content_studio_clients?select=*&source=eq.agency&order=created_at.desc');
-        return r.ok ? res.json(await r.json()) : res.status(500).json({ error: await r.text() });
+        return r.ok ? res.json((await r.json()).map(noMoney)) : res.status(500).json({ error: await r.text() });
       }
       if (req.method === 'POST') {
         if (!body.brand_name) return res.status(400).json({ error: 'brand_name required' });
@@ -462,7 +619,7 @@ export default async function handler(req, res) {
         if (!row.email) row.email = `no-email+${row.id}@socialninjas.in`; // column is NOT NULL and UNIQUE
         const r = await rest('content_studio_clients', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(row) });
         if (r.status === 409) return res.status(409).json({ error: 'That email already belongs to another client' });
-        return r.ok ? res.status(201).json((await r.json())[0]) : res.status(500).json({ error: await r.text() });
+        return r.ok ? res.status(201).json(noMoney((await r.json())[0])) : res.status(500).json({ error: await r.text() });
       }
       if (req.method === 'PATCH') {
         if (!id) return res.status(400).json({ error: 'id required' });
@@ -476,7 +633,7 @@ export default async function handler(req, res) {
         if (r.status === 409) return res.status(409).json({ error: 'That email already belongs to another client' });
         if (!r.ok) return res.status(500).json({ error: await r.text() });
         const rows = await r.json();
-        return rows.length ? res.json(rows[0]) : res.status(404).json({ error: 'Client not found' });
+        return rows.length ? res.json(noMoney(rows[0])) : res.status(404).json({ error: 'Client not found' });
       }
     }
 
@@ -493,6 +650,7 @@ export default async function handler(req, res) {
           const k = `${client_id}:${key}:${row.day_key}`;
           if (seen.has(k)) continue; // newest wins
           seen.add(k);
+          if (key === 'paid' && !can('money')) continue;
           out.push({ client_id, key, value, period: row.day_key, at: row.completed_at });
         }
         return res.json(out);
@@ -509,17 +667,20 @@ export default async function handler(req, res) {
           || (value !== null && !/^\d{1,4}$/.test(value))) {
           return res.status(400).json({ error: 'bad client record' });
         }
+        if (key === 'paid' && !can('money')) return deny();
         const failed = await replaceLog(`client:${clientId}:${key}:`, value, period);
         if (failed) return res.status(500).json({ error: failed });
         return res.json({ success: true });
       }
     }
 
-    // Nazim's own tasks and reminders: task_id = "todo:<id>:<json>", day_key = "todo".
+    // Tasks and reminders: task_id = "todo:<id>:<json>", day_key = "todo". who = the person it is for
+    // (empty means the owner), by = who added it. Team members see only their own.
     if (resource === 'todos') {
-      if (req.method === 'GET') {
+      const mine = t => me.owner || t.who === me.id || t.by === me.id;
+      const allTodos = async () => {
         const r = await rest('task_log?select=task_id,completed_at&day_key=eq.todo&order=completed_at.desc&limit=1000');
-        if (!r.ok) return res.status(500).json({ error: await r.text() });
+        if (!r.ok) throw new Error('Could not load the tasks');
         const seen = new Set();
         const out = [];
         for (const row of await r.json()) {
@@ -528,11 +689,19 @@ export default async function handler(req, res) {
           seen.add(m[1]);
           try { out.push({ ...JSON.parse(m[2]), id: m[1] }); } catch { /* skip a damaged row */ }
         }
-        return res.json(out);
+        return out;
+      };
+      let known = [];
+      if (req.method === 'GET' || !me.owner) {
+        try { known = await allTodos(); } catch (e) { return res.status(500).json({ error: e.message }); }
       }
+      if (req.method === 'GET') return res.json(known.filter(mine));
       const todoId = String(id || body.id || '');
       if (!/^[A-Za-z0-9-]{1,40}$/.test(todoId)) return res.status(400).json({ error: 'bad task id' });
+      const existing = known.find(t => t.id === todoId);
+      if (existing && !mine(existing)) return deny();
       if (req.method === 'DELETE') {
+        if (!me.owner && existing?.by !== me.id) return res.status(403).json({ error: 'Only the person who added this can delete it' });
         const failed = await replaceLog(`todo:${todoId}:`, null, 'todo');
         return failed ? res.status(500).json({ error: failed }) : res.json({ success: true });
       }
@@ -549,27 +718,35 @@ export default async function handler(req, res) {
           note: String(body.note || '').slice(0, 400),
           link: String(body.link || '').slice(0, 300),
           doneOn: isoDay.test(String(body.doneOn || '')) ? body.doneOn : '',
-          prevDue: isoDay.test(String(body.prevDue || '')) ? body.prevDue : ''
+          prevDue: isoDay.test(String(body.prevDue || '')) ? body.prevDue : '',
+          who: me.owner ? (/^[a-z0-9]{1,20}$/.test(body.who || '') && body.who !== 'owner' ? body.who : '') : existing ? existing.who : body.who === me.id ? me.id : '',
+          by: me.owner ? (/^[a-z0-9]{1,20}$/.test(body.by || '') ? body.by : '') : existing ? existing.by : me.id
         };
         const failed = await replaceLog(`todo:${todoId}:`, JSON.stringify(todo), 'todo');
         return failed ? res.status(500).json({ error: failed }) : res.json({ ...todo, id: todoId });
       }
     }
 
+    // Daily ticks, one set per person. Team members' rows are stored as "<id>~<task>".
     if (resource === 'tasklog') {
+      const own = me.owner ? '' : `${me.id}~`;
       if (req.method === 'GET') {
         const day = String(req.query.day || '');
-        if (!isoDay.test(day)) return res.status(400).json({ error: 'day=YYYY-MM-DD required' });
-        const r = await rest(`task_log?select=task_id,completed_at&day_key=eq.${day}`);
-        return r.ok ? res.json(await r.json()) : res.status(500).json({ error: await r.text() });
+        const from = String(req.query.from || day);
+        if (!isoDay.test(day) || !isoDay.test(from)) return res.status(400).json({ error: 'day=YYYY-MM-DD required' });
+        const r = await rest(`task_log?select=task_id,day_key,completed_at&day_key=gte.${from}&day_key=lte.${day}&limit=1000`);
+        if (!r.ok) return res.status(500).json({ error: await r.text() });
+        return res.json((await r.json())
+          .filter(x => isoDay.test(x.day_key) && (own ? x.task_id.startsWith(own) : !x.task_id.includes('~')))
+          .map(x => ({ ...x, task_id: x.task_id.slice(own.length) })));
       }
       if (req.method === 'POST') {
         const day = String(body.day || '');
-        const task = String(body.task_id || '').slice(0, 80);
+        const task = String(body.task_id || '').replace(/~/g, '').slice(0, 80);
         if (!isoDay.test(day) || !task) return res.status(400).json({ error: 'day and task_id required' });
-        await rest(`task_log?day_key=eq.${day}&task_id=eq.${encodeURIComponent(task)}`, { method: 'DELETE' });
+        await rest(`task_log?day_key=eq.${day}&task_id=eq.${encodeURIComponent(own + task)}`, { method: 'DELETE' });
         if (body.done) {
-          const r = await rest('task_log', { method: 'POST', body: JSON.stringify({ task_id: task, day_key: day, completed_at: new Date().toISOString() }) });
+          const r = await rest('task_log', { method: 'POST', body: JSON.stringify({ task_id: own + task, day_key: day, completed_at: new Date().toISOString() }) });
           if (!r.ok) return res.status(500).json({ error: await r.text() });
         }
         return res.json({ success: true });
