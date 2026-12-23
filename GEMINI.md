@@ -46,7 +46,7 @@
 - **Pricing Strategy**:
   - **Introductory Acquisition Hook**: First month at **₹99** (used in ad creatives and landing page hero CTA to drive friction-free signups).
   - **Standard Renewal**: **₹399/mo** (recurring membership).
-  - **Starter Tier**: ₹0 Free Pass (50+ basic tutorials, manual set logger, basic rest timer) used for value anchoring against Pro.
+  - **No free plan**: unpaid users stop at the paywall. Never advertise a Starter Pass.
 - **Target Geographies**: India, UAE, and International (USD/AED/INR currency awareness).
 
 ---

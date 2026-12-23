@@ -65,18 +65,6 @@ const productsData: Record<string, ProductSpec> = {
     ],
     plans: [
       {
-        name: 'Starter Pass',
-        price: '₹0',
-        period: 'Free Starter Access',
-        features: [
-          '50+ basic exercise video tutorials',
-          'Manual set & rep workout logger',
-          'Standard rest countdown timer',
-          'General calorie & macro estimation'
-        ],
-        popular: false
-      },
-      {
         name: 'Fit Ninja Pro',
         price: '₹99',
         period: 'First Month (renews ₹399/mo)',
@@ -414,14 +402,14 @@ const AIProductLanding: React.FC = () => {
                 TRANSPARENT PRICING
               </div>
               <h2 className="text-2xl sm:text-4xl font-black text-white">
-                Start Free. Upgrade to Pro Anytime.
+                ₹99 for Your First Month
               </h2>
               <p className="text-xs sm:text-sm text-neutral-400">
-                ₹99 introductory first month hook · ₹399/mo renewal · Zero contracts.
+                Then ₹399 a month. Cancel anytime in your profile.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+            <div className={`grid grid-cols-1 gap-6 items-stretch ${p.plans.length > 1 ? 'md:grid-cols-2' : 'max-w-md mx-auto'}`}>
               {p.plans.map((pl, i) => (
                 <SpotlightCard
                   key={i}
@@ -460,7 +448,7 @@ const AIProductLanding: React.FC = () => {
                         : 'bg-neutral-900 border border-neutral-800 hover:border-neutral-700 text-neutral-300'
                     }`}
                   >
-                    {pl.price === '₹0' ? 'Get Free Starter Pass →' : 'Claim ₹99 Pro Pass →'}
+                    Claim ₹99 Pro Pass →
                   </button>
                 </SpotlightCard>
               ))}

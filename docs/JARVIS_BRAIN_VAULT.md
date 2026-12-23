@@ -62,7 +62,7 @@
 2. **Pricing Structure:**
    - **Introductory Acquisition Hook:** First month at **₹99** (frictionless onboarding hook used in hero CTAs).
    - **Standard Renewal:** **₹399/mo** ongoing recurring athletic membership.
-   - **Starter Pass:** **₹0 Free Pass** (50+ basic exercise tutorials, manual set logger, rest timer) used for value anchoring against Pro.
+   - **No free plan:** unpaid users stop at the paywall. Never advertise a Starter Pass.
 
 3. **STRICT Non-Negotiable Rules:**
    - **NO Offline Claims:** NEVER claim or market Fit Ninja as working offline. It requires active connectivity for Supabase authentication, media streaming, and cloud routine sync.
@@ -93,7 +93,7 @@
   - Premium fitness centers, personal training studios, and gym chains.
   - B2B service agencies and SaaS companies needing high-volume lead pipelines.
 - **Budget Qualification Thresholds:**
-  - `< ₹50K / mo`: Recommend introductory toolkits / self-service Starter Pass.
+  - `< ₹50K / mo`: Recommend introductory toolkits.
   - `₹50K - ₹2L / mo`: Growth Tier — Paid Meta Ads sprint or Content Studio package.
   - `₹2L - ₹5L / mo`: High-Ticket Tier — Full-funnel performance marketing + AI appointment setter.
   - `₹5L+ / mo`: Enterprise Tier — Bespoke multi-channel revenue engine with dedicated account strategy.

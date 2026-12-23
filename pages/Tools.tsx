@@ -215,7 +215,7 @@ const Tools: React.FC = () => {
 
               <div className="lg:col-span-5 flex flex-col justify-center space-y-3 lg:border-l lg:border-neutral-800 lg:pl-8">
                 <div className="text-xs text-neutral-400">
-                  <span className="text-white font-bold">Introductory Access:</span> ₹99 first month hook (renews ₹399/mo). Includes 50+ tutorial free pass tier.
+                  <span className="text-white font-bold">Introductory Access:</span> ₹99 for the first month, then ₹399 a month. Cancel anytime.
                 </div>
                 <div className="flex flex-col sm:flex-row gap-3 pt-2">
                   <a

@@ -489,7 +489,7 @@ const marketingPagesContent = {
 
       <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:36px;margin:40px 0;text-align:center;">
         <h3 style="font-size:24px;color:#ffffff;margin:0 0 12px;">Start Training With Fit Ninja</h3>
-        <p style="color:#94a3b8;font-size:15px;max-width:560px;margin:0 auto 24px;">First month introductory access at ₹99. Ongoing renewal at ₹399/mo or use our ₹0 Starter Pass anytime.</p>
+        <p style="color:#94a3b8;font-size:15px;max-width:560px;margin:0 auto 24px;">₹99 for the first month, then ₹399 a month. Cancel anytime in your profile.</p>
         <a href="https://fit.socialninjas.in/app?mode=signup" target="_blank" rel="noopener noreferrer" style="background:#1F4B99;color:#ffffff;font-size:14px;font-weight:700;padding:12px 28px;border-radius:8px;text-decoration:none;display:inline-block;">Get Started Now →</a>
       </div>
     </main>

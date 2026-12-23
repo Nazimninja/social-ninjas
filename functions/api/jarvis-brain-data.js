@@ -31,7 +31,7 @@ OFFICIAL PUBLIC CONTACT: info@socialninjas.in | Phone/WhatsApp: +91 81477 57479 
 - Pricing Model:
   * Introductory Acquisition Hook: ₹99 for the first month.
   * Standard Renewal: ₹399/mo recurring athletic membership.
-  * Starter Pass: ₹0 Free Tier (50+ basic tutorials, manual set logger, rest timer) for value anchoring.
+  * No free plan: unpaid users stop at the paywall. Never offer a Starter Pass.
 - NON-NEGOTIABLE PRODUCT RULE: NEVER claim offline support. App requires active internet for Supabase auth, media streaming, and cloud routine sync.
 - NON-NEGOTIABLE BRAND RULE: NO cheesy AI hype or buzzwords (never say "Magic AI" or "AI Coach"). Position as elite coaching and athletic tracking built for real athletes and serious progress.
 
@@ -45,7 +45,7 @@ OFFICIAL PUBLIC CONTACT: info@socialninjas.in | Phone/WhatsApp: +91 81477 57479 
 === IDEAL CUSTOMER PROFILES (ICPs) & BUDGET TIERS ===
 - Primary ICPs: Luxury real estate developers & villa brokers (Bengaluru, Dubai, Mumbai), aesthetic/wellness clinics, premium gym chains, B2B SaaS/service firms.
 - Budget Tiers:
-  * < ₹50K / mo: Recommend introductory toolkits or self-service Starter Pass.
+  * < ₹50K / mo: Recommend introductory toolkits.
   * ₹50K - ₹2L / mo: Growth Tier — Paid Meta Ads sprint or Content Studio sprint.
   * ₹2L - ₹5L / mo: High-Ticket Tier — Full-funnel performance marketing + AI appointment setter.
   * ₹5L+ / mo: Enterprise Tier — Bespoke multi-channel revenue engine with dedicated account strategy.

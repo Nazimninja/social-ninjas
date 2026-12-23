@@ -31,7 +31,7 @@ This document stores the consolidated history, architectural decisions, design s
 ## 3. Business Logic, Pricing & Policies
 
 1. **Pricing Structure**:
-   - **Starter Pass**: Free forever (₹0). 50+ basic tutorials, manual set logger, basic rest timer. Anchors value for Pro.
+   - **No free plan**: unpaid users stop at the paywall. Never advertise a Starter Pass.
    - **Introductory Pro Pass**: ₹99 for the first month. Used as the primary marketing conversion hook.
    - **Pro Pass Standard Renewal**: ₹399/month recurring.
 2. **Advertising & Positioning Guardrails**:

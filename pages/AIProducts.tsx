@@ -46,7 +46,6 @@ const products: ProductItem[] = [
       'Instant multi-device cloud sync with verified athlete profile'
     ],
     plans: [
-      { name: 'Starter Pass', price: '₹0', note: '50+ tutorials, basic set logger & rest timer' },
       { name: 'Fit Ninja Pro', price: '₹99 first mo', note: 'Then ₹399/mo renewal · Full 4,000+ Exercises, Workouts & Nutrition', popular: true },
     ],
   },
