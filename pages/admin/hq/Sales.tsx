@@ -30,7 +30,7 @@ export const SalesList: React.FC<{ me: L.Me; leads: any[]; onOpen: (l: any) => v
             <button key={l.id} onClick={() => onOpen(l)} className="flex flex-wrap items-center gap-x-4 gap-y-0.5 w-full px-1 py-3.5 border-b border-[#22344D] text-left hover:bg-[#111C2D]">
               <span className="flex-[2_1_220px] min-w-0"><b className="block break-words">{l.name || 'No name'}</b><span className={`block text-sm break-words ${muted}`}>{L.leadAbout(l)}</span></span>
               <span className="flex-[2_1_200px]">{find ? L.stageMeta(L.stageOf(l.status)).label : L.nextStep(l)}{nameOf(me, l.handled_by) && <span className={`block text-sm ${muted}`}>{nameOf(me, l.handled_by)}</span>}</span>
-              <span className={`flex-[0_1_120px] font-bold ${late ? warn : 'text-[#8DB9DF]'}`}>{due ? L.dayLabel(due) : ''}</span>
+              <span className={`flex-[0_1_120px] font-bold ${late ? warn : 'text-[#8DB9DF]'}`}>{due ? L.dayLabel(due) : ''}{L.followTime(l) && <span className="block text-sm">{L.followTime(l)}</span>}</span>
             </button>
           );
         })}
@@ -45,6 +45,7 @@ export const LeadPage: React.FC<{ me: L.Me; lead: any; onBack: () => void; onUpd
   const [kind, setKind] = useState<'said' | 'sent' | 'note'>('note');
   const [note, setNote] = useState('');
   const [when, setWhen] = useState<string | null>(null);
+  const [time, setTime] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [all, setAll] = useState(false);
   const [edit, setEdit] = useState<Record<string, string> | null>(null);
@@ -59,11 +60,14 @@ export const LeadPage: React.FC<{ me: L.Me; lead: any; onBack: () => void; onUpd
   const auto: LeadChange = !t ? {}
     : kind === 'said' ? { ...(['new', 'contacted', 'lost'].includes(stage) ? { stage: 'replied' as StageId } : {}), followUp: L.dayKey() }
     : kind === 'sent' ? (stage === 'new' ? { stage: 'contacted' as StageId } : stage === 'replied' ? { followUp: L.addDays(2) } : {}) : {};
-  const plan = [auto.stage && `Moves to ${L.stageMeta(auto.stage).label}.`, (when ?? auto.followUp) && `Comes back: ${L.dayLabel((when ?? auto.followUp)!)}.`].filter(Boolean).join(' ');
+  // A call can have a time. Changing only the time keeps the day.
+  const isCall = (auto.stage || stage) === 'call', oldTime = L.followTime(lead);
+  const chosen = when === null && time === null ? null : L.callAt(when ?? due, isCall ? time ?? oldTime : '');
+  const plan = [auto.stage && `Moves to ${L.stageMeta(auto.stage).label}.`, (chosen ?? auto.followUp) && `Comes back: ${L.sayWhen((chosen ?? auto.followUp)!)}.`].filter(Boolean).join(' ');
   const save = async () => {
-    if (!t && when === null) return;
-    const ok = await go({ ...auto, ...(when !== null ? { followUp: when || null } : {}), note: t ? (kind === 'said' ? `They said: ${t}` : kind === 'sent' ? `We sent: ${t}` : t) : undefined });
-    if (ok) { setNote(''); setWhen(null); setKind('note'); }
+    if (!t && chosen === null) return;
+    const ok = await go({ ...auto, ...(chosen !== null ? { followUp: chosen || null } : {}), note: t ? (kind === 'said' ? `They said: ${t}` : kind === 'sent' ? `We sent: ${t}` : t) : undefined });
+    if (ok) { setNote(''); setWhen(null); setTime(null); setKind('note'); }
   };
   const FIELDS: [string, string][] = [['name', 'Name'], ['company', 'Business'], ['email', 'Email'], ['phone', 'Phone or WhatsApp'], ['website', 'Website'], ['source', 'Came from']];
   return (
@@ -105,11 +109,12 @@ export const LeadPage: React.FC<{ me: L.Me; lead: any; onBack: () => void; onUpd
           {me.people.length > 1 && <label className={lbl}>Handled by<select value={lead.handled_by || ''} disabled={busy} onChange={e => go({ handledBy: e.target.value || null })} className={inputCls}><option value="">Nobody yet</option>{me.people.filter(p => p.parts.includes('sales')).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="What are you adding">{([['said', 'They said'], ['sent', 'We sent'], ['note', 'Note']] as const).map(([k, label]) => <button key={k} aria-pressed={kind === k} onClick={() => setKind(k)} className={pill(kind === k)}>{label}</button>)}</div>
           <label className={lbl}>{kind === 'said' ? 'Paste their exact words' : kind === 'sent' ? 'What did you send?' : 'What happened?'}<textarea rows={3} value={note} onChange={e => setNote(e.target.value)} className={inputCls} /></label>
-          <div><p className={`text-sm mb-1.5 ${muted}`}>Bring them back{due ? `, now ${L.dayLabel(due)}` : ''}</p>
+          <div><p className={`text-sm mb-1.5 ${muted}`}>Bring them back{due ? `, now ${L.sayWhen(lead.next_follow_up)}` : ''}</p>
             <div className="flex flex-wrap gap-1.5">{([['Tomorrow', 1], ['In 2 days', 2], ['In a week', 7]] as [string, number][]).map(([label, n]) => <button key={n} aria-pressed={when === L.addDays(n)} onClick={() => setWhen(when === L.addDays(n) ? null : L.addDays(n))} className={pill(when === L.addDays(n))}>{label}</button>)}</div>
-            <label className={`${lbl} mt-2.5`}>Or pick a date<input type="date" value={when ?? due} onChange={e => setWhen(e.target.value)} className={inputCls} /></label></div>
+            <label className={`${lbl} mt-2.5`}>Or pick a date<input type="date" value={when ?? due} onChange={e => setWhen(e.target.value)} className={inputCls} /></label>
+            {isCall && <label className={`${lbl} mt-2.5`}>Call time, India time<input type="time" value={time ?? oldTime} disabled={!(when ?? due)} onChange={e => setTime(e.target.value)} className={inputCls} /></label>}</div>
           {plan && <p className={`text-sm ${muted}`}>{plan}</p>}
-          <button disabled={busy || (!t && when === null)} onClick={save} className={`${primary} w-full`}>{busy ? 'Saving…' : 'Save'}</button>
+          <button disabled={busy || (!t && chosen === null)} onClick={save} className={`${primary} w-full`}>{busy ? 'Saving…' : 'Save'}</button>
         </section>
       </div>
     </>
@@ -117,7 +122,7 @@ export const LeadPage: React.FC<{ me: L.Me; lead: any; onBack: () => void; onUpd
 };
 
 export const AddLead: React.FC<{ leads: any[]; onClose: () => void; onSave: (f: any) => Promise<void>; onOpen: (l: any) => void }> = ({ leads, onClose, onSave, onOpen }) => {
-  const [f, setF] = useState<any>({ name: '', company: '', instagram: '', phone: '', email: '', website: '', source: 'Instagram DM', stage: 'replied', followUp: '', said: '', research: '' });
+  const [f, setF] = useState<any>({ name: '', company: '', instagram: '', phone: '', email: '', website: '', source: 'Instagram DM', stage: 'replied', followUp: '', time: '', said: '', research: '' });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.value });
@@ -139,7 +144,7 @@ export const AddLead: React.FC<{ leads: any[]; onClose: () => void; onSave: (f: 
           {field('name', 'Name')}{field('company', 'Business')}{field('instagram', 'Instagram')}{field('phone', 'Phone or WhatsApp, with country code')}{field('email', 'Email')}{field('website', 'Website')}
           <label className={lbl}>Came from<select value={f.source} onChange={set('source')} className={inputCls}>{['Instagram DM', 'WhatsApp', 'LinkedIn', 'Referral', 'Email', 'Phone call', 'Other'].map(s => <option key={s}>{s}</option>)}</select></label>
           <label className={lbl}>Stage<select value={f.stage} onChange={set('stage')} className={inputCls}>{L.STAGES.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
-          {field('followUp', 'Bring them back on', 'date')}
+          {field('followUp', f.stage === 'call' ? 'Day of the call' : 'Bring them back on', 'date')}{f.stage === 'call' && field('time', 'Call time, India time', 'time')}
         </div>
         <label className={lbl}>What did they say or need?<textarea rows={3} value={f.said} onChange={set('said')} className={inputCls} /></label>
         <label className={lbl}>Research on them<textarea rows={3} value={f.research} onChange={set('research')} className={inputCls} /></label>

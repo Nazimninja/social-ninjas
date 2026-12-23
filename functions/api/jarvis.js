@@ -196,15 +196,10 @@ Pitch Script: ${aiAnalysis.pitch_script}`;
     };
     const status = aiAnalysis.priority === 'HIGH' ? 'HOT INBOUND' : 'NEW INBOUND';
     let saved = false;
-    let leadId = body.lead_id ? clip(body.lead_id, 80) : `lead_${Date.now()}`;
+    // This address is public, so it only ever adds a lead. It never changes a saved one.
+    const leadId = `lead_${Date.now()}`;
     try {
-      const res = body.lead_id
-        ? await fetch(`${supabaseUrl}/rest/v1/leads?id=eq.${encodeURIComponent(leadId)}`, {
-            method: 'PATCH',
-            headers: dbHeaders,
-            body: JSON.stringify({ follow_up_notes: formattedNotes, status })
-          })
-        : await fetch(`${supabaseUrl}/rest/v1/leads`, {
+      const res = await fetch(`${supabaseUrl}/rest/v1/leads`, {
             method: 'POST',
             headers: dbHeaders,
             body: JSON.stringify({

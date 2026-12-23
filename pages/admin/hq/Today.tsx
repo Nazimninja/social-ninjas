@@ -4,7 +4,7 @@ import * as L from './lib';
 import type { Todo } from './lib';
 import { card, Check, ContactLinks, h1, h2, inputCls, lbl, muted, primary, quiet, second, warn } from './ui';
 
-export type Outcome = { label: string; done: string; stage?: L.StageId; followUp?: string | null; note?: string; ask?: 'date' | 'words'; toOwner?: boolean; dismiss?: boolean };
+export type Outcome = { label: string; done: string; stage?: L.StageId; followUp?: string | null; note?: string; ask?: 'date' | 'words'; toOwner?: boolean; dismiss?: boolean; retry?: boolean };
 export type Item = { key: string; title: string; why: string; said?: { label: string; text: string } | null; todo: string; lead?: any; links?: { label: string; href: string }[]; outcomes: Outcome[] };
 
 const back = (n: number) => `Saved. They come back in ${n} days if they stay quiet.`;
@@ -22,6 +22,7 @@ export const outcomesFor = (kind: L.Kind, member: boolean): Outcome[] => {
 const ItemCard: React.FC<{ item: Item; n: number; open: boolean; onOpen: () => void; act: (i: Item, o: Outcome, extra?: string) => Promise<void>; onLead: (l: any) => void }> = ({ item, n, open, onOpen, act, onLead }) => {
   const [ask, setAsk] = useState<Outcome | null>(null);
   const [extra, setExtra] = useState('');
+  const [time, setTime] = useState('');
   const [busy, setBusy] = useState(false);
   const run = async (o: Outcome, x?: string) => { setBusy(true); await act(item, o, x); setBusy(false); };
   return (
@@ -42,14 +43,14 @@ const ItemCard: React.FC<{ item: Item; n: number; open: boolean; onOpen: () => v
           <div className="border-t border-[#2C435F] pt-3">
             <p className={`text-sm mb-2 ${muted}`}>Then tap what happened</p>
             {ask ? (
-              <form onSubmit={e => { e.preventDefault(); if (extra.trim()) run(ask, extra.trim()); }} className="space-y-3">
+              <form onSubmit={e => { e.preventDefault(); if (extra.trim()) run(ask, ask.ask === 'date' ? L.callAt(extra.trim(), time) : extra.trim()); }} className="space-y-3">
                 {ask.ask === 'date'
-                  ? <label className={lbl}>When is the call?<input type="date" required min={L.dayKey()} value={extra} onChange={e => setExtra(e.target.value)} className={inputCls} /></label>
+                  ? <div className="grid grid-cols-2 gap-3"><label className={lbl}>Day of the call<input type="date" required min={L.dayKey()} value={extra} onChange={e => setExtra(e.target.value)} className={inputCls} /></label><label className={lbl}>Time, India time<input type="time" value={time} onChange={e => setTime(e.target.value)} className={inputCls} /></label></div>
                   : <label className={lbl}>What did they say?<textarea required rows={3} autoFocus value={extra} onChange={e => setExtra(e.target.value)} className={inputCls} /></label>}
                 <div className="flex gap-2"><button disabled={busy} className={primary}>Save</button><button type="button" onClick={() => setAsk(null)} className={second}>Back</button></div>
               </form>
             ) : (
-              <div className="flex flex-wrap gap-2">{item.outcomes.map(o => <button key={o.label} disabled={busy} onClick={() => o.ask ? (setExtra(''), setAsk(o)) : run(o)} className={second}>{o.label}</button>)}</div>
+              <div className="flex flex-wrap gap-2">{item.outcomes.map(o => <button key={o.label} disabled={busy} onClick={() => o.ask ? (setExtra(''), setTime(''), setAsk(o)) : run(o)} className={second}>{o.label}</button>)}</div>
             )}
           </div>
         </div>

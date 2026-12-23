@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import * as L from './lib';
 import { h1, muted, pill, second, warn } from './ui';
 
-const stateOf = (p: any) => L.postFailed(p) ? 'Fix' : ({ done: 'Posted', draft: 'Paused', scheduled: 'Ready' } as any)[p.status] || p.status;
+const stateOf = (p: any) => L.postFailed(p) ? 'Fix' : ({ done: 'Posted', draft: 'Paused', scheduled: 'Ready', publishing: 'Sending' } as any)[p.status] || p.status;
 
-export const Marketing: React.FC<{ queue: any[]; ok: boolean; onToggle: (p: any) => Promise<void> }> = ({ queue, ok, onToggle }) => {
+export const Marketing: React.FC<{ queue: any[]; ok: boolean; onToggle: (p: any) => Promise<void>; onRetry: (p: any) => Promise<boolean> }> = ({ queue, ok, onToggle, onRetry }) => {
   const [brand, setBrand] = useState('all');
   const [busy, setBusy] = useState('');
   const today = L.dayKey();
@@ -42,6 +42,7 @@ export const Marketing: React.FC<{ queue: any[]; ok: boolean; onToggle: (p: any)
                   {x.p.post_deliveries?.filter((v: any) => v.error).map((v: any) => <p key={v.platform} className={`text-sm break-words ${warn}`}>{L.platform(v.platform)}: {L.firstLine(v.error, 160)}</p>)}
                 </div>
                 <b className={L.postFailed(x.p) || x.p.status === 'draft' ? warn : x.p.status === 'scheduled' ? 'text-[#8DB9DF]' : ''}>{stateOf(x.p)}</b>
+                {L.canRetry(x.p) && <button disabled={busy === x.p.id} onClick={async () => { setBusy(x.p.id); await onRetry(x.p); setBusy(''); }} className={second}>Try again</button>}
                 {['scheduled', 'draft'].includes(x.p.status) && new Date(x.p.scheduled_at).getTime() > Date.now() &&
                   <button disabled={busy === x.p.id} onClick={async () => { setBusy(x.p.id); await onToggle(x.p); setBusy(''); }} className={second}>{x.p.status === 'draft' ? 'Resume' : 'Pause'}</button>}
               </div>

@@ -376,7 +376,7 @@ export default async function handler(req, res) {
       const targetId = id || body.id;
 
       // Partial update scenario (e.g. updating status, notes, or follow up) - requires Admin auth
-      if (targetId && (body._action === 'update' || !body.name)) {
+      if (targetId && (body._action === 'update' || (!body.name && can('sales')))) {
         if (!can('sales')) return deny();
         const allowedFields = ['status', 'notes', 'next_follow_up', 'follow_up_notes', 'message', 'company', 'website', 'phone', 'email', 'name', 'source'];
         const updates = {};
@@ -396,10 +396,27 @@ export default async function handler(req, res) {
         return res.json({ success: true, updated: result });
       }
 
-      // Complete lead creation/upsert with deduplication & status protection (Public Inbound permitted)
+      // Public website forms, and anyone without Sales, can only add a new lead. They never read, match or
+      // change a saved one, and cannot choose its id, stage, notes or follow-up date.
+      if (!can('sales')) {
+        if (body._action === 'manual') return deny();
+        const clip = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '') || null;
+        const row = {
+          id: `lead_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`,
+          name: clip(body.name, 120) || 'Anonymous Prospect', email: clip(body.email, 200) || 'lead@socialninjas.in',
+          phone: clip(body.phone, 40), company: clip(body.company, 120), website: clip(body.website, 300),
+          message: clip(body.message, 3000), source: clip(body.source, 80) || 'main-contact-page', status: 'New Inbound'
+        };
+        if (!clip(body.name, 120) && !clip(body.email, 200) && !clip(body.phone, 40)) return res.status(400).json({ error: 'Name, email or phone is required' });
+        const saved = await rest('leads', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) }).catch(() => null);
+        if (!saved?.ok) return res.status(500).json({ error: 'Failed to save lead' });
+        return res.status(201).json({ success: true, id: row.id });
+      }
+
+      // Complete lead creation/upsert with deduplication & status protection (signed in only)
       // Leads Nazim types into HQ: never merged by name alone, and a real match is reported instead of merged.
-      const isManual = body._action === 'manual';
-      if (isManual && !can('sales')) return deny();
+      // Team members always use this path; only the owner key can merge into a saved lead.
+      const isManual = body._action === 'manual' || !me.owner;
       let existingLead = null;
       if (body.website) {
         const rows = await crmGet('leads', { filter: `website=eq.${encodeURIComponent(body.website)}`, limit: 1 });
@@ -419,6 +436,7 @@ export default async function handler(req, res) {
         return res.status(409).json({ error: 'Could not add this lead. Try again.' });
       }
       if (existingLead && isManual) {
+        if (!me.owner && isAppLead(existingLead)) return res.status(409).json({ error: 'This person is already saved elsewhere. Ask Nazim.' });
         return res.status(409).json({ error: `Already saved as "${existingLead.name}" (${existingLead.status || 'no stage'})` });
       }
       if (existingLead) {
@@ -590,6 +608,31 @@ export default async function handler(req, res) {
         const r = await rest(`content_posts?select=${sel}&scheduled_at=gte.${from.toISOString()}&scheduled_at=lt.${to.toISOString()}&status=neq.cancelled&order=scheduled_at.asc`);
         if (!r.ok) return res.status(500).json({ error: await r.text() });
         return res.json(await r.json());
+      }
+      if (req.method === 'PATCH' && body.action === 'retry') {
+        // Send a failed post again, only to the platforms where it failed. The publisher picks up pending
+        // deliveries every 10 minutes. Platforms that already have the post are never touched.
+        if (!/^[A-Za-z0-9-]{1,40}$/.test(String(id || ''))) return res.status(400).json({ error: 'id required' });
+        const g = await rest(`content_posts?id=eq.${id}&select=id,status,scheduled_at,media_urls,platform_overrides,post_deliveries(platform,status)`);
+        const post = g.ok ? (await g.json())[0] : null;
+        if (!post) return res.status(404).json({ error: 'Post not found' });
+        const failed = (post.post_deliveries || []).filter(d => d.status === 'failed');
+        if (!['failed', 'partial'].includes(post.status) || !failed.length) return res.status(409).json({ error: 'Nothing failed on this post, or it is already being sent again' });
+        if (Date.now() - new Date(post.scheduled_at) > 3 * 86400000) return res.status(409).json({ error: 'This post is more than 3 days old. Schedule it again instead.' });
+        const gone = await Promise.all((post.media_urls || []).map(u => fetch(u, { method: 'HEAD', signal: AbortSignal.timeout(6000) }).then(x => [404, 410].includes(x.status), () => false)));
+        if (gone.includes(true)) return res.status(409).json({ error: 'The file for this post is no longer stored. Schedule it again instead.' });
+        const now = new Date().toISOString();
+        const d = await rest(`post_deliveries?post_id=eq.${id}&status=eq.failed`, {
+          method: 'PATCH', headers: { Prefer: 'return=representation' },
+          body: JSON.stringify({ status: 'pending', attempts: 0, next_attempt_at: now, error: null })
+        });
+        const again = d.ok ? await d.json() : [];
+        if (!again.length) return res.status(409).json({ error: 'Could not send it again. Refresh and try once more.' });
+        // A failed post's Drive file was put back in Ready: let the publisher file it again when this is done.
+        const { drive_archived, ...kept } = post.platform_overrides || {};
+        const overrides = drive_archived === 'returned to ready' ? { platform_overrides: kept } : {};
+        await rest(`content_posts?id=eq.${id}&status=in.(failed,partial)`, { method: 'PATCH', body: JSON.stringify({ status: 'publishing', updated_at: now, ...overrides }) });
+        return res.json({ success: true, platforms: again.map(x => x.platform) });
       }
       if (req.method === 'PATCH') {
         // Pause (draft) or resume (scheduled) a post that hasn't started publishing.

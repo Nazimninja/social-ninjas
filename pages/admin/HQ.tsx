@@ -123,7 +123,7 @@ export const HQWorkspace: React.FC<{ adminKey: string; me: Me; onLogout: () => v
     const log: string[] = [];
     if (c.stage) { body.status = L.stageMeta(c.stage).write; log.push(`Stage → ${L.stageMeta(c.stage).label}`); }
     if (c.status !== undefined) body.status = c.status;
-    if (c.followUp !== undefined) { body.next_follow_up = c.followUp; if (c.followUp) log.push(`Follow up ${c.followUp}`); }
+    if (c.followUp !== undefined) { body.next_follow_up = c.followUp; if (c.followUp) log.push(`Follow up ${[L.followDay({ next_follow_up: c.followUp }), L.followTime({ next_follow_up: c.followUp })].filter(Boolean).join(' ')}`); }
     if (c.note?.trim()) log.push(c.note.trim());
     if (c.handledBy !== undefined) body.handled_by = c.handledBy;
     if (log.length) body.append_note = log.join(' · '); // the server adds the date and name, at the end of the notes
@@ -143,7 +143,7 @@ export const HQWorkspace: React.FC<{ adminKey: string; me: Me; onLogout: () => v
     const row = {
       id: `lead_${Date.now()}`, name: f.name.trim(), company: f.company.trim() || null, email: f.email.trim() || undefined, phone: f.phone.trim() || null, website: f.website.trim() || null,
       source: f.source, status: L.stageMeta(f.stage).write, message: f.research.trim() || null,
-      next_follow_up: f.followUp || (['contacted', 'call'].includes(f.stage) ? L.addDays(2) : null),
+      next_follow_up: L.callAt(f.followUp, f.stage === 'call' ? f.time : '') || (['contacted', 'call'].includes(f.stage) ? L.addDays(2) : null),
       notes: [ig && `Instagram: @${ig}`, f.said.trim() && `[${L.shortDate()} · ${first}] They said: ${f.said.trim()}`].filter(Boolean).join('\n') || null,
     };
     const r = await write(data('leads'), 'POST', { ...row, _action: 'manual' });
@@ -189,13 +189,28 @@ export const HQWorkspace: React.FC<{ adminKey: string; me: Me; onLogout: () => v
     } catch (e: any) { flash(`Not saved: ${e.message}`); }
   };
 
+  // Sends a failed post again, only where it failed. It goes out in public, so it always asks first.
+  const retryPost = async (p: any): Promise<boolean> => {
+    if (peeking) { flash('This is only a look at their view'); return false; }
+    const bad = (p.post_deliveries || []).filter((d: any) => d.status === 'failed');
+    const where = bad.map((d: any) => L.platform(d.platform)).join(' and ');
+    const unsure = bad.some((d: any) => L.mayBeOut(d.error)) ? `\n\nThe connection dropped last time, so check ${where} first. If the post is already there, do not send it again.` : '';
+    if (!window.confirm(`Send this post again to ${where}? It goes out within about 10 minutes.${unsure}`)) return false;
+    try {
+      const r = await write(data('queue', `&id=${p.id}`), 'PATCH', { action: 'retry' });
+      setQueue(q => q.map(x => x.id !== p.id ? x : { ...x, status: 'publishing', post_deliveries: x.post_deliveries.map((d: any) => r.platforms.includes(d.platform) ? { ...d, status: 'pending', error: null } : d) }));
+      flash(`Sending again to ${where}, within about 10 minutes.`);
+      return true;
+    } catch (e: any) { flash(`Not sent: ${e.message}`); return false; }
+  };
+
   // ── The one list on Today ──
   const mine = leads.filter(l => me.owner || !l.handled_by || l.handled_by === me.id);
   const rank: Record<L.Kind, number> = { fresh: 0, replied: 1, call: 2, nudge: 3 };
   const leadItems: (Item & { sort: string })[] = mine.flatMap(l => {
     const kind = L.actionKind(l, today);
     if (!kind || ticks.includes(`hide-${l.id}`)) return [];
-    return [{ key: l.id, title: l.name || 'No name', why: L.whyNow(l, kind), said: L.lastWords(l), todo: L.TODO_TEXT[kind], lead: l, outcomes: outcomesFor(kind, !me.owner), sort: `${rank[kind]} ${kind === 'fresh' ? l.created_at : L.followDay(l) || today} ${l.created_at}` }];
+    return [{ key: l.id, title: l.name || 'No name', why: L.whyNow(l, kind), said: L.lastWords(l), todo: L.TODO_TEXT[kind], lead: l, outcomes: outcomesFor(kind, !me.owner), sort: `${rank[kind]} ${kind === 'fresh' ? l.created_at : L.followDay(l) || today} ${L.followTime(l) || '99'} ${l.created_at}` }];
   }).sort((a, b) => a.sort.localeCompare(b.sort));
   const helpOut: Outcome[] = me.owner ? [] : [{ label: 'I need Nazim', done: "Sent to Nazim's list.", toOwner: true }];
   const postItems: Item[] = [
@@ -206,9 +221,9 @@ export const HQWorkspace: React.FC<{ adminKey: string; me: Me; onLogout: () => v
         key: p.id, title: `${L.BRANDS[p.brand_id] || p.brand_id} post did not go out${bad.length ? ` on ${bad.map((d: any) => L.platform(d.platform)).join(', ')}` : ''}`,
         why: `${L.dayLabel(L.dayKey(new Date(p.scheduled_at)))} at ${L.fmtTime(p.scheduled_at)}${live.length ? `. It is live on ${live.map((d: any) => L.platform(d.platform)).join(', ')}` : ''}`,
         said: { label: 'What went wrong', text: bad.map((d: any) => d.error).filter(Boolean).join('\n') || 'No reason was saved.' },
-        todo: me.owner ? 'ask Claude to fix it and send it again.' : 'if a sign-in ran out, ask Nazim. Otherwise get it sent again.',
+        todo: `fix what went wrong, then send it again. ${me.owner ? 'If it fails twice, ask Claude.' : 'If a sign-in ran out, ask Nazim.'}`,
         links: live.map((d: any) => ({ label: `See it on ${L.platform(d.platform)}`, href: d.post_url })),
-        outcomes: [{ label: 'Fixed', done: 'Saved.', dismiss: true }, ...helpOut],
+        outcomes: [...(L.canRetry(p) ? [{ label: 'Try again', done: 'Sending it again within about 10 minutes.', retry: true }] : []), { label: 'Fixed', done: 'Saved.', dismiss: true }, ...helpOut],
       };
     }),
     // Empty slots are a marketing person's work. Nazim sees them in Marketing.
@@ -230,12 +245,19 @@ export const HQWorkspace: React.FC<{ adminKey: string; me: Me; onLogout: () => v
       setSaved({ text: o.done, undo: async () => { await removeTodo({ id } as Todo); await Promise.all([setTick(tick, false), setTick(hide, false)]); setSaved(null); } });
       return;
     }
+    if (o.retry) {
+      const post = posts.find(p => p.id === item.key);
+      if (!post || !(await retryPost(post))) return;
+      await setTick(tick, true); // not hidden: if it fails again, it comes back here
+      setSaved({ text: o.done });
+      return;
+    }
     if (o.dismiss) {
       await Promise.all([setTick(tick, true), setTick(hide, true)]);
       setSaved({ text: o.done, undo: async () => { await Promise.all([setTick(tick, false), setTick(hide, false)]); setSaved(null); } });
       return;
     }
-    const lead = item.lead, before = { status: lead.status, followUp: L.followDay(lead) || null };
+    const lead = item.lead, before = { status: lead.status, followUp: lead.next_follow_up || null };
     const next = await updateLead(lead, { stage: o.stage, followUp: o.ask === 'date' ? extra : o.followUp, note: o.ask === 'words' ? `They said: ${extra}` : o.note });
     if (!next) return;
     await setTick(tick, true);
@@ -266,8 +288,8 @@ export const HQWorkspace: React.FC<{ adminKey: string; me: Me; onLogout: () => v
   const openLead = (l: any) => { setSaved(null); setLeadId(l.id); };
   const coming = [
     ...mine.filter(l => ['replied', 'call', 'contacted', 'new'].includes(L.stageOf(l.status)) && L.followDay(l) > today && L.followDay(l) <= L.addDays(7))
-      .map(l => ({ key: l.id, date: L.followDay(l), first: L.stageOf(l.status) === 'call' ? 0 : 1, label: L.stageOf(l.status) === 'call' ? `Call stage: ${l.name}` : `Check in with ${l.name}`, open: () => openLead(l) })),
-  ].sort((a, b) => a.date.localeCompare(b.date) || a.first - b.first).slice(0, 6).map(c => ({ key: c.key, day: L.dayLabel(c.date), label: c.label, open: c.open }));
+      .map(l => ({ key: l.id, date: L.followDay(l), first: L.stageOf(l.status) === 'call' ? 0 : 1, label: L.stageOf(l.status) === 'call' ? `Call with ${l.name}${L.followTime(l) ? `, ${L.followTime(l)}` : ''}` : `Check in with ${l.name}`, open: () => openLead(l) })),
+  ].sort((a, b) => a.date.localeCompare(b.date) || a.first - b.first || a.label.localeCompare(b.label)).slice(0, 6).map(c => ({ key: c.key, day: L.dayLabel(c.date), label: c.label, open: c.open }));
   const muse = can('sales') ? {
     quiet: leads.filter(l => L.stageOf(l.status) === 'contacted').length,
     fresh: leads.filter(l => L.stageOf(l.status) === 'new' && !L.isWebsiteLead(l)).length,
@@ -313,7 +335,7 @@ export const HQWorkspace: React.FC<{ adminKey: string; me: Me; onLogout: () => v
               routine={me.owner ? L.routineFor(today) : []} ticks={ticks} toggleTick={toggleTick} weekDone={peeking ? [] : allTicks.filter(t => t.task_id === 'day_done').map(t => t.day_key)} allLoaded={!failed.length && !loading && !peeking}
               clientJobs={clientJobs} goClients={() => go('clients')} score={score} muse={muse} coming={coming} postsToday={posts.filter(p => L.dayKey(new Date(p.scheduled_at)) === today)} goMarketing={() => go('marketing')} />
           : current === 'sales' ? <SalesList me={me} leads={leads} onOpen={openLead} onAdd={() => setAddingLead(true)} />
-          : current === 'marketing' ? <Marketing queue={posts} ok={ok('queue')} onToggle={togglePost} />
+          : current === 'marketing' ? <Marketing queue={posts} ok={ok('queue')} onToggle={togglePost} onRetry={retryPost} />
           : current === 'clients' ? <Clients clients={clients} ok={ok('clients')} log={clientLog} logOk={ok('clientlog')} money={money} income={income} setRecord={setRecord} draft={draft} clearDraft={() => setDraft(null)}
               create={async f => { const row = await write(data('clients'), 'POST', { ...f, payment_status: 'active' }); setClients(cs => [row, ...cs]); flash('Client added'); return row; }}
               update={async (c, f) => { const row = await write(data('clients', `&id=${c.id}`), 'PATCH', f); setClients(cs => cs.map(x => x.id === c.id ? { ...x, ...row } : x)); flash('Saved'); }}

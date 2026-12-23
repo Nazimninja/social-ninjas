@@ -40,7 +40,13 @@ export const waited = (iso: string) => {
   const say = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
   return h < 1 ? say(Math.max(1, Math.round(h * 60)), 'minute') : h < 48 ? say(Math.round(h), 'hour') : say(Math.round(h / 24), 'day');
 };
-export const followDay = (l: any): string => l.next_follow_up ? String(l.next_follow_up).slice(0, 10) : '';
+// next_follow_up holds a day (stored as midnight UTC) or, for a call, a day and time. Times are stored
+// with 1 second, so a real time can always be told apart from a plain day.
+const hasTime = (v: string) => v.length > 10 && !/T00:00:00/.test(v);
+export const followDay = (l: any): string => { const v = String(l.next_follow_up || ''); return !v ? '' : hasTime(v) ? dayKey(new Date(v)) : v.slice(0, 10); };
+export const followTime = (l: any): string => { const v = String(l.next_follow_up || ''); return v && hasTime(v) ? fmtTime(v) : ''; };
+export const callAt = (day: string, time?: string) => day && time ? `${day}T${time}:01+05:30` : day;
+export const sayWhen = (v: string) => { const l = { next_follow_up: v }, t = followTime(l); return `${dayLabel(followDay(l))}${t ? ` at ${t}` : ''}`; };
 
 // ── Lead details ──
 export const isWebsiteLead = (l: any) => /main-contact-page|waitlist-|socialninjas\.in|website/i.test(l.source || '');
@@ -78,7 +84,7 @@ export const readNotes = (notes?: string): { research: string; entries: Entry[] 
 export const SENT = 'Replied to them';
 export const NUDGED = 'Nudged them';
 // Drops the parts HQ writes by itself, leaving only what a person typed.
-const typed = (t: string) => t.replace(/^(?:(?:Stage → [^·\n]*|Follow up \d{4}-\d{2}-\d{2}|Replied to them|Nudged them|Undone[^·\n]*)(?: · |$))+/, '').trim();
+const typed = (t: string) => t.replace(/^(?:(?:Stage → [^·\n]*|Follow up \d{4}-\d{2}-\d{2}(?: \d{2}:\d{2})?|Replied to them|Nudged them|Undone[^·\n]*)(?: · |$))+/, '').trim();
 const QUOTE = /(?:reply received|replied|answered|they said|they wrote)[^"“'\n]{0,60}(?:"([^"\n]+)"|“([^”\n]+)”|'(.+?)'(?=[\s.,)]|$))/gi;
 
 // The last thing this person told us, or failing that our latest note about them.
@@ -112,7 +118,7 @@ export const whyNow = (l: any, kind: Kind): string => {
   const due = followDay(l), late = due && due < dayKey() ? `, due since ${shortDate(due)}` : '';
   const quiet = waitingOnThem(l);
   if (kind === 'fresh') return `New website enquiry, waiting ${waited(l.created_at)}`;
-  if (kind === 'call') return due === dayKey() ? 'Call or next step is today' : `Call stage${late || ', no date set'}`;
+  if (kind === 'call') return due === dayKey() ? (followTime(l) ? `Call today at ${followTime(l)} India time` : 'Call or next step is today') : `Call stage${late || ', no date set'}`;
   if (quiet) return `We wrote on ${quiet}, no answer since${late}`;
   return kind === 'nudge' ? `Follow-up${late || ' is due today'}` : `They answered us${late}`;
 };
@@ -188,6 +194,9 @@ export const emptySlots = (queue: any[], key: string) => SLOTS
   .filter(s => !queue.some(p => p.brand_id === s.brand && dayKey(new Date(p.scheduled_at)) === key && fmtTime(p.scheduled_at) === s.time));
 const PLATFORMS: Record<string, string> = { youtube: 'YouTube', linkedin: 'LinkedIn', tiktok: 'TikTok' };
 export const platform = (p: string) => PLATFORMS[p] || p.charAt(0).toUpperCase() + p.slice(1).replace(/_/g, ' ');
+// Failures where the platform may have taken the post although we never got its answer.
+export const mayBeOut = (error?: string) => /run stopped|time[d ]*out|ETIMEDOUT|ECONNRESET|socket hang up|HTTP 5\d\d|status code 5\d\d/i.test(error || '');
+export const canRetry = (p: any) => postFailed(p) && Date.now() - new Date(p.scheduled_at).getTime() < 3 * 86400000 && (p.post_deliveries || []).some((d: any) => d.status === 'failed');
 export const postFailed = (p: any) => ['failed', 'partial'].includes(p.status);
 
 // ── Clients ──
