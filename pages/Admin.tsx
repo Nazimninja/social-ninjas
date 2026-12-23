@@ -25,7 +25,7 @@ export const Admin: React.FC = () => {
         setLogin(candidate); setMe(who); setInput('');
       } else if (r.status === 401) {
         sessionStorage.removeItem(KEY); setLogin('');
-        setError('That login does not work. Check it and try again.');
+        setError('That password does not work. Check it and try again.');
       } else setError('HQ could not check your login. Try again in a minute.');
     } catch { setError('Could not reach HQ. Check your internet and try again.'); }
     finally { setBusy(false); }
@@ -43,13 +43,13 @@ export const Admin: React.FC = () => {
       <form onSubmit={e => { e.preventDefault(); if (input.trim()) signIn(input.trim()); }} className="w-full max-w-sm space-y-4">
         <img src="/ninja-logo.png" alt="" className="w-14 h-14 object-contain" />
         <h1 className="text-2xl font-extrabold">Social Ninja's <span className="text-[#8DB9DF]">HQ</span></h1>
-        <label className="block text-sm text-[#B4C2D3]">Your login
-          <input type="password" autoFocus required autoComplete="current-password" value={input} onChange={e => setInput(e.target.value)}
+        <label htmlFor="password" className="block text-sm text-[#B4C2D3]">Password
+          <input id="password" name="password" type="password" placeholder="Enter your password" autoFocus required autoComplete="current-password" value={input} onChange={e => setInput(e.target.value)}
             className="mt-1.5 w-full min-h-[48px] px-3.5 rounded-xl bg-[#111C2D] border border-[#56789B] text-white text-base" />
         </label>
         {error && <p role="alert" className="text-sm text-[#F4B183]">{error}</p>}
         <button type="submit" disabled={busy} className="w-full min-h-[48px] rounded-xl bg-[#8DB9DF] text-[#0B111D] font-extrabold disabled:opacity-60">{busy ? 'Opening…' : 'Open HQ'}</button>
-        <p className="text-sm text-[#B4C2D3]">Work here? Nazim gives you your own login.</p>
+        <p className="text-sm text-[#B4C2D3]">Work here? Nazim gives you your own password.</p>
       </form>
     </div>
   );
