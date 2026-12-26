@@ -5,7 +5,7 @@
 .b{display:inline-block;margin-top:30px;padding:17px 28px;border-radius:40px;background:#152A45;color:#fff;font-weight:600;font-size:20px;letter-spacing:-.01em}
 #pick{position:absolute;left:84px;top:708px}#pick b{display:block;font-size:20px;font-weight:600;margin-bottom:13px}.o{display:inline-block;margin-right:10px;padding:14px 25px;border-radius:40px;border:2px solid #152A45;font-weight:600;font-size:20px;background:#fff}
 .o.on{background:#152A45;color:#fff}
-#st{position:absolute;left:84px;top:200px}#st div{font-size:50px;font-weight:600;line-height:1.28;letter-spacing:-.035em}
+#st{position:absolute;left:84px;top:96px}#st div{font-size:50px;font-weight:600;line-height:1.28;letter-spacing:-.035em}
 #lab{position:absolute;right:20px;top:18px;font-size:16px;font-weight:600;color:#fff;background:#0B111Dd9;padding:8px 14px;border-radius:20px;letter-spacing:0}
 #cur{position:absolute;left:0;top:0;width:34px}#sl{position:absolute;inset:0;background:#fff}
 body.p{width:720px;height:1440px}.p #w{left:44px;top:120px;width:632px}.p h1{font-size:74px}.p p{font-size:27px;margin-top:20px}.p .b{font-size:25px;margin-top:24px}.p #pick{left:44px;top:1255px}.p #pick b{font-size:26px}.p .o{font-size:27px;padding:18px 34px}.p #st{left:44px;top:120px}.p #st div{font-size:58px;line-height:1.2}.p #lab{font-size:20px;top:26px}.p #cur{display:none}
@@ -18,7 +18,7 @@ const $=i=>document.getElementById(i),cl=x=>Math.max(0,Math.min(1,x)),io=x=>{x=c
 const S=['We make the video','People see it','AI answers','Your calendar fills up'],AT=[4.2,6.0,8.0,11.0];
 window.R=()=>[0,1].map(i=>{const r=$('o'+i).getBoundingClientRect();return[r.x+r.width*.6,r.y+r.height*.55]});
 /* seg: open|look|clinic|car, t seconds in it */
-window.draw=(g,t)=>{const r=R(),W=ph?720:1440,H=ph?1440:900;let day=g!='open'||t>3.5,wv=1,pv=0,cx=-100,cy=-100,tap=0,on=-1;
+window.draw=(g,t)=>{const r=R(),W=ph?720:1440,H=ph?1440:900;let day=g!='open'||t>3.36,wv=1,pv=0,cx=-100,cy=-100,tap=0,on=-1;
 if(g=='open'){pv=io((t-4.9)/.5);if(t<2.0)wv=1}
 if(g=='look'){pv=1;const P=[[0,1050,860],[.5,1050,860],[1.0,330,520],[1.75,300,440],[2.25,1380,330],[2.75,1390,400],[3.2,1010,820],[3.75,960,470],[4.6,960,470],[5.7,...r[0]],[9,...r[0]]];for(let i=0;i<P.length-1;i++)if(t>=P[i][0]){const u=io((t-P[i][0])/(P[i+1][0]-P[i][0]));cx=P[i][1]+(P[i+1][1]-P[i][1])*u;cy=P[i][2]+(P[i+1][2]-P[i][2])*u}
  if(ph){cx=t<5?330:r[0][0];cy=t<5?900:r[0][1]}for(const c of[4.05,6.2])if(t>=c&&t<c+.35)tap=1-(t-c)/.35;if(t>6.25)on=0}
