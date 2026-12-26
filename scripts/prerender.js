@@ -1524,9 +1524,11 @@ const routes = {
     description: "Social Ninja's makes your content, runs your ads and answers your leads, for clinics, med spas and growing businesses worldwide. Book a free call.",
     rawBody: true,
     editHead: html => html
+      // No Google AdSense on the home page: other companies' ads must not show there
+      .replace(/\s*<!-- Google AdSense -->\s*<script async src="https:\/\/pagead2[^>]*><\/script>/, '')
       // Plain, provable wording in the home page's company schema (the other pages keep index.html's version)
       .replace(/"areaServed": \[[^\]]*\]/, '"areaServed": { "@type": "Place", "name": "Worldwide" }')
-      .replace(/"knowsAbout": \[[^\]]*\]/, '"knowsAbout": ["Short-form video content", "Instagram and Facebook ads", "AI replies to messages and comments", "Websites"]')
+      .replace(/"knowsAbout": \[[^\]]*\]/, '"knowsAbout": ["Short-form video content", "Instagram, Facebook and Google ads", "AI replies to messages and comments", "Websites"]')
       .replace(/("@id": "https:\/\/socialninjas\.in\/#organization"[\s\S]*?"description": )"[^"]*"/, '$1"Marketing agency that makes videos, runs ads and sets up AI replies for clinics, med spas and growing businesses worldwide."')
       .replace('</head>', '  <link rel="preload" href="/home-v1/archivo-800x.woff2" as="font" type="font/woff2" crossorigin />\n</head>')
   },
