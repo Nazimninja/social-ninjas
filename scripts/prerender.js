@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -203,121 +203,33 @@ function extractBlogPostsFull() {
   return posts;
 }
 
+// Home page: the static HTML is made from the same React file the visitor's browser uses
+// (pages/home/HomeView.tsx), so the words can never differ and the page looks finished before React starts.
+async function renderHome() {
+  const { build } = await import('vite');
+  const outDir = path.resolve(__dirname, '../.home-ssr');
+  try {
+    await build({
+      configFile: false, publicDir: false, logLevel: 'error', root: path.resolve(__dirname, '..'),
+      esbuild: { jsx: 'automatic' },
+      build: { ssr: path.resolve(__dirname, '../pages/home/HomeView.tsx'), outDir, emptyOutDir: true, rollupOptions: { output: { entryFileNames: 'home.mjs' } } }
+    });
+    const [{ default: HomeView }, React, { renderToStaticMarkup }, { StaticRouter }] = await Promise.all([
+      import(pathToFileURL(path.join(outDir, 'home.mjs')).href), import('react'), import('react-dom/server'), import('react-router-dom')
+    ]);
+    const body = renderToStaticMarkup(React.createElement(StaticRouter, { location: '/' }, React.createElement(HomeView)));
+    // This file is also served for /admin, /app and other in-app addresses: there the home page is removed again.
+    // On "/" the first script switches on the film layout before anything is painted.
+    if (!body.includes('<div class="snh">')) throw new Error('Home page: outer <div class="snh"> not found');
+    return body.replace('<div class="snh">', `<div class="snh"><script>(function(d){if(location.pathname!=='/')d.style.display='none';else d.className='snh js'+(matchMedia('(prefers-reduced-motion:reduce)').matches?'':' film')})(document.currentScript.parentNode)</script>`)
+      + `<script>if(location.pathname!=='/')document.getElementById('root').textContent=''</script>`;
+  } finally {
+    fs.rmSync(outDir, { recursive: true, force: true });
+  }
+}
+
 // Render static HTML for marketing pages
 const marketingPagesContent = {
-  '': `
-    <main style="max-width:1140px;margin:120px auto 80px;padding:0 24px;width:100%;font-family:system-ui,sans-serif;box-sizing:border-box;">
-      <!-- Hero -->
-      <div style="text-align:center;max-width:840px;margin:0 auto 48px;">
-        <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:999px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.25);color:#38bdf8;font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:20px;">
-          <span style="width:8px;height:8px;border-radius:50%;background:#34d399;display:inline-block;"></span>
-          AI-Powered Growth Agency · Worldwide
-        </div>
-        <h1 style="font-size:clamp(32px,5vw,56px);font-weight:900;color:#ffffff;line-height:1.1;margin:0 0 20px;letter-spacing:-0.03em;">
-          AI-Powered Growth Systems <span style="color:#38bdf8;">That Scale Revenue.</span>
-        </h1>
-        <p style="font-size:18px;color:#a0a0b0;line-height:1.6;margin:0 0 32px;max-width:680px;margin-left:auto;margin-right:auto;">
-          We build autonomous <a href="/services/ai-automation" style="color:#38bdf8;text-decoration:underline;">AI lead pipelines</a>, run high-margin <a href="/services/paid-ads" style="color:#38bdf8;text-decoration:underline;">Meta &amp; Google ad campaigns</a>, and deploy automated content systems engineered for repeatable profit. Explore our <a href="/tools" style="color:#38bdf8;text-decoration:underline;">free growth tools</a> to forecast returns and streamline outreach.
-        </p>
-        <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
-          <a href="/contact" style="background:#1F4B99;color:#ffffff;font-size:15px;font-weight:700;padding:14px 32px;border-radius:8px;text-decoration:none;">Book Free Audit →</a>
-          <a href="/services" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);color:#ffffff;font-size:15px;font-weight:600;padding:14px 28px;border-radius:8px;text-decoration:none;">Explore Core Systems</a>
-        </div>
-      </div>
-
-      <!-- Proof Metrics (The Real Stat Numbers) -->
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin:60px 0;text-align:center;">
-        <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:32px 20px;">
-          <div style="font-size:38px;font-weight:900;color:#38bdf8;line-height:1;margin-bottom:8px;">12</div>
-          <div style="font-size:14px;font-weight:700;color:#ffffff;margin-bottom:4px;">Luxury Cars Sold</div>
-          <div style="font-size:12px;color:#707080;">In 90 days, for a car dealer client</div>
-        </div>
-        <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:32px 20px;">
-          <div style="font-size:38px;font-weight:900;color:#38bdf8;line-height:1;margin-bottom:8px;">5.4×</div>
-          <div style="font-size:14px;font-weight:700;color:#ffffff;margin-bottom:4px;">Instagram Reach Growth</div>
-          <div style="font-size:12px;color:#707080;">Same client, month-on-month average</div>
-        </div>
-        <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:32px 20px;">
-          <div style="font-size:38px;font-weight:900;color:#38bdf8;line-height:1;margin-bottom:8px;">6.9×</div>
-          <div style="font-size:14px;font-weight:700;color:#ffffff;margin-bottom:4px;">Video Views Growth</div>
-          <div style="font-size:12px;color:#707080;">Daily reels + AI posting system</div>
-        </div>
-        <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:32px 20px;">
-          <div style="font-size:38px;font-weight:900;color:#38bdf8;line-height:1;margin-bottom:8px;">8.9×</div>
-          <div style="font-size:14px;font-weight:700;color:#ffffff;margin-bottom:4px;">Shares Growth</div>
-          <div style="font-size:12px;color:#707080;">Content people pass on</div>
-        </div>
-      </div>
-
-      <!-- Core Growth Systems -->
-      <div style="margin-top:80px;">
-        <div style="text-align:center;margin-bottom:40px;">
-          <span style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#38bdf8;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.25);padding:6px 14px;border-radius:999px;">CORE GROWTH SYSTEMS</span>
-          <h2 style="font-size:36px;font-weight:800;color:#ffffff;margin-top:16px;margin-bottom:0;">Engineered for Predictable Scale</h2>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;">
-          <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:28px;">
-            <div style="font-size:24px;font-weight:800;color:#f97316;margin-bottom:12px;">01</div>
-            <h3 style="font-size:20px;font-weight:700;color:#ffffff;margin-bottom:12px;"><a href="/services/ai-automation" style="color:#ffffff;text-decoration:none;">AI Lead &amp; Sales Automation</a></h3>
-            <p style="font-size:14.5px;color:#94a3b8;line-height:1.65;margin:0 0 16px;">Custom AI agents reply to Instagram DMs, WhatsApp, and web forms in under 1 second — qualifying, nurturing, and booking leads into your calendar 24/7 without manual work.</p>
-            <a href="/services/ai-automation" style="color:#38bdf8;text-decoration:none;font-weight:600;font-size:14px;">Explore AI &amp; Lead Automation →</a>
-          </div>
-          <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:28px;">
-            <div style="font-size:24px;font-weight:800;color:#38bdf8;margin-bottom:12px;">02</div>
-            <h3 style="font-size:20px;font-weight:700;color:#ffffff;margin-bottom:12px;"><a href="/services/paid-ads" style="color:#ffffff;text-decoration:none;">Performance Paid Ads Engine</a></h3>
-            <p style="font-size:14.5px;color:#94a3b8;line-height:1.65;margin:0 0 16px;">Creative-first Meta and Google campaigns engineered on unit economics, not vanity metrics. We test new creatives every week and move budget to what sells.</p>
-            <a href="/services/paid-ads" style="color:#38bdf8;text-decoration:none;font-weight:600;font-size:14px;">Explore Performance Paid Ads →</a>
-          </div>
-          <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:28px;">
-            <div style="font-size:24px;font-weight:800;color:#ec4899;margin-bottom:12px;">03</div>
-            <h3 style="font-size:20px;font-weight:700;color:#ffffff;margin-bottom:12px;"><a href="/services/content-production" style="color:#ffffff;text-decoration:none;">Content Creation &amp; Branding</a></h3>
-            <p style="font-size:14.5px;color:#94a3b8;line-height:1.65;margin:0 0 16px;">High-converting video scripts, carousel graphics, and social posts generated and scheduled automatically for your target niche.</p>
-            <a href="/services/content-production" style="color:#38bdf8;text-decoration:none;font-weight:600;font-size:14px;">Explore Content Production →</a>
-          </div>
-          <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:28px;">
-            <div style="font-size:24px;font-weight:800;color:#10b981;margin-bottom:12px;">04</div>
-            <h3 style="font-size:20px;font-weight:700;color:#ffffff;margin-bottom:12px;"><a href="/services/web-seo" style="color:#ffffff;text-decoration:none;">Full-Funnel CRO &amp; Web Systems</a></h3>
-            <p style="font-size:14.5px;color:#94a3b8;line-height:1.65;margin:0 0 16px;">High-speed landing pages and checkout systems optimized for maximum conversion rate, instant speed scores, and zero lead dropoff.</p>
-            <a href="/services/web-seo" style="color:#38bdf8;text-decoration:none;font-weight:600;font-size:14px;">Explore CRO &amp; Web Systems →</a>
-          </div>
-        </div>
-      </div>
-
-      <!-- Free Growth & Finance Tools -->
-      <div style="margin-top:80px;padding-top:60px;border-top:1px solid rgba(255,255,255,0.08);">
-        <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:36px;">
-          <div>
-            <span style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#38bdf8;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.25);padding:6px 14px;border-radius:999px;">FREE GROWTH TOOLS</span>
-            <h2 style="font-size:32px;font-weight:800;color:#ffffff;margin-top:14px;margin-bottom:8px;">Calculators &amp; Conversion Utilities</h2>
-            <p style="font-size:14.5px;color:#94a3b8;margin:0;">100% free client-side tools built by Social Ninja's for founders, marketers, and operators — zero signup required.</p>
-          </div>
-          <a href="/tools" style="color:#38bdf8;font-weight:700;font-size:14px;text-decoration:none;">Browse All Free Tools →</a>
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;">
-          <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:24px;">
-            <h3 style="font-size:18px;font-weight:700;color:#ffffff;margin-bottom:8px;"><a href="https://linkwa.in/" target="_blank" rel="noopener" style="color:#ffffff;text-decoration:none;">WhatsApp Link Generator</a></h3>
-            <p style="font-size:13.5px;color:#94a3b8;line-height:1.6;margin-bottom:16px;">Create direct wa.me chat links with custom pre-filled messages and free QR codes.</p>
-            <a href="https://linkwa.in/" target="_blank" rel="noopener" style="color:#34d399;text-decoration:none;font-weight:700;font-size:13px;">Use Tool →</a>
-          </div>
-          <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:24px;">
-            <h3 style="font-size:18px;font-weight:700;color:#ffffff;margin-bottom:8px;"><a href="https://salary.socialninjas.in/salary-calculator/" target="_blank" rel="noopener" style="color:#ffffff;text-decoration:none;">US Take-Home Pay Calculator</a></h3>
-            <p style="font-size:13.5px;color:#94a3b8;line-height:1.6;margin-bottom:16px;">Estimate net pay after federal, state, and FICA taxes across all 50 US states.</p>
-            <a href="https://salary.socialninjas.in/salary-calculator/" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none;font-weight:700;font-size:13px;">Use Tool →</a>
-          </div>
-          <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:24px;">
-            <h3 style="font-size:18px;font-weight:700;color:#ffffff;margin-bottom:8px;"><a href="https://salary.socialninjas.in/" target="_blank" rel="noopener" style="color:#ffffff;text-decoration:none;">Hourly to Salary Calculator</a></h3>
-            <p style="font-size:13.5px;color:#94a3b8;line-height:1.6;margin-bottom:16px;">Convert hourly wages to annual salary, monthly, and weekly gross income with overtime.</p>
-            <a href="https://salary.socialninjas.in/" target="_blank" rel="noopener" style="color:#c084fc;text-decoration:none;font-weight:700;font-size:13px;">Use Tool →</a>
-          </div>
-          <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:24px;">
-            <h3 style="font-size:18px;font-weight:700;color:#ffffff;margin-bottom:8px;"><a href="https://mortgage.socialninjas.in/" target="_blank" rel="noopener" style="color:#ffffff;text-decoration:none;">Mortgage Payment Calculator</a></h3>
-            <p style="font-size:13.5px;color:#94a3b8;line-height:1.6;margin-bottom:16px;">Calculate monthly PITI mortgage payments including property taxes, home insurance, and PMI.</p>
-            <a href="https://mortgage.socialninjas.in/" target="_blank" rel="noopener" style="color:#fbbf24;text-decoration:none;font-weight:700;font-size:13px;">Use Tool →</a>
-          </div>
-        </div>
-      </div>
-    </main>
-  `,
   'services': `
     <main style="max-width:1140px;margin:120px auto 80px;padding:0 24px;width:100%;font-family:system-ui,sans-serif;box-sizing:border-box;">
       <h1 style="font-size:42px;font-weight:800;color:#ffffff;margin-bottom:16px;line-height:1.2;">Digital Growth &amp; Marketing Services</h1>
@@ -1589,10 +1501,12 @@ function prerenderRoute(route, metadata, contentBodyHtml) {
     html = html.replace('</head>', `${schemasHtml}\n</head>`);
   }
 
+  if (metadata.editHead) html = metadata.editHead(html);
+
   // CRITICAL: Replace the empty React root div with rich static HTML body for SEO crawlers and AdSense reviewers
-  const wrappedHtml = wrapInLayout(contentBodyHtml);
+  const wrappedHtml = metadata.rawBody ? contentBodyHtml : wrapInLayout(contentBodyHtml);
   if (html.includes('<div id="root"></div>')) {
-    html = html.replace('<div id="root"></div>', `<div id="root">${wrappedHtml}</div>`);
+    html = html.replace('<div id="root"></div>', () => `<div id="root">${wrappedHtml}</div>`);
   } else {
     html = html.replace(
       /<div id="root">[\s\S]*?<\/div>(?=\s*<script)/i,
@@ -1607,7 +1521,14 @@ function prerenderRoute(route, metadata, contentBodyHtml) {
 const routes = {
   '': {
     title: "AI Performance Marketing Agency | Social Ninja's",
-    description: "We build AI lead pipelines, run Meta & Google ads, and automate content for growing brands. Book a free strategy session."
+    description: "Social Ninja's makes your content, runs your ads and answers your leads, for clinics, med spas and growing businesses worldwide. Book a free call.",
+    rawBody: true,
+    editHead: html => html
+      // Plain, provable wording in the home page's company schema (the other pages keep index.html's version)
+      .replace(/"areaServed": \[[^\]]*\]/, '"areaServed": { "@type": "Place", "name": "Worldwide" }')
+      .replace(/"knowsAbout": \[[^\]]*\]/, '"knowsAbout": ["Short-form video content", "Instagram and Facebook ads", "AI replies to messages and comments", "Websites"]')
+      .replace(/("@id": "https:\/\/socialninjas\.in\/#organization"[\s\S]*?"description": )"[^"]*"/, '$1"Marketing agency that makes videos, runs ads and sets up AI replies for clinics, med spas and growing businesses worldwide."')
+      .replace('</head>', '  <link rel="preload" href="/home-v1/archivo-800x.woff2" as="font" type="font/woff2" crossorigin />\n</head>')
   },
   'services': {
     title: "Digital Marketing Services | AI, Ads, Content & SEO",
@@ -1744,6 +1665,7 @@ const routes = {
 
 // ── Execute Prerendering ──
 console.log('Starting static route pre-rendering for SPA...');
+marketingPagesContent[''] = await renderHome();
 
 const blogPosts = extractBlogPostsFull();
 console.log(`Extracted ${blogPosts.length} blog posts to pre-render.`);
@@ -2106,7 +2028,7 @@ function generateSitemap(posts) {
   });
 
   const staticEntries = [
-    { loc: 'https://socialninjas.in/', lastmod: '2026-09-29', changefreq: 'weekly', priority: '1.0' },
+    { loc: 'https://socialninjas.in/', lastmod: '2026-12-26', changefreq: 'weekly', priority: '1.0' },
     { loc: 'https://socialninjas.in/services', lastmod: '2026-09-29', changefreq: 'weekly', priority: '0.8' },
     { loc: 'https://socialninjas.in/services/paid-ads', lastmod: '2026-09-29', changefreq: 'weekly', priority: '0.8' },
     { loc: 'https://socialninjas.in/services/content-production', lastmod: '2026-09-29', changefreq: 'weekly', priority: '0.8' },
