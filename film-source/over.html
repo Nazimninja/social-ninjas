@@ -1,0 +1,30 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:I;src:url(f.woff2) format('woff2');font-weight:400 700}
+*{box-sizing:border-box;margin:0}body{width:1440px;height:900px;background:transparent;font-family:I;letter-spacing:-.02em;color:#0B111D;overflow:hidden}
+#w{position:absolute;left:84px;top:132px;width:620px}h1{font-size:74px;line-height:1.0;font-weight:600;letter-spacing:-.04em}p{font-size:23px;line-height:1.4;margin-top:24px;max-width:27em;color:#152A45}
+.b{display:inline-block;margin-top:30px;padding:17px 28px;border-radius:40px;background:#152A45;color:#fff;font-weight:600;font-size:20px;letter-spacing:-.01em}
+#pick{position:absolute;left:84px;top:708px}#pick b{display:block;font-size:20px;font-weight:600;margin-bottom:13px}.o{display:inline-block;margin-right:10px;padding:14px 25px;border-radius:40px;border:2px solid #152A45;font-weight:600;font-size:20px;background:#fff}
+.o.on{background:#152A45;color:#fff}
+#st{position:absolute;left:84px;top:200px}#st div{font-size:50px;font-weight:600;line-height:1.28;letter-spacing:-.035em}
+#lab{position:absolute;right:20px;top:18px;font-size:16px;font-weight:600;color:#fff;background:#0B111Dd9;padding:8px 14px;border-radius:20px;letter-spacing:0}
+#cur{position:absolute;left:0;top:0;width:34px}#sl{position:absolute;inset:0;background:#fff}
+body.p{width:720px;height:1440px}.p #w{left:44px;top:120px;width:632px}.p h1{font-size:74px}.p p{font-size:27px;margin-top:20px}.p .b{font-size:25px;margin-top:24px}.p #pick{left:44px;top:1255px}.p #pick b{font-size:26px}.p .o{font-size:27px;padding:18px 34px}.p #st{left:44px;top:120px}.p #st div{font-size:58px;line-height:1.2}.p #lab{font-size:20px;top:26px}.p #cur{display:none}
+#tap{position:absolute;width:76px;height:76px;margin:-38px;border-radius:50px;background:#426D9566;border:3px solid #fff}
+</style><div id=sl></div><div id=w><h1>Wake up to bookings, not missed messages.</h1><p>We make your videos, run your ads and answer your messages with AI.</p><span class=b>Book a call</span></div>
+<div id=st></div><div id=pick><b>What business do you have?</b><span class=o id=o0>Clinic</span><span class=o id=o1>Car dealer</span></div><div id=lab>Rough test</div><div id=tap></div>
+<svg id=cur viewBox="0 0 20 24"><path d="M2 1l15 13-7 .8L14 22l-3.300 1.500L7 16l-5 4.500z" fill="#0B111D" stroke="#fff" stroke-width=1.500 /></svg>
+<script>
+const $=i=>document.getElementById(i),cl=x=>Math.max(0,Math.min(1,x)),io=x=>{x=cl(x);return x*x*(3-2*x)},ph=location.hash=='#p';if(ph)document.body.className='p';
+const S=['We make the video','People see it','AI answers','Your calendar fills up'],AT=[4.2,6.0,8.0,11.0];
+window.R=()=>[0,1].map(i=>{const r=$('o'+i).getBoundingClientRect();return[r.x+r.width*.6,r.y+r.height*.55]});
+/* seg: open|look|clinic|car, t seconds in it */
+window.draw=(g,t)=>{const r=R(),W=ph?720:1440,H=ph?1440:900;let day=g!='open'||t>3.5,wv=1,pv=0,cx=-100,cy=-100,tap=0,on=-1;
+if(g=='open'){pv=io((t-4.9)/.5);if(t<2.0)wv=1}
+if(g=='look'){pv=1;const P=[[0,1050,860],[.5,1050,860],[1.0,330,520],[1.75,300,440],[2.25,1380,330],[2.75,1390,400],[3.2,1010,820],[3.75,960,470],[4.6,960,470],[5.7,...r[0]],[9,...r[0]]];for(let i=0;i<P.length-1;i++)if(t>=P[i][0]){const u=io((t-P[i][0])/(P[i+1][0]-P[i][0]));cx=P[i][1]+(P[i+1][1]-P[i][1])*u;cy=P[i][2]+(P[i+1][2]-P[i][2])*u}
+ if(ph){cx=t<5?330:r[0][0];cy=t<5?900:r[0][1]}for(const c of[4.05,6.2])if(t>=c&&t<c+.35)tap=1-(t-c)/.35;if(t>6.25)on=0}
+if(g=='clinic'||g=='car'){on=g=='car'?1:0;pv=1;wv=1-io((t-.15)/.4);cx=r[on][0];cy=r[on][1]+io((t-.3)/.7)*0;if(g=='clinic'&&t>14.7){const u=io((t-14.7)/.7);cx=r[0][0]+(r[1][0]-r[0][0])*u;if(t>15.5&&t<15.85)tap=1-(t-15.5)/.35;if(t>15.55)on=1;if(ph&&t<15.4)cx=-200}else if(ph)cx=-200;
+ $('st').innerHTML=S.map((s,i)=>{const u=io((t-AT[i])/.35),now=i==AT.filter(a=>t>=a).length-1;return`<div style="opacity:${u};transform:translateY(${(1-u)*14}px);color:${now||t>13.9?'#0B111D':'#426D95'}">${s}</div>`}).join('')}else $('st').innerHTML='';
+$('w').style.opacity=wv;$('w').style.color=day?'':'#fff';document.querySelector('p').style.color=day?'':'#D6D3CE';document.querySelector('.b').style.cssText=day?'':'background:#8DB9DF;color:#0B111D';
+$('pick').style.opacity=pv;[0,1].forEach(i=>$('o'+i).className='o'+(on==i?' on':''));
+$('cur').style.transform=`translate(${cx}px,${cy}px) scale(${tap>.6?.88:1})`;$('tap').style.cssText=`left:${cx}px;top:${cy}px;opacity:${tap};transform:scale(${1.5-tap*.7})`;$('sl').style.display='none'};
+</script>
