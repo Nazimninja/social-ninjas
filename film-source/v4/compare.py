@@ -1,7 +1,7 @@
 from PIL import Image,ImageDraw,ImageFont
 import subprocess
 W=Image.new('RGB',(3840,1920),(5,10,20)); d=ImageDraw.Draw(W); f=ImageFont.truetype('f.ttf',52)
-try: f.set_variation_by_axes([600,100])
+try: f.set_variation_by_axes([600])
 except Exception:
     try: f.set_variation_by_axes([100,600])
     except Exception: pass
