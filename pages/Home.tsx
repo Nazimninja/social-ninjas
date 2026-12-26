@@ -15,12 +15,12 @@ const openingSoFar = () => {
 const Home: React.FC = () => {
   const box = useRef<HTMLDivElement>(null);
   const [className] = useState(() => (wantsFilm() ? 'js film' : 'js'));
+  const [firstLoad] = useState(() => !!document.querySelector('#root > .snh')); // the static page is still there
   const [style] = useState(() => ({ '--gone': `${Math.round(openingSoFar())}ms` }) as React.CSSProperties);
 
   const back = useNavigationType() === 'POP';
 
   useLayoutEffect(() => {
-    const firstLoad = style['--gone' as keyof React.CSSProperties] !== '0ms';
     const stop = startHome(box.current!.querySelector<HTMLElement>('.snh')!);
     // Coming from another page: start at the top, or with the back button at the place they left
     if (firstLoad || location.hash) return stop;
