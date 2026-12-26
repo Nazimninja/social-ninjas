@@ -1,5 +1,5 @@
 {
   "version": 1,
   "include": ["/*"],
-  "exclude": ["/home-v1/*"]
+  "exclude": ["/home-v2/*"]
 }

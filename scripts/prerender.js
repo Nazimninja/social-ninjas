@@ -203,25 +203,33 @@ function extractBlogPostsFull() {
   return posts;
 }
 
-// Home page: the static HTML is made from the same React file the visitor's browser uses
-// (pages/home/HomeView.tsx), so the words can never differ and the page looks finished before React starts.
-async function renderHome() {
+// Pages in the new look: their static HTML is made from the same React files the visitor's browser uses
+// (pages/home/HomeView.tsx and so on), so the words can never differ and the page looks finished before React starts.
+const newLookViews = { '': 'pages/home/HomeView.tsx', 'services': 'pages/services/ServicesView.tsx' };
+async function renderNewLook() {
   const { build } = await import('vite');
-  const outDir = path.resolve(__dirname, '../.home-ssr');
+  const outDir = path.resolve(__dirname, '../.site-ssr');
   try {
     await build({
       configFile: false, publicDir: false, logLevel: 'error', root: path.resolve(__dirname, '..'),
       esbuild: { jsx: 'automatic' },
-      build: { ssr: path.resolve(__dirname, '../pages/home/HomeView.tsx'), outDir, emptyOutDir: true, rollupOptions: { output: { entryFileNames: 'home.mjs' } } }
+      build: {
+        ssr: true, outDir, emptyOutDir: true,
+        rollupOptions: {
+          input: Object.fromEntries(Object.entries(newLookViews).map(([route, file]) => [route || 'home', path.resolve(__dirname, '..', file)])),
+          output: { entryFileNames: '[name].mjs', chunkFileNames: 'shared-[hash].mjs' }
+        }
+      }
     });
-    const [{ default: HomeView }, React, { renderToStaticMarkup }, { StaticRouter }] = await Promise.all([
-      import(pathToFileURL(path.join(outDir, 'home.mjs')).href), import('react'), import('react-dom/server'), import('react-router-dom')
-    ]);
-    const body = renderToStaticMarkup(React.createElement(StaticRouter, { location: '/' }, React.createElement(HomeView)));
-    // This file is also served for /admin, /app and other in-app addresses: there the home page is removed again.
-    // On "/" the first script switches on the film layout before anything is painted.
-    if (!body.includes('<div class="snh">')) throw new Error('Home page: outer <div class="snh"> not found');
-    return body.replace('<div class="snh">', `<div class="snh"><script>(function(d){if(location.pathname!=='/')d.style.display='none';else d.className='snh js'+(matchMedia('(prefers-reduced-motion:reduce)').matches?'':' film')})(document.currentScript.parentNode)</script>`)
+    const [React, { renderToStaticMarkup }, { StaticRouter }] = await Promise.all([import('react'), import('react-dom/server'), import('react-router-dom')]);
+    for (const route of Object.keys(newLookViews)) {
+      const { default: View } = await import(pathToFileURL(path.join(outDir, `${route || 'home'}.mjs`)).href);
+      marketingPagesContent[route] = renderToStaticMarkup(React.createElement(StaticRouter, { location: `/${route}` }, React.createElement(View)));
+    }
+    // The home page's file is also served for /admin, /app and other in-app addresses: there it is removed again before it is painted.
+    const home = marketingPagesContent[''], open = '<div class="sn home">';
+    if (!home.includes(open)) throw new Error(`Home page: outer ${open} not found`);
+    marketingPagesContent[''] = home.replace(open, `${open}<script>if(location.pathname!=='/')document.currentScript.parentNode.style.display='none'</script>`)
       + `<script>if(location.pathname!=='/')document.getElementById('root').textContent=''</script>`;
   } finally {
     fs.rmSync(outDir, { recursive: true, force: true });
@@ -230,70 +238,6 @@ async function renderHome() {
 
 // Render static HTML for marketing pages
 const marketingPagesContent = {
-  'services': `
-    <main style="max-width:1140px;margin:120px auto 80px;padding:0 24px;width:100%;font-family:system-ui,sans-serif;box-sizing:border-box;">
-      <h1 style="font-size:42px;font-weight:800;color:#ffffff;margin-bottom:16px;line-height:1.2;">Digital Growth &amp; Marketing Services</h1>
-      <p style="font-size:18px;color:#a0a0b0;margin-bottom:48px;max-width:680px;line-height:1.6;">We build automated lead generation engines and scale brands through profit-focused media buying, high-converting creatives, and AI integrations.</p>
-      
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;margin-bottom:60px;">
-        <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:28px;">
-          <h3 style="font-size:20px;color:#ffffff;margin-bottom:12px;"><a href="/services/ai-automation" style="color:#ffffff;text-decoration:none;">AI &amp; Lead Automation</a></h3>
-          <p style="color:#a0a0b0;font-size:14.5px;line-height:1.6;margin-bottom:16px;">Deploy custom conversational AI agents 24/7. Instantly respond, qualify, and schedule meetings from incoming leads over WhatsApp, SMS, and email.</p>
-          <a href="/services/ai-automation" style="color:#38bdf8;text-decoration:none;font-weight:600;font-size:14px;">Explore AI &amp; Lead Automation →</a>
-        </div>
-        <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:28px;">
-          <h3 style="font-size:20px;color:#ffffff;margin-bottom:12px;"><a href="/services/paid-ads" style="color:#ffffff;text-decoration:none;">Meta &amp; Google Ads Agency</a></h3>
-          <p style="color:#a0a0b0;font-size:14.5px;line-height:1.6;margin-bottom:16px;">Performance marketing built on unit economics and weekly creative testing.</p>
-          <a href="/services/paid-ads" style="color:#38bdf8;text-decoration:none;font-weight:600;font-size:14px;">Explore Meta &amp; Google Ads →</a>
-        </div>
-        <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:28px;">
-          <h3 style="font-size:20px;color:#ffffff;margin-bottom:12px;"><a href="/services/content-production" style="color:#ffffff;text-decoration:none;">Content Production That Converts</a></h3>
-          <p style="color:#a0a0b0;font-size:14.5px;line-height:1.6;margin-bottom:16px;">Scroll-stopping video scripts, carousels and branded content systems produced for your niche — engineered to convert, not just get views.</p>
-          <a href="/services/content-production" style="color:#38bdf8;text-decoration:none;font-weight:600;font-size:14px;">Explore Content Production That Converts →</a>
-        </div>
-        <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:28px;">
-          <h3 style="font-size:20px;color:#ffffff;margin-bottom:12px;"><a href="/services/email-whatsapp" style="color:#ffffff;text-decoration:none;">WhatsApp &amp; Email Automation That Sells</a></h3>
-          <p style="color:#a0a0b0;font-size:14.5px;line-height:1.6;margin-bottom:16px;">Turn chats into revenue with WhatsApp broadcast automation, AI follow-ups and email nurture sequences. Conversational commerce, done for you.</p>
-          <a href="/services/email-whatsapp" style="color:#38bdf8;text-decoration:none;font-weight:600;font-size:14px;">Explore WhatsApp &amp; Email Automation →</a>
-        </div>
-        <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:28px;">
-          <h3 style="font-size:20px;color:#ffffff;margin-bottom:12px;"><a href="/services/social-media" style="color:#ffffff;text-decoration:none;">Social Media Management</a></h3>
-          <p style="color:#a0a0b0;font-size:14.5px;line-height:1.6;margin-bottom:16px;">End-to-end organic social growth covering copywriting, monthly content calendars, community replies, and viral trend monitoring.</p>
-          <a href="/services/social-media" style="color:#38bdf8;text-decoration:none;font-weight:600;font-size:14px;">Explore Social Media Management →</a>
-        </div>
-        <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:28px;">
-          <h3 style="font-size:20px;color:#ffffff;margin-bottom:12px;"><a href="/services/growth-consulting" style="color:#ffffff;text-decoration:none;">Revenue Growth Consulting</a></h3>
-          <p style="color:#a0a0b0;font-size:14.5px;line-height:1.6;margin-bottom:16px;">Deep-dive marketing audits and 90-day growth roadmaps designed to fix revenue funnel leaks and accelerate monthly recurring profit.</p>
-          <a href="/services/growth-consulting" style="color:#38bdf8;text-decoration:none;font-weight:600;font-size:14px;">Explore Growth Consulting →</a>
-        </div>
-        <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:28px;">
-          <h3 style="font-size:20px;color:#ffffff;margin-bottom:12px;"><a href="/services/web-seo" style="color:#ffffff;text-decoration:none;">Web Design &amp; Technical SEO</a></h3>
-          <p style="color:#a0a0b0;font-size:14.5px;line-height:1.6;margin-bottom:16px;">Fast-loading, sub-second landing pages and technical search engine optimization to capture high-intent buyers organically.</p>
-          <a href="/services/web-seo" style="color:#38bdf8;text-decoration:none;font-weight:600;font-size:14px;">Explore Web Design &amp; Technical SEO →</a>
-        </div>
-        <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:28px;">
-          <h3 style="font-size:20px;color:#ffffff;margin-bottom:12px;"><a href="/services/geo-agency" style="color:#ffffff;text-decoration:none;">Generative Engine Optimization (GEO)</a></h3>
-          <p style="color:#a0a0b0;font-size:14.5px;line-height:1.6;margin-bottom:16px;">Get your brand cited and recommended by ChatGPT Search, Perplexity AI, Google Gemini, and Claude. Entity building and LLM citation frameworks.</p>
-          <a href="/services/geo-agency" style="color:#38bdf8;text-decoration:none;font-weight:600;font-size:14px;">Explore GEO Agency →</a>
-        </div>
-        <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:28px;">
-          <h3 style="font-size:20px;color:#ffffff;margin-bottom:12px;"><a href="/services/instagram-seo" style="color:#ffffff;text-decoration:none;">Instagram SEO Services</a></h3>
-          <p style="color:#a0a0b0;font-size:14.5px;line-height:1.6;margin-bottom:16px;">Turn Instagram into a high-intent search acquisition channel with keyword-optimized bios, captions, reels, and hashtag clusters that non-followers discover.</p>
-          <a href="/services/instagram-seo" style="color:#38bdf8;text-decoration:none;font-weight:600;font-size:14px;">Explore Instagram SEO →</a>
-        </div>
-        <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:28px;">
-          <h3 style="font-size:20px;color:#ffffff;margin-bottom:12px;"><a href="/services/meta-ads-audit" style="color:#ffffff;text-decoration:none;">Free Meta Ads Audit</a></h3>
-          <p style="color:#a0a0b0;font-size:14.5px;line-height:1.6;margin-bottom:16px;">A forensic, no-fluff audit of your Meta ad account: tracking check, creative fatigue diagnosis, and the 3 high-leverage fixes with the biggest immediate ROAS upside.</p>
-          <a href="/services/meta-ads-audit" style="color:#38bdf8;text-decoration:none;font-weight:600;font-size:14px;">Claim Free Meta Ads Audit →</a>
-        </div>
-        <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:28px;">
-          <h3 style="font-size:20px;color:#ffffff;margin-bottom:12px;"><a href="/services/ai-appointment-setter" style="color:#ffffff;text-decoration:none;">AI Appointment Setter</a></h3>
-          <p style="color:#a0a0b0;font-size:14.5px;line-height:1.6;margin-bottom:16px;">An autonomous AI setter that answers every DM, web form, and WhatsApp message in under 1 second, qualifies prospects, and books them into your calendar 24/7.</p>
-          <a href="/services/ai-appointment-setter" style="color:#38bdf8;text-decoration:none;font-weight:600;font-size:14px;">Explore AI Appointment Setter →</a>
-        </div>
-      </div>
-    </main>
-  `,
   'about': `
     <main style="max-width:800px;margin:120px auto 80px;padding:0 24px;width:100%;font-family:system-ui,sans-serif;">
       <h1 style="font-size:40px;font-weight:800;color:#ffffff;margin-bottom:24px;line-height:1.2;">About Social Ninja's</h1>
@@ -1530,11 +1474,13 @@ const routes = {
       .replace(/"areaServed": \[[^\]]*\]/, '"areaServed": { "@type": "Place", "name": "Worldwide" }')
       .replace(/"knowsAbout": \[[^\]]*\]/, '"knowsAbout": ["Short-form video content", "Instagram, Facebook and Google ads", "AI replies to messages and comments", "Websites"]')
       .replace(/("@id": "https:\/\/socialninjas\.in\/#organization"[\s\S]*?"description": )"[^"]*"/, '$1"Marketing agency that makes videos, runs ads and sets up AI replies for clinics, med spas and growing businesses worldwide."')
-      .replace('</head>', '  <link rel="preload" href="/home-v1/archivo-800x.woff2" as="font" type="font/woff2" crossorigin />\n</head>')
+      .replace('</head>', '  <link rel="preload" href="/home-v2/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />\n</head>')
   },
   'services': {
     title: "Digital Marketing Services | AI, Ads, Content & SEO",
-    description: "Explore Social Ninja's growth services: AI sales automation, Meta & Google ads, content production, SEO and web systems engineered for revenue."
+    description: "Videos and content, Instagram, Facebook and Google ads, AI replies, websites and SEO from Social Ninja's. Pick one, or let one team do it all.",
+    rawBody: true,
+    editHead: html => html.replace('</head>', '  <link rel="preload" href="/home-v2/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />\n</head>')
   },
   'about': {
     title: "About Us | AI Growth Agency for Global Brands",
@@ -1667,7 +1613,7 @@ const routes = {
 
 // ── Execute Prerendering ──
 console.log('Starting static route pre-rendering for SPA...');
-marketingPagesContent[''] = await renderHome();
+await renderNewLook();
 
 const blogPosts = extractBlogPostsFull();
 console.log(`Extracted ${blogPosts.length} blog posts to pre-render.`);
@@ -2031,7 +1977,7 @@ function generateSitemap(posts) {
 
   const staticEntries = [
     { loc: 'https://socialninjas.in/', lastmod: '2026-12-26', changefreq: 'weekly', priority: '1.0' },
-    { loc: 'https://socialninjas.in/services', lastmod: '2026-09-29', changefreq: 'weekly', priority: '0.8' },
+    { loc: 'https://socialninjas.in/services', lastmod: '2026-12-26', changefreq: 'weekly', priority: '0.8' },
     { loc: 'https://socialninjas.in/services/paid-ads', lastmod: '2026-09-29', changefreq: 'weekly', priority: '0.8' },
     { loc: 'https://socialninjas.in/services/content-production', lastmod: '2026-09-29', changefreq: 'weekly', priority: '0.8' },
     { loc: 'https://socialninjas.in/services/email-whatsapp', lastmod: '2026-09-29', changefreq: 'weekly', priority: '0.8' },

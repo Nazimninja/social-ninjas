@@ -1,17 +1,18 @@
 
 import React, { useEffect, useRef, useState, Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, useLocation, useNavigationType, Navigate } from 'react-router-dom';
 import { Helmet, HelmetProvider } from 'react-helmet-async';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import { AnimatePresence } from 'framer-motion';
 import PageTransition from './components/PageTransition';
 import SmoothScroll from './components/SmoothScroll';
-// Not lazy: the home page is already on screen as static HTML and must not flash a loading screen
+import { nav } from './components/site/site';
+// Not lazy: these pages are already on screen as static HTML and must not flash a loading screen
 import Home from './pages/Home';
+import Services from './pages/Services';
 
 // Lazy Load Pages for Performance Optimization
-const Services = lazy(() => import('./pages/Services'));
 const GrowthSystems = lazy(() => import('./pages/GrowthSystems'));
 const About = lazy(() => import('./pages/About'));
 const Contact = lazy(() => import('./pages/Contact'));
@@ -65,6 +66,11 @@ const LoadingFallback = () => (
   </div>
 );
 
+// Pages in the new look: they bring their own top bar and footer (components/site/Parts.tsx) and keep their own
+// place on the page (components/site/SitePage.tsx). When a page gets the new look, add its address here.
+const NEW_LOOK = ['/', '/services'];
+const isNewLook = (path: string | null) => path !== null && NEW_LOOK.includes(path.length > 1 ? path.replace(/\/+$/, '') : path);
+
 // Scroll to top and track SPA page views on route change or hash navigation
 const ScrollToTop = () => {
   const { pathname, hash, search } = useLocation();
@@ -80,10 +86,9 @@ const ScrollToTop = () => {
           element.scrollIntoView({ behavior: 'smooth' });
         }
       }, 100);
-    } else if (pathname === '/' && previous === null) {
-      // First load of the home page: keep the place the visitor (or the browser's back button) is at
-    } else if (pathname === '/' || previous === '/') {
-      // Jump, don't glide: gliding would play the home page film backwards
+    } else if (isNewLook(pathname)) {
+      // SitePage puts the visitor at the right place
+    } else if (isNewLook(previous)) {
       window.scrollTo({ top: 0, behavior: 'instant' });
     } else {
       window.scrollTo(0, 0);
@@ -116,9 +121,9 @@ const AnimatedRoutes: React.FC = () => {
     <AnimatePresence mode="wait">
       {/* @ts-ignore - Key is required for AnimatePresence to trigger transitions */}
       <Routes location={location} key={location.pathname}>
-        {/* No PageTransition here: its transform would break the sticky film and the fixed top bar */}
+        {/* Pages in the new look. No PageTransition here: its transform would break the fixed top bar */}
         <Route path="/" element={<Home />} />
-        <Route path="/services" element={<PageTransition><Services /></PageTransition>} />
+        <Route path="/services" element={<Services />} />
         <Route path="/services/performance-marketing" element={<Navigate to="/services/paid-ads" replace />} />
         <Route path="/services/creative-studio" element={<Navigate to="/services/content-production" replace />} />
         <Route path="/services/:id" element={<PageTransition><ServiceDetail /></PageTransition>} />
@@ -160,6 +165,7 @@ const AnimatedRoutes: React.FC = () => {
 // Main Layout Component to handle conditional rendering
 const MainLayout: React.FC = () => {
   const location = useLocation();
+  nav.back = useNavigationType() === 'POP';
   const [loadWidgets, setLoadWidgets] = useState(false);
 
   useEffect(() => {
@@ -201,7 +207,7 @@ const MainLayout: React.FC = () => {
 
   const isEmbed = new URLSearchParams(location.search).get('embed') === 'true';
   const hidePublicChrome = isEmbed ||
-                           location.pathname === '/' || // the home page has its own top bar, footer and WhatsApp button
+                           isNewLook(location.pathname) ||
                            location.pathname.startsWith('/promo') || 
                            location.pathname === '/app' ||
                            location.pathname.startsWith('/app/') || 
