@@ -41,7 +41,11 @@ with sync_playwright() as p:
         if k=='wait': [step() for _ in range(int(float(v[0])*30))]
         elif k=='move': go(W*float(v[0]),H*float(v[1]),float(v[2]))
         elif k in('pick','tap'):
-            q=f'#ask button[data-id={v[0]}]' if k=='pick' else '#poke'; r=g.locator(q).bounding_box(); x,y=r['x']+r['width']/2,r['y']+r['height']/2
+            q=f'#ask button[data-id={v[0]}]' if k=='pick' else '#poke'
+            if k=='pick' and s=='p':   # slide the row until the button is in view
+                a,o=g.evaluate("q=>{const r=document.querySelector('#ask > div'),b=document.querySelector(q);return [r.scrollLeft,Math.max(0,Math.min(r.scrollWidth-r.clientWidth,b.offsetLeft-r.offsetLeft-(r.clientWidth-b.offsetWidth)/2))]}",q)
+                for i in range(1,17 if abs(a-o)>4 else 1): u=i/16; u=u*u*(3-2*u); g.evaluate("x=>{document.querySelector('#ask > div').scrollLeft=x}",a+(o-a)*u); step()
+            r=g.locator(q).bounding_box(); x,y=r['x']+r['width']/2,r['y']+r['height']/2
             if s=='w': go(x,y,.7)
             else: cur(x,y)
             step(); g.evaluate("q=>document.querySelector(q).click()",q)
