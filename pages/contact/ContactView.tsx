@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { BookButton, Lane, SiteFooter, TopBar } from '../../components/site/Parts';
-import { EMAIL, FOUNDER, FOUNDER_PHOTO, WHATSAPP_URL } from '../../components/site/settings';
+import { BookButton, SiteFooter, TopBar } from '../../components/site/Parts';
+import { Scene } from '../../components/site/Scene';
+import { EMAIL, FOUNDER_PHOTO, WHATSAPP_URL } from '../../components/site/settings';
 
 /* The contact page. Also turned into the static page by scripts/prerender.js, so window is only used inside effects and clicks.
    The form sends exactly what it always sent: one email through FormSubmit and one call to /api/jarvis, which saves the lead. */
@@ -99,56 +100,48 @@ const ContactView: React.FC = () => {
     <div className="sn contact">
       <TopBar here="/contact" />
       <main id="main">
-        <section className="opening reach">
-          <div className="wrap">
-            <div className="hello">
-              <h1>{product ? 'Get early access.' : 'Tell us what you need.'}</h1>
-              <p className="lead">{product ? `${product}. Leave your details and we write to you when it is ready.` : 'The quickest way is a free 30-minute call. Pick a time that suits you, or write to us here.'}</p>
-              {!product && <div className="acts"><BookButton /></div>}
-              <div className="founder">
-                <img src={FOUNDER_PHOTO} width="400" height="400" alt="Nazim Pasha" />
-                <div><h2>{FOUNDER.line}</h2><p>{FOUNDER.about}</p></div>
-              </div>
-            </div>
-
-            <div className="paper">
-              <Lane id="top" enter="drop" act="point" />
+        <section className="desk">
+          <Scene id="contact" m={[1290, 758]} eager alt="The cloth ninja stands at a front desk with the receiver of a blue telephone at his ear. Behind him is a wooden letter cabinet full of envelopes." />
+          <div className="card">
               {state === 'sent' ? (
-                <div className="sent" role="status">
-                  <h2>{product ? 'You are on the list.' : 'We have your message.'}</h2>
-                  <p className="soft">{product ? 'Thank you. We write to you as soon as it is ready.' : 'Thank you. We answer within 2 business hours.'}</p>
-                  <button type="button" className="more" onClick={() => setState('form')}>Send another message</button>
+              <div className="sent" role="status">
+                <h1>{product ? 'You are on the list.' : 'We have your message.'}</h1>
+                <p className="soft">{product ? 'Thank you. We write to you as soon as it is ready.' : 'Thank you. We answer within 2 business hours.'}</p>
+                <button type="button" className="more" onClick={() => setState('form')}>Send another message</button>
+              </div>
+            ) : (
+              <form onSubmit={submit}>
+                <h1>{product ? 'Get early access.' : 'Tell us what you need.'}</h1>
+                <p className="soft">{product ? `${product}. Leave your details and we write to you when it is ready.` : 'Two lines are enough. We answer within 2 business hours.'}</p>
+                <div className="two">
+                  <label>Your name<input type="text" name="name" autoComplete="name" required value={fullName} onChange={e => setFullName(e.target.value)} /></label>
+                  <label>Email<input type="email" name="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>
+                  <label><span>Phone <i>if you like</i></span><input type="tel" name="tel" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="With country code" /></label>
+                  <label>Ad budget per month<select name="budget" value={budget} onChange={e => setBudget(e.target.value)}>{BUDGETS.map(b => <option key={b}>{b}</option>)}</select></label>
                 </div>
-              ) : (
-                <form onSubmit={submit}>
-                  <h2>{product ? 'Your details' : 'Write to us'}</h2>
-                  {!product && <p className="soft">We answer within 2 business hours.</p>}
-                  <div className="two">
-                    <label>Your name<input type="text" name="name" autoComplete="name" required value={fullName} onChange={e => setFullName(e.target.value)} /></label>
-                    <label>Email<input type="email" name="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>
-                    <label className="all"><span>Phone <i>if you like</i></span><input type="tel" name="tel" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="With country code" /></label>
-                    <label className="all">Ad budget per month<select name="budget" value={budget} onChange={e => setBudget(e.target.value)}>{BUDGETS.map(b => <option key={b}>{b}</option>)}</select></label>
-                  </div>
-                  <label>Your business, and what you want<textarea rows={4} name="goals" value={goals} onChange={e => setGoals(e.target.value)} placeholder="For example: a dental clinic. We want more first visits." /></label>
-                  {state === 'failed' && <p className="oops" role="alert">Your message did not go through. Please try again, or <a href={WHATSAPP_URL}>message us on WhatsApp</a>.</p>}
-                  <button type="submit" className="btn" disabled={isSubmitting}>{isSubmitting ? 'Sending' : product ? 'Join the list' : 'Send'}</button>
-                </form>
-              )}
-            </div>
+                <label>Your business, and what you want<textarea rows={3} name="goals" value={goals} onChange={e => setGoals(e.target.value)} placeholder="For example: a dental clinic. We want more first visits." /></label>
+                {state === 'failed' && <p className="oops" role="alert">Your message did not go through. Please try again, or <a href={WHATSAPP_URL}>message us on WhatsApp</a>.</p>}
+                <button type="submit" className="btn" disabled={isSubmitting}>{isSubmitting ? 'Sending' : product ? 'Join the list' : 'Send'}</button>
+              </form>
+            )}
           </div>
         </section>
 
-        <section className="pad ways">
+        <section className="pad rather">
           <div className="wrap">
-            <h2>Or reach us directly</h2>
-            <dl>
-              <div><dt>WhatsApp</dt><dd><a className="text" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">+91 81477 57479</a></dd></div>
-              <div><dt>Call</dt><dd><a className="text" href="tel:+918147757479">+91 81477 57479</a></dd></div>
-              <div><dt>Email</dt><dd><a className="text" href={`mailto:${EMAIL}`}>{EMAIL}</a></dd></div>
-              <div><dt>Hours</dt><dd>Monday to Saturday, 10:00 to 19:00, India time</dd></div>
-              <div><dt>Where</dt><dd>Bangalore, Karnataka, India. We work online with businesses all over the world. <a className="text" href={MAPS} target="_blank" rel="noopener noreferrer">Google Maps</a></dd></div>
-            </dl>
+            <div className="talk">
+              <h2>Rather talk?</h2>
+              <p className="lead soft">Pick a time for a free 30-minute call. You talk to Nazim himself, wherever you are.</p>
+              <div className="acts"><BookButton /><a className="btn line" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">Message us on WhatsApp</a></div>
+            </div>
+            <img className="face" src={FOUNDER_PHOTO} width="400" height="400" alt="Nazim Pasha, founder of Social Ninja's" loading="lazy" />
           </div>
+          <dl className="wrap">
+            <div><dt>Phone and WhatsApp</dt><dd><a className="text" href="tel:+918147757479">+91 81477 57479</a></dd></div>
+            <div><dt>Email</dt><dd><a className="text" href={`mailto:${EMAIL}`}>{EMAIL}</a></dd></div>
+            <div><dt>Hours</dt><dd>Monday to Saturday, 10:00 to 19:00, India time</dd></div>
+            <div><dt>Where</dt><dd>Bangalore, Karnataka, India. We work online with businesses all over the world. <a className="text" href={MAPS} target="_blank" rel="noopener noreferrer">Google Maps</a></dd></div>
+          </dl>
         </section>
       </main>
       <SiteFooter />

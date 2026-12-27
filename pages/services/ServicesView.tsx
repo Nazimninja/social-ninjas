@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Arrow, BookButton, CallSteps, Closing, Lane, More, Opener, Pic, SiteFooter, TopBar } from '../../components/site/Parts';
+import { Arrow, BookButton, More, SiteFooter, TopBar } from '../../components/site/Parts';
+import { Scene } from '../../components/site/Scene';
+import { HOUSE } from '../home/rooms';
 
 /* The services page, as plain markup. Like the home page it is also turned into the static page by
    scripts/prerender.js, so it must not touch window or document. Looks are in services.css. */
@@ -22,60 +24,60 @@ const ANSWER: Service[] = [
   { id: 'email-whatsapp', title: 'Email and WhatsApp messages', text: 'Messages that go out by themselves: to someone who asked and went quiet, or to a customer who may want to come again.', get: 'WhatsApp messages, email messages, follow-ups.' },
 ];
 const FOUND: Service[] = [
-  { id: 'web-seo', title: 'Websites and SEO', text: 'A fast, clear website that is easy to find on Google and easy to use on a phone.', get: 'Design and build, pages for each service, Google search basics.' },
+  { id: 'web-seo', title: 'Websites and SEO', text: 'A fast, clear website, set up so Google can read it and easy to use on a phone.', get: 'Design and build, pages for each service, Google search basics.' },
   { id: 'geo-agency', title: 'AI search (GEO)', text: 'More people now ask ChatGPT, Gemini or Perplexity. We make your business easy for them to read and understand.', get: 'A check of what they say about you, clear facts on your site, content that answers questions.' },
   { id: 'growth-consulting', title: 'Marketing advice', text: 'Have your own team? We look at your marketing and write a clear 90-day plan with you.', get: 'A full check, a 90-day plan, a review every month.' },
 ];
 
-const Group: React.FC<{ id: string; title: string; text: string; list: Service[]; className?: string; children?: React.ReactNode }> = ({ id, title, text, list, className = '', children }) => (
-  <section className={`group ${className}`.trim()} id={id}>
-    <div className="wrap">
-      <div className="says"><h2>{title}</h2><p className="soft">{text}</p>{children}</div>
-      <ul>
-        {list.map(s => (
-          <li key={s.id}>
-            <Link to={`/services/${s.id}`}>
-              <h3>{s.title} <Arrow /></h3>
-              <p className="soft">{s.text}</p>
-              <p className="get">{s.get}</p>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-);
+/* the four rooms of the house. at: where the room is in the picture of the model house (left, top on a wide screen, then on a phone), in % */
+type Floor = { id: string; room: string; title: string; text: string; list: Service[]; lit?: boolean; alt: string; at: [number, number, number, number] };
+const FLOORS: Floor[] = [
+  { id: 'seen', room: 'video', title: 'Get seen', text: 'People have to know you before they can choose you.', list: SEEN, alt: 'The ninja in a small studio with a film clapper, a camera phone and a blue coffee cup.', at: [18.9, 26, 2.7, 22] },
+  { id: 'enquiries', room: 'ads', title: 'Get messages', text: 'Your best videos, in front of more of the right people.', list: COME, lit: true, alt: 'The ninja in front of a wooden wall with ten phones, each with a different example ad.', at: [46.6, 26, 39.1, 22] },
+  { id: 'answers', room: 'replies', title: 'Answer and book', text: 'A quick, clear answer, even when you are closed.', list: ANSWER, lit: true, alt: 'The ninja answers messages on a glowing phone in a closed shop at night.', at: [18.9, 54.2, 2.7, 53] },
+  { id: 'found', room: 'web', title: 'Be easy to find', text: 'On Google, in AI search and on your own website.', list: FOUND, alt: 'The ninja with crossed arms next to a website built from blocks on a workbench.', at: [46.6, 54.2, 39.1, 53] },
+];
 
 const ServicesView: React.FC = () => (
   <div className="sn services">
     <TopBar here="/services" />
     <main id="main">
-      <Opener title="Your marketing, done for you." text="Videos, ads, replies and websites. Pick one, or let one team do it all." enter="drop" act="wave">
-        <div className="acts"><BookButton /></div>
-      </Opener>
-
-      <Group id="seen" title="Get seen" text="People have to know you before they can choose you." list={SEEN} className="first" />
-      <div className="wide"><Pic name="film" w={2880} h={1700} widths={[1440, 2160, 2880]} m={{ w: 1290, h: 900, widths: [860, 1290] }} alt="A phone on a small wooden tripod films the ninja in front of light blue paper." /></div>
-      <Group id="enquiries" title="Get enquiries" text="Ads show your business to more of the right people." list={COME}>
-        <Pic name="prints" w={2160} h={1620} widths={[1080, 2160]} sizes="(max-width:960px) 90vw, 32vw" alt="Five printed example ads on a wooden table." />
-        <p className="fine">These ads are examples.</p>
-      </Group>
-      <Group id="answers" title="Answer and book" text="A quick, clear answer, even when you are closed." list={ANSWER} className="night">
-        <Lane id="answers" enter="pop" act="point" />
-      </Group>
-      <Group id="found" title="Be easy to find" text="On Google, in AI search and on your own website." list={FOUND} />
-
-      <section className="pad tint" id="start">
+      <section className="lintel">
         <div className="wrap">
-          <h2 className="head">Not sure what you need? Ask us.</h2>
-          <CallSteps />
+          <h1>Four rooms. One team for all of it.</h1>
+          <div><p className="lead">Videos, ads, replies and websites. Take one, or let us do the whole house. Tap a room to walk in.</p><BookButton /></div>
+        </div>
+      </section>
+      <Scene id="services" clips="in loop down back" m={[1290, 968]} eager alt="The cloth ninja stands next to a model house as tall as two of him. Its four lit rooms are a video studio, a wall of ads, a shop at night and a workshop.">
+        <nav className="map" aria-label="The four rooms">
+          {FLOORS.map(f => <a key={f.id} href={`#${f.id}`} style={{ '--x': `${f.at[0]}%`, '--y': `${f.at[1]}%`, '--mx': `${f.at[2]}%`, '--my': `${f.at[3]}%` } as React.CSSProperties}><span>{f.title}</span></a>)}
+        </nav>
+      </Scene>
+
+      {FLOORS.map(f => (
+        <section key={f.id} id={f.id} className={`floor f-${f.room}${f.lit ? ' lit' : ''}`}>
+          <Scene id={f.room} dir={HOUSE} clips="in loop down up back" m={[1290, 1421]} sizes="(max-width:1100px) 100vw, 60vw" alt={f.alt} />
+          <div className="offer">
+            <h2>{f.title}</h2>
+            <p className="lead">{f.text}</p>
+            <ul>
+              {f.list.map(s => (
+                <li key={s.id}><Link to={`/services/${s.id}`}><h3>{s.title} <Arrow /></h3><p>{s.text}</p><p className="get">{s.get}</p></Link></li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ))}
+
+      <section className="endline">
+        <div className="wrap">
+          <h2>Not sure which room is yours? Ask us.</h2>
+          <div><p className="lead soft">30 minutes, free. We tell you what we would do first, and what you can leave out.</p><BookButton /></div>
           <div className="try"><p className="lead">Want to try us first? Four Reels from your phone clips, $200.</p><More to="/samples">See the four-Reel start</More></div>
         </div>
       </section>
-
-      <Closing title="Tell us what takes your time." text="30 minutes, free, wherever you are. You hear what we would do first." />
     </main>
-    <SiteFooter />
+    <SiteFooter note="The ads, the shop and the chats in the pictures are examples." />
   </div>
 );
 

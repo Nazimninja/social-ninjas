@@ -1,5 +1,7 @@
 import React from 'react';
-import { Lane, Closing, More, Opener, SiteFooter, TopBar } from '../../components/site/Parts';
+import { BookButton, More, SiteFooter, TopBar } from '../../components/site/Parts';
+import { Scene } from '../../components/site/Scene';
+import { HOUSE } from '../home/rooms';
 import { caseStudies } from '../../data/caseStudies';
 
 /* The results page. Every number is from the dealer's own Instagram and Meta figures (_hq/case-studies). The client is never named. */
@@ -26,21 +28,22 @@ const ResultsView: React.FC = () => (
   <div className="sn results">
     <TopBar here="/case-studies" />
     <main id="main">
-      <Opener title="One client. Real numbers." text="A dealer of used luxury cars in India. This is what changed in the first three months with us." enter="pop" act="point" />
-
-      <section className="proof dark pad">
-        <div className="wrap">
-          <div className="big"><b>12</b><h2>luxury cars sold in the first 3 months.</h2></div>
-          <div className="nums">
-            <p className="soft">Their Instagram in an average month, before us and with us.</p>
-            <dl>
-              {MONTH.map(([name, before, after, times, w]) => (
-                <div key={name}><dt>{name}</dt><dd><span className="was" style={{ '--w': w } as React.CSSProperties}>{before}<i>before us</i></span><span className="now">{after}<i>with us</i><em>{times}</em></span></dd></div>
-              ))}
-            </dl>
-            <p className="fine">Before: January to July 2026. With us: August to October 2026. From the dealer's own Instagram and Meta ad figures. The dealer asked us not to give its name.</p>
-          </div>
+      <section className="garage">
+        <Scene id="results" m={[1290, 1290]} eager alt="The ninja polishes the first of twelve cars in a long, dark garage. The lights above them go on one after the other." />
+        <div className="over">
+          <h1><b>12</b> luxury cars sold in 3 months.</h1>
+          <p className="lead">One client, a dealer of used luxury cars in India. These are the real numbers from our first three months together.</p>
         </div>
+      </section>
+
+      <section className="climb">
+        <h2 className="wrap">Their Instagram in an average month</h2>
+        <dl>
+          {MONTH.map(([name, before, after, times, w]) => (
+            <div key={name} style={{ '--w': w } as React.CSSProperties}><dt className="wrap"><b>{name}</b><em>{times.replace('x', ' times')}</em></dt><dd className="wrap"><span className="was"><i>before us</i> {before}</span><span className="now"><i>with us</i> {after}</span></dd></div>
+          ))}
+        </dl>
+        <p className="fine wrap">Before: January to July 2026. With us: August to October 2026. From the dealer's own Instagram and Meta ad figures. The dealer asked us not to give its name.</p>
       </section>
 
       <section className="pad did">
@@ -61,7 +64,7 @@ const ResultsView: React.FC = () => (
 
       <section className="pad plans">
         <div className="wrap">
-          <div><h2>What we would do for you</h2><p className="soft">Two sample plans. They are not clients and not results. They show how we think.</p><Lane id="plans" enter="pop" act="point" /></div>
+          <div><h2>What we would do for you</h2><p className="soft">Two sample plans. They are not clients and not results. They show how we think.</p></div>
           <ul>
             {caseStudies.filter(s => s.isSample).map(s => (
               <li key={s.slug}>
@@ -75,7 +78,14 @@ const ResultsView: React.FC = () => (
         </div>
       </section>
 
-      <Closing title="Tell us what you sell." text="30 minutes, free, wherever you are. We tell you what we think is realistic for you." />
+      <section className="seat">
+        <Scene id="call" dir={HOUSE} clips="in loop up" m={[1290, 1421]} alt="The ninja rests his hand on a blue armchair in a warm, sunny corner with two cups of coffee." />
+        <div className="over">
+          <h2>What could it be for you?</h2>
+          <p className="lead">Tell us what you sell. In a free 30-minute call we say what we think is realistic.</p>
+          <BookButton />
+        </div>
+      </section>
     </main>
     <SiteFooter />
   </div>

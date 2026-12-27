@@ -6,6 +6,7 @@ import { nav, places, startSite } from './site';
 import './site.css';
 import './proof.css';
 import './faq.css';
+import './scene.css';
 import '../../pages/home/home.css';
 import '../../pages/home/house.css';
 import '../../pages/services/services.css';

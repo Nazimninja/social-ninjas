@@ -1,7 +1,24 @@
 /* The samples page only. Shared looks are in components/site/site.css. */
-.sn.samples .opening h1 { max-width: 8em; }
-.sn .work .lead { margin-top: 14px; }
-.sn .reels { display: grid; grid-template-columns: repeat(3, minmax(0, 400px)); justify-content: space-between; gap: 32px clamp(24px, 4vw, 72px); max-width: 1680px; margin: clamp(36px, 4vw, 64px) auto 0 !important; padding: 0 var(--gut) !important; }
+/* a small cinema. On a wide screen the real videos lie exactly on the three screens in the picture */
+.sn .cinema { background: #06101f; color: #fff; overflow: hidden; overflow: clip; }
+.sn.samples .bar:not(.solid) { color: #fff; }
+.sn.samples .bar:not(.solid) .btn { background: #fff; color: var(--navy); }
+.sn .cinema .text { text-decoration-color: var(--sky); }
+.sn .marquee { position: relative; z-index: 3; text-align: center; padding: clamp(112px, 8.6vw, 160px) var(--gut) 0; }
+.sn .marquee h1 { font-size: clamp(38px, 4.4vw, 80px); }
+.sn .marquee .lead { margin-top: 14px; }
+.sn .cinema .scene { margin-top: -5.5vw; }
+.sn .cinema .scene::after { content: ''; position: absolute; inset: 0 0 auto; height: 16%; background: linear-gradient(#06101f, #06101f00); }
+.sn .reels li { position: relative; }
+@media (min-width: 761px) and (orientation: landscape), (min-width: 1101px) {
+  .sn .cinema { --s: 1vw; }
+  .sn .reels { position: absolute; left: 0; right: 0; bottom: 0; height: 62.5vw; z-index: 3; pointer-events: none; }
+  .sn .reels li { position: absolute; left: var(--l); top: 21.65%; width: 17.36vw; pointer-events: auto; }
+  .sn .reels li:nth-child(1) { --l: 4.85%; } .sn .reels li:nth-child(2) { --l: 24.43%; } .sn .reels li:nth-child(3) { --l: 44%; }
+  .sn .reels .reel { border-radius: .38vw; margin: 0; }
+  .sn .reels li > :is(h3, p, a) { display: none; }
+  .sn .reels .cap { display: block; }
+}
 .sn .reel { position: relative; border-radius: 12px; overflow: hidden; background: var(--night); aspect-ratio: 9 / 16; margin-bottom: 20px; }
 .sn .reel video { display: block; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
 .sn .reel button { position: absolute; bottom: 12px; height: 44px; border-radius: 6px; background: #0b111dcc; color: #fff; font-size: 15px; }
@@ -25,8 +42,14 @@
 .sn .deal .acts { margin: 32px 0 14px; }
 .sn .deal .more { text-decoration-color: var(--blue); }
 @media (max-width: 960px) { .sn .deal .wrap, .sn .easy ol { grid-template-columns: minmax(0, 1fr); } .sn .easy li { padding-bottom: 26px; } }
-@media (max-width: 760px) {
-  .sn .reels { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gut); scrollbar-width: none; gap: 16px; justify-content: flex-start; }
-  .sn .reels li { flex: 0 0 76%; scroll-snap-align: start; }
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+  .sn .cinema { display: flex; flex-direction: column; }
+  .sn .marquee { padding-top: 88px; text-align: left; }
+  .sn .cinema .reels { order: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gut); scrollbar-width: none; gap: 14px; padding: 20px var(--gut) 8px; }
+  .sn .cinema .scene { order: 2; margin-top: 8px; }
+  .sn .cinema .set { max-height: 62svh; width: 100%; }
+  .sn .reels li { flex: 0 0 min(74%, 44svh); scroll-snap-align: start; }
+  .sn .cinema .reels .reel { margin-bottom: 14px; }
+  .sn .cinema .reels :is(.soft, .fine) { color: #a9b8cb; font-size: 15.5px; }
   .sn .deal .btn { width: 100%; }
 }

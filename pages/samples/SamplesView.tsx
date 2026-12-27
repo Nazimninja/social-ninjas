@@ -1,5 +1,6 @@
 import React from 'react';
-import { Closing, Opener, SiteFooter, TopBar } from '../../components/site/Parts';
+import { BookButton, SiteFooter, TopBar } from '../../components/site/Parts';
+import { Scene } from '../../components/site/Scene';
 import { PICS } from '../../components/site/settings';
 
 /* The samples page: three Reels, how it works, the $200 start, questions. The films play when they are in view (reels.ts). */
@@ -32,15 +33,12 @@ const SamplesView: React.FC = () => (
   <div className="sn samples">
     <TopBar here="/samples" />
     <main id="main">
-      <Opener title="Four Reels from your phone clips. $200." text="Send us short clips from your phone. We write the start, cut the video, and add words and sound. One payment, no contract." enter="pop" act="wave">
-        <div className="acts"><a className="btn" href={START} target="_blank" rel="noopener noreferrer">Start on WhatsApp</a></div>
-      </Opener>
-
-      <section className="pad work" id="work">
-        <div className="wrap">
-          <h2>Work samples</h2>
-          <p className="lead soft">Tap a video for sound.</p>
+      <section className="cinema">
+        <div className="marquee">
+          <h1>Your phone clips. Four finished Reels.</h1>
+          <p className="lead">$200 once. No contract. <a className="text" href="#claim-sprint">See what you get</a></p>
         </div>
+        <Scene id="samples" m={[1290, 1290]} eager alt="The ninja runs a film projector in a small blue cinema with three tall screens." />
         <ul className="reels">
           {REELS.map(r => (
             <li key={r.id}>
@@ -68,7 +66,7 @@ const SamplesView: React.FC = () => (
       <section className="pad dark deal" id="claim-sprint">
         <div className="wrap">
           <div>
-            <h2>Try us first.</h2>
+            <h2>Four Reels. One price.</h2>
             <p className="price"><b>$200</b><span>once, about ₹16,500</span></p>
           </div>
           <div>
@@ -86,7 +84,12 @@ const SamplesView: React.FC = () => (
         </div>
       </section>
 
-      <Closing title="Got clips on your phone?" text="Show us. Tell us about your business in a free 30-minute call, wherever you are." />
+      <section className="endline tint">
+        <div className="wrap">
+          <h2>Got clips on your phone? Show us.</h2>
+          <div><p className="lead soft">Not sure if they are good enough? Ask us in a free 30-minute call, wherever you are.</p><BookButton /></div>
+        </div>
+      </section>
     </main>
     <SiteFooter note="The Reels on this page belong to the accounts named under them." />
   </div>

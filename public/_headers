@@ -5,6 +5,10 @@
 /home-v3/*
   Cache-Control: public, max-age=31536000, immutable
 
-# The rooms of the house on the home page (pages/home/rooms.ts). Same rule: next time home-v5.
+# The rooms of the house on the home page (pages/home/rooms.ts). Same rule: next time a new name.
 /home-v4/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The scenes of the inner pages (components/site/Scene.tsx). Same rule.
+/home-v5/*
   Cache-Control: public, max-age=31536000, immutable

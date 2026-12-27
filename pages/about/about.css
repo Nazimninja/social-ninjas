@@ -1,18 +1,25 @@
-/* The about page only. Shared looks are in components/site/site.css. */
-.sn.about .opening h1 { max-width: 8.4em; }
-.sn.about .opening .lead { max-width: 25em; }
-.sn .how .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px clamp(40px, 6vw, 110px); }
-.sn .how ul { border-top: 1px solid var(--line); }
-.sn .how li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 10px 40px; padding: 30px 0 32px; border-bottom: 1px solid var(--line); }
-.sn .shown { display: grid; grid-template-columns: 1fr 1fr; background: var(--navy); }
-.sn .shown picture, .sn .shown img { height: 100%; }
-.sn .shown img { object-fit: cover; }
-.sn .shown .wrap { padding: clamp(64px, 8vw, 140px) var(--gut) clamp(64px, 8vw, 140px) clamp(40px, 6vw, 110px); }
-.sn .shown h2 { font-size: clamp(32px, 3.5vw, 58px); max-width: 11em; }
-.sn .shown .soft { margin: 24px 0 18px; max-width: 27em; color: #c3d0de; }
-.sn .shown .fine { margin-top: 32px; max-width: 30em; color: #b9c8da; }
-@media (max-width: 960px) {
-  .sn .how .wrap, .sn .shown { grid-template-columns: minmax(0, 1fr); }
-  .sn .shown .wrap { padding-left: var(--gut); padding-block: 48px 64px; }
+/* The about page only: a wide picture of the wall, and a letter that lies over its lower edge. */
+.sn.about main { background: #e9e6e0; padding-bottom: clamp(56px, 8vw, 140px); }
+.sn.about .scene { padding-top: 76px; }
+.sn.about .scene .set { height: 44vw; aspect-ratio: auto; }
+.sn.about .scene :is(img, video) { object-position: 50% 74%; }
+.sn .letter { position: relative; z-index: 3; width: min(880px, 100% - 2 * var(--gut)); margin: clamp(-90px, -4.4vw, -30px) auto 0; background: #fff; border-radius: 4px; padding: clamp(36px, 4vw, 70px) clamp(24px, 6vw, 104px) clamp(40px, 5.4vw, 92px); box-shadow: 0 1px 2px #152a451f, 0 24px 60px #152a4524; font-size: clamp(18px, 1.35vw, 21px); line-height: 1.62; }
+.sn .letter h1 { font-size: clamp(38px, 4.3vw, 66px); }
+.sn .letter .lead { margin-top: 26px; font-size: clamp(20px, 1.6vw, 25px); color: var(--navy); }
+.sn .letter > p { margin-top: 1.1em; color: #33465e; }
+.sn .letter p b { font-weight: 600; color: var(--navy); }
+.sn .letter h2 { font-size: clamp(25px, 2vw, 32px); letter-spacing: -.028em; margin-top: 1.7em; }
+.sn .letter .more { margin-top: 10px; }
+.sn .letter .sign { display: flex; align-items: center; gap: 26px; margin-top: 52px; padding-top: 36px; border-top: 1px solid var(--line); }
+.sn .letter .sign img { width: 132px; height: 132px; border-radius: 50%; background: var(--cloth); flex: none; }
+.sn .letter .sign .btn { margin-top: 14px; }
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+  .sn.about .scene { padding-top: 64px; background: #fff; }
+  .sn.about .scene .set { height: auto; aspect-ratio: var(--tall); max-height: 54svh; width: 100%; }
+  .sn.about .scene :is(img, video) { object-position: 50% 60%; }
 }
-@media (max-width: 760px) { .sn .how li { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .sn.about main { padding-bottom: 0; background: #fff; }
+  .sn .letter { width: auto; margin: 0; border-radius: 0; box-shadow: none; padding: 32px var(--gut) 56px; }
+  .sn .letter .sign { gap: 18px; align-items: flex-start; } .sn .letter .sign img { width: 84px; height: 84px; }
+}
