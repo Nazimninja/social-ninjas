@@ -13,7 +13,7 @@ export function startHero(root: HTMLElement): () => void {
   const gone = new AbortController(), signal = gone.signal;
   const net = (navigator as any).connection as { saveData?: boolean; effectiveType?: string; downlink?: number } | undefined;
   const hero = $('.hero'), clips = $('#clips'), stage = $('.stage'), story = $('#story'), line = $('#line'), said = $('#said'), talk = $('#talk1'), poke = $('#poke'), pause = $('#pause');
-  const picks = $$<HTMLButtonElement>('#ask button'), jobs = $$('#jobs4 li');
+  const picks = $$<HTMLButtonElement>('#ask [data-id]'), jobs = $$('#jobs4 li');
   const tall = matchMedia(TALL).matches, hover = matchMedia('(hover:hover) and (pointer:fine)').matches;
   let still = matchMedia('(prefers-reduced-motion:reduce)').matches || !!net?.saveData;
   let demo: Demo | null = null, paused = false, raf = 0, step = -1, waiting = false;
@@ -101,6 +101,12 @@ export function startHero(root: HTMLElement): () => void {
     for (const n of ['pointerenter', 'pointerdown', 'focus']) b.addEventListener(n, () => { if (!still) film.get(d.id).catch(() => {}); }, { signal, passive: true });
   });
 
+  /* ---- phones: the row of businesses slides sideways, an arrow shows there is more ---- */
+  const row = $('#ask > div'), more = () => $('#ask').classList.toggle('spill', row.scrollLeft + row.clientWidth < row.scrollWidth - 8);
+  row.addEventListener('scroll', more, { signal, passive: true });
+  $('#next').addEventListener('click', () => row.scrollBy({ left: row.clientWidth * .7, behavior: still ? 'auto' : 'smooth' }), { signal });
+  const fits = new ResizeObserver(more); fits.observe(row);
+
   /* ---- he jumps when you tap him ---- */
   poke.addEventListener('click', async () => {
     if (still || demo || !clips.children.length) return;
@@ -135,5 +141,5 @@ export function startHero(root: HTMLElement): () => void {
     }, { signal });
   });
 
-  return () => { gone.abort(); cancelAnimationFrame(raf); seen.disconnect(); film.end(); };
+  return () => { gone.abort(); cancelAnimationFrame(raf); seen.disconnect(); fits.disconnect(); film.end(); };
 }

@@ -1,6 +1,6 @@
 """final.py <open|idle|tap|clinic|car> <w|p> [frames a:b:step] [--full] [--out dir] [--spp n]
 Finished pictures, one PNG per frame. Frames that exist are skipped. While the camera stands still only the parts that move are drawn again and laid over the first picture of that shot.
-Stops by itself when a file called STOP exists or the battery is under 25%."""
+Stops by itself when a file called STOP exists or the battery is under 30%."""
 import sys,os,time,subprocess; import biz; from biz import *
 import numpy as np
 from PIL import Image
@@ -8,7 +8,7 @@ g,pt=sys.argv[1:3]; port=pt=='p'; full='--full' in sys.argv; out=sys.argv[sys.ar
 W,H=(1080,2160) if port else (1920,1200)
 if '--big' in sys.argv: W,H=2880,1800
 os.makedirs(out,exist_ok=True); FAR=[]
-if g in('clinic','car','restaurant'):
+if g in('clinic','car','restaurant','salon','realestate'):
     s=Biz(g,port,W,cycles=True); st=s.st; N=s.N
     if g=='car': s.cloth(None)
     draw=s.frame; A,T,B=s.A,s.T,s.B; night=lambda f:0
@@ -41,12 +41,12 @@ def movers(f):
     P=np.concatenate(P); t_=np.maximum(P[:,2],0)/-SUN.z; S=P+np.outer(t_,np.array(SUN)); wall=S[:,1]>.98
     k=np.where(wall,(.98-P[:,1])/SUN.y,t_); S=P+np.outer(k,np.array(SUN)); return np.concatenate([P,S])
 keep={}
-def stable(f): return g not in('clinic','car','restaurant') or f>=112   # before that the curtain, the car's cover and the lamp change
+def stable(f): return g not in('clinic','car','restaurant','salon','realestate') or f>=112   # before that the curtain, the car's cover and the lamp change
 def box_(f):
     x,y=project(movers(f)); px,py=44/W,44/H; return np.array([max(0,x.min()-px),max(0,y.min()-py),min(1,x.max()+px),min(1,y.max()+py)])
 def camkey(): c_=st.cam; return tuple(np.round([*c_.location,*c_.rotation_euler,c_.data.shift_x,c_.data.shift_y,c_.data.lens],6))
 def battery():
-    q=subprocess.run(['pmset','-g','batt'],capture_output=True,text=True).stdout; import re; m=re.search(r'(\d+)%',q); return ('AC Power' in q) or not m or int(m[1])>=25
+    q=subprocess.run(['pmset','-g','batt'],capture_output=True,text=True).stdout; import re; m=re.search(r'(\d+)%',q); return ('AC Power' in q) or not m or int(m[1])>=30
 R=range(N); a=[x for x in sys.argv[3:] if ':' in x]
 if a: R=range(*map(int,a[0].split(':')))
 plate=None; pk=None; pb=None; prevk=None

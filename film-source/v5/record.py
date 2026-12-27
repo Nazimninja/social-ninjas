@@ -1,7 +1,7 @@
 """record.py <url> <w|p> <out.mp4> <beats>   films the real page picture by picture, so the recording is as smooth as the page itself
 beats: comma list of  wait:sec  move:x:y:sec  pick:id  tap"""
 import sys,io,subprocess,time; from pathlib import Path; from PIL import Image; from playwright.sync_api import sync_playwright
-url,s,out,beats=sys.argv[1:5]; W,H,D=(1440,900,4/3) if s=='w' else (390,780,1080/390); N=dict(open=168,idle=120,tap=48,clinic=420,car=420,restaurant=420); HERE=Path(__file__).parent
+url,s,out,beats=sys.argv[1:5]; W,H,D=(1440,900,4/3) if s=='w' else (390,780,1080/390); N=dict(open=168,idle=120,tap=48,clinic=420,car=420,restaurant=420,salon=420,realestate=420); HERE=Path(__file__).parent
 INIT="""(()=>{let q=[],id=0;const V=new Set();let now=0;window.__born=new WeakMap();
 const ct=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'currentTime');const len=v=>LEN[v.dataset.clip]||(v.dataset.clip.endsWith('-loop')?60:1);
 performance.now=()=>now;window.requestAnimationFrame=f=>{q.push([++id,f]);return id};window.cancelAnimationFrame=i=>{q=q.filter(x=>x[0]!==i)};

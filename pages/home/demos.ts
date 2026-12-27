@@ -28,4 +28,10 @@ export const DEMOS: Demo[] = [
     chat: ['Table for two on Saturday?', 'Yes. 7:30 or 8:15?', '8:15 please', 'Booked for Saturday.'],
     alt: 'The cloth ninja next to a set table for two. The phone shows an answered message and the bookings board is almost full.',
   },
+  {
+    id: 'salon', name: 'Salon', your: 'your salon',
+    steps: ['We film your work.', 'People near you see it.', 'AI answers their messages.', 'Your chairs fill up.'],
+    chat: ['Can I get a haircut on Saturday?', 'Yes. 11:30 or 1:45?', '1:45 please', 'Booked for Saturday.'],
+    alt: 'The cloth ninja in a small salon with a white chair and a mirror with lights. The phone shows an answered message and the bookings board is almost full.',
+  },
 ];

@@ -57,6 +57,7 @@ const HomeView: React.FC = () => (
           <div className="ask" id="ask" role="group" aria-labelledby="asked">
             <p id="asked">See it for your business</p>
             <div>{DEMOS.map(d => <button key={d.id} data-id={d.id} aria-pressed="false">{d.name}</button>)}</div>
+            <button className="next" id="next" type="button" aria-hidden="true" tabIndex={-1}><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 5.5l7.5 7.5-7.5 7.5" /></svg></button>
           </div>
           <p className="hide" id="said" aria-live="polite" />
         </div>
@@ -67,7 +68,7 @@ const HomeView: React.FC = () => (
       <section className="pad intro" id="jobs">
         <div className="wrap">
           <h2>You run the business. We bring people in and answer them.</h2>
-          <p className="lead soft">Give us one of these jobs, or all three. One team does them together.</p>
+          <p className="lead soft">Videos, ads, AI replies and websites. Pick one, or all four. One team does them together.</p>
         </div>
       </section>
 
@@ -163,7 +164,7 @@ const HomeView: React.FC = () => (
       {/* 5. Last call */}
       <Closing title="Close at six. We'll keep answering." text="Tell us about your business. 30 minutes, free, wherever you are." />
     </main>
-    <SiteFooter note="The clinic, the car, the restaurant, the ads and the chats on this page are examples." />
+    <SiteFooter note="The clinic, the car, the restaurant, the salon, the ads and the chats on this page are examples." />
   </div>
 );
 

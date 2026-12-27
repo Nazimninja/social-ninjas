@@ -164,6 +164,89 @@ def after_restaurant(st,a,S):
     # turns back, shows you to your table, nods
     a.k(e+.34,'io',yaw=0,hyaw=.02,hpitch=0,hroll=0,twist=0,lean=0,frown=-.12,brow=.6,**REST); a.k(e+.70,'io',lh=(-.066,-.022,.092),rh=(.020,-.052,.064),side=-.10,hroll=.08,hyaw=-.30,twist=-.14).hold(e+.92,'hyaw').k(e+1.12,'io',hyaw=.02).hold(e+1.20,'lh','rh','side','hroll','twist','lean','hpitch').k(e+1.42,'io',hpitch=.16,lean=.10).k(e+1.94,'io',hpitch=0,lean=0,side=0,hroll=0,twist=0,brow=0,**REST)
     blink(a,[.36,1.22,2.70,p+.56,p+1.62,p+2.6,p+5.0,b+.3,e+.30,e+1.44]); finish(st,a,e,p)
+def act_salon(st):
+    a=rest0(Act(END+1)); S=spot(st)
+    # makes room, looks left and waves the chair in
+    a.k(.06,hyaw=0,hpitch=0,brow=0).k(.26,'io',hyaw=-.50,brow=.7,lh=(-.044,-.020,.072),rh=(.044,-.020,.072)); hop(a,.50,.80,S,.028,yaw=-.40); a.hold(.40,'hyaw','brow').k(.80,'io',hyaw=-.30,brow=.5)
+    a.k(1.04,'io',lh=(-.062,-.024,.100),lean=.04).k(1.18,'s',lh=(-.044,-.034,.092)).k(1.32,'s',lh=(-.062,-.024,.102)).k(1.46,'s',lh=(-.044,-.034,.092))
+    # it comes in spinning. he stops it with one flat hand
+    a.hold(1.44,'lean','twist','sq','hyaw').k(1.62,'io',lh=(-.034,-.034,.098),lean=-.08,brow=.9).k(1.84,'in',lh=(-.066,-.030,.090),lean=.13,twist=-.24,sq=.96).k(2.04,'out',lh=(-.060,-.030,.086),lean=.07,sq=1,hyaw=-.24)
+    # snaps his fingers: the lights go round the mirror
+    a.hold(1.78,'rh').k(2.06,'io',rh=(.050,-.030,.116),lean=.0,twist=0,lh=REST['lh'],brow=.4).hold(2.18,'rh','hroll','side').k(2.25,'in',rh=(.056,-.026,.106)).k(2.34,'out',rh=(.053,-.028,.114),brow=1.0)
+    # looks in the mirror, smooths his headband, tosses his head
+    a.k(2.62,'io',rh=(.040,-.040,.146),hroll=.14,hyaw=-.44 if not st.port else .44,side=.06,brow=.3).k(2.86,'io',rh=(.058,.000,.140),hroll=-.12,side=-.05,hpitch=-.10).k(3.02,'s',hpitch=.02).k(3.22,'io',hroll=0,side=0,yaw=0,hyaw=.05,brow=.2,**REST)
+    return common(st,a,S)
+def after_salon(st,a,S):
+    p=P0; t,b=mark(st,p)
+    # the phone lands: he jumps back half a step, then goes to it
+    a.hold(p+.16,'hyaw','hpitch','sq','brow','lh','rh','lean').k(p+.30,'out',sq=1.06,brow=1.1,hyaw=.52,lean=-.10,lh=(-.052,-.022,.092),rh=(.046,-.028,.094)).k(p+.50,'io',sq=.96,lean=0).k(p+.62,'io',sq=1,brow=.4)
+    a.hold(p+.50,'x').k(p+.86,'io',x=S[0]+.026); a.hold(p+.58,'yaw','side','twist').k(p+.82,'io',yaw=.30,side=.10,twist=-.10,rh=(.046,-.030,.100),lh=REST['lh'],hpitch=.04).k(p+.95,'in',rh=(.068,-.032,.074),twist=.14).k(p+1.08,'out',rh=(.050,-.034,.084)); a.hold(p+1.04,'x').k(p+1.38,'io',x=S[0])
+    # snip, snip, snip
+    a.k(p+1.32,'io',yaw=-.30,hyaw=-.16,side=-.06,twist=0,brow=.5,frown=.15,lh=(-.034,-.040,.104),rh=(.020,-.056,.104),hpitch=0)
+    def snip(A,q):
+        u=q-(p+1.36); w=sst(u/.10)*sst((.58-u)/.12); o=np.maximum(0,np.sin(u*2*math.pi/.19))**2; A[:,IX['rx']]+=(.010*o-.022*np.clip(u/.58,0,1))*w; A[:,IX['rz']]+=.006*o*w; A[:,IX['lz']]-=.005*o*w; A[:,IX['hroll']]+=.07*np.sin(u*2*math.pi/.58)*w
+    a.add.append(snip); a.hold(p+1.88,'yaw','hyaw','side','brow','rh','lh','frown')
+    a.hold(p+1.84,'x').k(p+2.20,'io',x=S[0]+.026,yaw=.28,side=.08,twist=-.10,hyaw=.42,brow=.3,frown=-.12,rh=(.050,-.024,.106),lh=REST['lh']).k(p+2.35,'in',rh=(.068,-.032,.074),twist=.16).k(p+2.48,'out',rh=(.052,-.032,.086)); a.hold(p+2.50,'x').k(p+2.80,'io',x=S[0])
+    # it is out there: strikes a pose, then the other way
+    a.k(p+2.80,'back',yaw=-.24,side=.15,hroll=.13,twist=.14,hyaw=.16,hpitch=-.06,brow=.8,lh=(-.040,-.004,.058),rh=(.052,.000,.142)).hold(p+3.04,'yaw','side','hroll','twist','hyaw','lh','rh','hpitch').k(p+3.26,'back',yaw=.24,side=-.15,hroll=-.13,twist=-.14,hyaw=-.12,lh=(-.052,.000,.142),rh=(.040,-.004,.058)).hold(p+3.48,'yaw','side','hroll','twist','hyaw','lh','rh','hpitch')
+    # a message: turns to it, hand up in surprise
+    a.k(t+.16,'io',yaw=.10,side=.02,hroll=0,twist=0,hyaw=.56,hpitch=0,brow=1.1,lh=REST['lh'],rh=(.044,-.026,.090)).k(t+.52,'io',yaw=.24,side=.12,hpitch=.12,brow=.4,**REST)
+    # answered already: blows on his fingers and polishes them
+    a.hold(t+.86,'hyaw','hpitch','side','brow','yaw','rh','lean').k(t+1.12,'io',yaw=0,side=0,hyaw=-.08,hpitch=.06,brow=.7,rh=(.014,-.064,.098)).k(t+1.30,'io',hpitch=.12,lean=.05).k(t+1.46,'io',hpitch=0,lean=-.03,rh=(.014,-.054,.066),brow=.2,hroll=.07)
+    def rub(A,q): u=q-(t+1.46); w=sst(u/.10)*sst((.56-u)/.12); A[:,IX['rx']]+=.0075*np.sin(u*2*math.pi/.18)*w; A[:,IX['twist']]+=.04*np.sin(u*2*math.pi/.18)*w
+    a.add.append(rub); a.hold(t+2.02,'rh','hroll','lean').k(t+2.30,'io',hroll=0,lean=0,**REST).hold(t+2.44,'lh','rh','hyaw','lean')
+    # the board: one from below, one with the other hand, one over his head
+    a.hold(b,'hpitch','hroll','hyaw').k(b+.16,'out',brow=1.0,hpitch=-.14,hyaw=-.32).k(b+.50,'io',yaw=-.68,hyaw=-.16,hpitch=-.15,brow=.2,frown=.35); n=b+.64; r1,r2,r3=n+.20,n+.44,n+.98
+    a.k(n,'io',rh=(.048,.012,.046),lh=(-.044,-.004,.056),twist=.30,lean=.10,sq=.95).k(r1+.05,'in',rh=(.026,-.046,.116),twist=-.10,lean=-.05,sq=1.03).k(r1+.16,'out',rh=(.034,-.036,.108)); a.k(r2-.05,'io',lh=(-.052,.016,.110),twist=-.24).k(r2+.06,'in',lh=(-.016,-.056,.112),twist=.22,lean=.06,sq=1).k(r2+.18,'out',lh=(-.028,-.046,.096))
+    a.k(r3-.16,'io',rh=(.036,.022,.140),lh=(-.040,-.036,.092),twist=.36,lean=-.14,sq=.95,hpitch=-.20).k(r3+.06,'in',rh=(.020,-.054,.122),twist=-.30,lean=.16,sq=1.05).k(r3+.20,'out',rh=(.026,-.050,.096),sq=1); st.thr=[(r1,1),(r2,-1),(r3,1)]
+    e=r3+.24; a.hold(e+.02,'rh','lh','twist','lean','hyaw','hpitch','brow','frown','yaw','sq')
+    # turns round with open arms, then a small wave
+    a.k(e+.36,'io',yaw=0,hyaw=0,hpitch=0,twist=0,lean=0,frown=-.12,brow=.8,lh=(-.040,-.030,.072),rh=(.040,-.030,.072)).k(e+.56,'back',lh=(-.062,-.020,.100),rh=(.060,-.020,.100),sq=1.03,hroll=.05).hold(e+.92,'lh','rh','sq','hroll').k(e+1.14,'io',lh=REST['lh'],rh=(.056,-.018,.120),sq=1,hroll=-.05).k(e+1.26,'s',rh=(.043,-.022,.124)).k(e+1.38,'s',rh=(.057,-.016,.118)).k(e+1.72,'io',brow=0,hroll=0,**REST)
+    blink(a,[.34,1.60,2.44,3.10,p+1.2,p+2.64,p+3.12,p+5.02,b+.3,e+.30,e+1.10]); finish(st,a,e,p)
+def act_realestate(st):
+    a=rest0(Act(END+1)); S=spot(st)
+    # makes room, lifts his hands, and the wall comes up with them
+    a.k(.06,hyaw=0,hpitch=0,brow=0).k(.24,'io',hyaw=-.34,brow=.6,lh=(-.044,-.020,.072),rh=(.044,-.020,.072)); hop(a,.46,.76,S,.028,yaw=-.34); a.hold(.38,'hyaw','brow').k(.80,'io',hyaw=-.26,brow=.8)
+    a.k(1.02,'io',lh=(-.056,-.030,.064),rh=(.040,-.044,.064),lean=.07,sq=.97).k(1.66,'s',lh=(-.058,-.022,.136),rh=(.050,-.030,.136),lean=-.05,sq=1.03,hpitch=-.12)
+    def wig(A,q): w=sst((q-1.02)/.15)*sst((1.72-q)/.12); A[:,IX['lx']]+=.004*np.sin(q*2*math.pi/.19)*w; A[:,IX['rx']]+=.004*np.sin(q*2*math.pi/.19+1.4)*w; A[:,IX['hroll']]+=.05*np.sin(q*2*math.pi/.62)*w
+    a.add.append(wig)
+    # both hands down: the roof lands, and he feels it
+    a.hold(1.72,'lh','rh','lean','sq','hpitch').k(1.82,'s',lh=(-.056,-.014,.146),rh=(.050,-.022,.146),lean=-.09,sq=1.05).k(1.95,'in',lh=(-.052,-.046,.060),rh=(.040,-.054,.060),lean=.17,sq=.92,hpitch=.06).k(2.06,'out',sq=1.03,hz=.004).k(2.24,'io',sq=1,hz=0,lean=0,hpitch=0)
+    # knock, knock
+    a.k(2.26,'io',lh=(-.040,-.040,.104),rh=REST['rh'],hyaw=-.40,brow=.4).k(2.34,'s',lh=(-.058,-.044,.106)).k(2.43,'s',lh=(-.042,-.040,.104)).k(2.52,'s',lh=(-.058,-.044,.106)).k(2.62,'s',lh=(-.044,-.038,.098))
+    # the door opens: after you
+    a.hold(2.62,'hyaw','side','hroll').k(2.90,'back',lh=(-.066,-.022,.082),rh=(.020,-.050,.066),lean=.13,side=.05,hroll=.09,hpitch=.10,brow=.9).hold(3.00,'lh','rh','lean','side','hroll','hpitch').k(3.24,'io',hroll=0,side=0,lean=0,hpitch=0,yaw=0,hyaw=.05,brow=.2,**REST)
+    return common(st,a,S)
+def after_realestate(st,a,S):
+    p=P0; t,b=mark(st,p)
+    a.hold(p+.16,'hyaw','hpitch','sq','brow','lh','rh','lean').k(p+.30,'out',sq=1.05,brow=1.1,hyaw=.52,hpitch=-.05,lh=(-.046,-.026,.078),rh=(.046,-.026,.078)).k(p+.50,'io',sq=.97).k(p+.62,'io',sq=1,brow=.4)
+    a.hold(p+.50,'x').k(p+.86,'io',x=S[0]+.026); a.hold(p+.58,'yaw','side','twist').k(p+.82,'io',yaw=.30,side=.10,twist=-.10,rh=(.046,-.030,.100),lh=REST['lh'],hpitch=.04).k(p+.95,'in',rh=(.068,-.032,.074),twist=.14).k(p+1.08,'out',rh=(.050,-.034,.084)); a.hold(p+1.04,'x').k(p+1.38,'io',x=S[0])
+    # come in, come in: waves you over with both hands
+    a.k(p+1.34,'io',yaw=0,hyaw=0,side=0,twist=0,brow=.8,frown=-.12,lh=(-.046,-.052,.070),rh=(.046,-.052,.070),hpitch=0,lean=.06)
+    def come(A,q):
+        u=q-(p+1.36); w=sst(u/.10)*sst((.56-u)/.12); o=(.5-.5*np.cos(u*2*math.pi/.28))
+        for h in('l','r'): A[:,IX[h+'z']]+=.030*o*w; A[:,IX[h+'y']]+=.016*o*w
+        A[:,IX['lean']]-=.10*o*w; A[:,IX['hpitch']]-=.05*o*w
+    a.add.append(come); a.hold(p+1.88,'yaw','hyaw','side','brow','rh','lh','frown','lean')
+    a.hold(p+1.84,'x').k(p+2.20,'io',x=S[0]+.026,yaw=.28,side=.08,twist=-.10,lean=0,hyaw=.42,brow=.3,frown=-.12,rh=(.050,-.024,.106),lh=REST['lh']).k(p+2.35,'in',rh=(.068,-.032,.074),twist=.16).k(p+2.48,'out',rh=(.052,-.032,.086)); a.hold(p+2.50,'x').k(p+2.80,'io',x=S[0])
+    # it is out there: a little dance, one hand up, then the other
+    a.k(p+2.80,'io',yaw=0,side=0,twist=0,hyaw=.06,hpitch=-.05,brow=.9,lh=(-.050,-.022,.098),rh=(.050,-.022,.098)).hold(p+3.42,'lh','rh','hyaw','hpitch','yaw','side')
+    def dance(A,q): u=q-(p+2.72); w=sst(u/.14)*sst((.82-u)/.16); g=np.sin(u*2*math.pi/.40)*w; A[:,IX['lz']]+=.026*g; A[:,IX['rz']]-=.026*g; A[:,IX['side']]+=.08*g; A[:,IX['hroll']]+=.09*g; A[:,IX['twist']]+=.07*g; A[:,IX['hz']]+=.0025*np.abs(g)
+    a.add.append(dance)
+    # a message: leans over to read it
+    a.k(t+.16,'io',yaw=.12,side=.02,hyaw=.56,hpitch=0,brow=1.1,sq=1,lh=REST['lh'],rh=(.042,-.030,.080)).k(t+.52,'io',yaw=.24,side=.13,hpitch=.12,brow=.4,**REST)
+    # answered already: brushes the dust off his hands
+    a.hold(t+.86,'hyaw','hpitch','side','brow','yaw','rh','lh').k(t+1.14,'io',yaw=0,side=0,hyaw=-.06,hpitch=.05,brow=.6,lh=(-.012,-.056,.074),rh=(.012,-.056,.086))
+    def dust(A,q): u=q-(t+1.12); w=sst(u/.10)*sst((.66-u)/.12); g=np.cos(u*2*math.pi/.26)*w; A[:,IX['lz']]+=.012*g; A[:,IX['rz']]-=.012*g; A[:,IX['lx']]-=.004*np.abs(g); A[:,IX['rx']]+=.004*np.abs(g); A[:,IX['twist']]+=.05*g
+    a.add.append(dust); a.hold(t+1.76,'rh','lh','hpitch').k(t+2.06,'io',hpitch=0,brow=.3,**REST).hold(t+2.40,'lh','rh','hyaw','lean')
+    # the board: left, right, and a low one
+    a.hold(b,'hpitch','hroll','hyaw').k(b+.16,'out',brow=1.0,hpitch=-.14,hyaw=-.32).k(b+.50,'io',yaw=-.60,hyaw=-.18,hpitch=-.15,brow=.2,frown=.35); n=b+.62; r1,r2,r3=n+.18,n+.48,n+.90
+    a.k(n-.02,'io',lh=(-.052,.014,.116),rh=(.044,.000,.056),twist=-.28,lean=-.05,sq=1.02).k(r1+.05,'in',lh=(-.018,-.056,.114),twist=.24,lean=.10).k(r1+.18,'out',lh=(-.032,-.044,.090)); a.k(r2-.06,'io',rh=(.050,.018,.122),twist=.30).k(r2+.06,'in',rh=(.020,-.054,.116),twist=-.24,lean=.08).k(r2+.18,'out',rh=(.034,-.040,.090))
+    a.k(r3-.14,'io',rh=(.056,.020,.036),lh=(-.044,-.030,.084),twist=.34,lean=.14,sq=.92).k(r3+.06,'in',rh=(.022,-.054,.128),twist=-.26,lean=-.07,sq=1.06).k(r3+.24,'out',rh=(.028,-.046,.120),sq=1,lean=-.02); st.thr=[(r1,-1),(r2,1),(r3,1)]
+    e=r3+.28; a.hold(e+.06,'rh','lh','twist','lean','hyaw','hpitch','brow','frown','yaw','sq')
+    # shows you the home, then a small bow
+    a.k(e+.42,'back',yaw=-.12,hyaw=-.20,hpitch=0,twist=0,lean=0,frown=-.12,brow=.8,lh=(-.066,-.018,.090),rh=REST['rh'],side=-.03).hold(e+.72,'lh','yaw','hyaw','side').k(e+1.00,'io',yaw=0,hyaw=0,side=0,lh=(-.012,-.052,.062),rh=(.012,-.052,.062),lean=0).k(e+1.24,'io',lean=.17,hpitch=.14,brow=.2).k(e+1.72,'io',lean=0,hpitch=0,brow=0,**REST)
+    blink(a,[.32,1.90,2.72,3.10,p+1.2,p+2.60,p+3.40,p+5.04,b+.3,e+.30,e+1.22]); finish(st,a,e,p)
 def finish(st,a,e,p):
     st.endt=e+2.1; a.add.append(footlock); a.add.append(lambda A,t:breathe(A,t,np.where(t>e+1.9,sst((t-e-1.9)/.3),.35)))
 def common(st,a,S): globals()['after_'+st.kind](st,a,S); return a
@@ -175,6 +258,7 @@ VB=dict(w=[dict(cx=-.045,cz=.160,w=.80,fx=0,tilt=.05),dict(cx=.086,cz=.113,w=.53
         p=[dict(cx=.008,cz=.215,w=.400,fx=0,tilt=.20),dict(cx=.050,cz=.185,w=.315,fx=.03,tilt=.23),dict(cx=.022,cz=.205,w=.385,fx=0,tilt=.20)])
 def bizcam(st,t):
     k='p' if st.port else 'w'; Q=[VA[k]]+VB[k]; n=('cx','cz','w','fx','tilt'); p=P0
+    if st.port and st.kind in('salon','realestate'): Q[2]=dict(Q[2],cz=.160,w=.328)   # his feet stay above the buttons
     v=ek([(.28,[Q[0][q] for q in n]),(1.45,[Q[1][q] for q in n]),(p+.30,[Q[1][q] for q in n]),(p+1.50,[Q[2][q] for q in n]),(p+5.60,[Q[2][q] for q in n]),(p+6.60,[Q[3][q] for q in n])],t); st.view(v[0],v[1],v[2],v[4],fx=v[3])
 class Biz:
     def __init__(s,kind,port,w,cycles=False):
@@ -190,6 +274,8 @@ class Biz:
             if port:
                 C_().view_layer.update(); s.nos=[o.name for o in s.setroot.children if o.type in('MESH','CURVE') and min((o.matrix_world@Vector(c)).x for c in o.bound_box)>.150]
             s.setroot.location=(L['SX'],L['SY'],0); s.setroot.scale=(-1.2,1.2,1.2); s.cur=Curtain(st.cx0,L['SX']+.46,.235,.42)
+        elif kind in('salon','realestate'):
+            import places; s.setroot,s.fix=grp('set',getattr(places,kind),0,0,port); s.setroot.location=(L['SX']-(.05 if not port else .03),L['SY'],0); s.setroot.scale=(1.2,1.2,1.2); s.home={k:(o.location.copy(),o.rotation_euler.copy()) for k,o in s.fix['parts'].items()}
         elif kind=='restaurant':
             import places; s.setroot,s.fix=grp('set',places.restaurant,0,0); s.setroot.location=(L['SX']-(.05 if not port else .03),L['SY'],0); s.setroot.scale=(1.2,1.2,1.2); s.home={k:(o.location.copy(),o.rotation_euler.copy()) for k,o in s.fix['parts'].items()}
         else:
@@ -239,6 +325,26 @@ class Biz:
             s.cur.set(lambda d:s.cur.pts(lambda h:edge(t+d-.055*abs(h-.24)**.8*(1.4 if h<.24 else .6)),z),1/40); s.cur.rail.location.z=z; s.cur.o.hide_render=t<.6; s.cur.rail.hide_render=t<.6
             on=t>2.62 and not(2.70<t<2.75); s.fix['lamp'].data.energy=.55 if on else 0; s.fix['disc'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=5 if on else 0; s.fix['sign'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=.9*float(sst((t-2.8)/.15))
             for o in s.setroot.children_recursive: o.hide_render=t<.98 or o.name in s.nos
+        elif s.kind=='realestate':
+            # the wall builds itself, brick by brick, then the roof drops on it. (lands at, falls for, from, wobble)
+            sh=lambda o,off:[setattr(c_,'hide_render',off) for c_ in o.children_recursive]; P=s.fix['parts']; T0,T1=.64,1.56; HT=.140
+            for k,(t1,d,h,w) in dict(step=(.66,.22,.40,0),case=(.92,.26,.50,.012),window=(1.12,.24,.50,.010),coping=(1.80,.18,.35,0),porch=(1.95,.22,.45,.022),lantern=(2.10,.16,.30,0),bush0=(2.18,.22,.42,.07),bush1=(2.30,.22,.42,.07),sign=(2.44,.18,.40,.05)).items():
+                l,r_=s.home[k]; u=t-t1; z=h*(1-max(0,min(1,(u+d)/d))**2) if u<0 else .006*max(0,4*(u/.10)*(1-u/.10)) if u<.10 and w else 0; q=w*math.exp(-9*(u-.04))*math.sin(32*(u-.04)) if .04<u<1.1 else 0
+                P[k].location=l+Vector((0,0,z)); P[k].rotation_euler=(r_.x,r_.y+(q if k!='porch' else 0),r_.z); sh(P[k],u<-d)
+            P['door'].location=s.home['door'][0]+Vector((0,0,P['case'].location.z)); sh(P['door'],t<.92-.26); P['door'].rotation_euler=(0,0,float(ek([(2.64,0),(3.22,1.25,'back')],t)))
+            if not hasattr(s,'bk'):
+                rr=random.Random(4); s.bk=[(o,T0+(T1-T0)*(z/HT)**.92+.10*abs(x-.036)/.16+rr.uniform(-.03,.03),o.location.copy()) for o,x,z in s.fix['bricks']]
+            for o,t1,q in s.bk: u=(t-t1)/.17; v=max(0,min(1,u+1)); o.hide_render=u<-1; o.location=q+Vector((0,0,.11*(1-v*v)))
+            v=max(0,min(1,(t-T0-.05)/(T1-T0+.06))); P['mortar'].scale=(1,1,max(.001,v)); sh(P['mortar'],v<=0)
+            g=float(sst((t-2.52)/.12)); E=lambda m,v:setattr(m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'],'default_value',v*g); E(s.fix['lamp'],7); E(s.fix['warm'],1.1); s.fix['hall'].data.energy=.10*g; s.fix['spill'].data.energy=.10*g*float(sst((t-2.68)/.35))
+        elif s.kind=='salon':
+            # everything rolls in from the left. the chair spins and stops at his hand
+            for k,(t0,t1,far) in dict(plant=(.10,.95,-.70),table=(.34,1.30,-.75),chair=(.95,1.86,-.72)).items():
+                o=s.fix['parts'][k]; l,r_=s.home[k]; far=(.55 if k=='plant' else far) if not st.port else dict(plant=-.50,table=.55,chair=-.62)[k]; x=lambda t:float(ek([(t0,far),(t1,0,'out')],t)); v=(x(t+.02)-x(t-.02))/.04; u=t-t1; rock=.030*math.exp(-6*u)*math.sin(19*u)*(1 if k=='chair' else .35) if 0<u<1.3 else 0
+                o.location=l+Vector((x(t),0,0)); o.rotation_euler=(0,(max(-.05,min(.05,-v*.02)) if k!='plant' else 0)+rock,r_.z+(float(ek([(t0,-4.25*math.pi),(t1+.10,.16),(t1+.55,0,'io')],t)) if k=='chair' else 0))
+                for c_ in o.children_recursive: c_.hide_render=t<t0
+            for i,q in enumerate(s.fix['bulbs']): q.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=9*float(sst((t-2.25-.034*i)/.05))
+            s.fix['glow'].data.energy=.10*float(sst((t-2.25)/.45))
         elif s.kind=='restaurant':
             # everything comes from above and lands with weight. (lands at, falls for, wobble, from)
             for k,(t1,d,w,h) in dict(table=(1.02,.34,.020,.75),ch0=(1.52,.24,.06,.70),ch1=(1.84,.24,.055,.70),plant=(1.30,.28,.05,.75)).items():
