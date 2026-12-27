@@ -53,10 +53,9 @@
 .sn .talk1.off p { visibility: inherit; }
 @keyframes sn-in { from { opacity: 0; transform: translateY(14px) scale(.96); } }
 
-.sn .hero .low { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: flex-end; align-items: center; gap: 18px; pointer-events: none; }
+.sn .hero .low { position: absolute; left: 0; right: 0; bottom: 14px; min-height: 28px; padding-block: 0; display: flex; justify-content: flex-end; align-items: center; gap: 18px; pointer-events: none; }
 .sn .hero .low .fine { color: #fff; text-shadow: 0 0 10px #0b1728, 0 0 3px #0b1728; }
 .sn .hero[data-state=intro] .low .fine, .sn .hero:not(.moving) #pause { display: none; }
-.sn #pause { pointer-events: auto; min-height: 44px; min-width: 76px; padding: 0 14px; font-size: 15px; border-radius: 6px; background: #0b172899; color: #fff; }
 
 /* phones, and tablets held upright: the tall picture (same words as TALL in components/site/settings.ts) */
 @media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
@@ -96,11 +95,8 @@
   .sn .hero:not([data-state=intro]) .ask p { display: none; }
   .sn .hero:not([data-state=intro]) .ask > div { margin-right: 0; padding-right: 0; }
   .sn .hero .low { bottom: calc(14px + var(--under)); }
-  .sn #pause { min-width: 44px; width: 44px; padding: 0; position: relative; }
-  .sn #pause span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .sn #pause::before { content: ''; display: block; width: 14px; height: 15px; margin: auto; background: linear-gradient(90deg, #fff 36%, #0000 36% 64%, #fff 64%); }
-  .sn #pause[aria-pressed=true]::before { background: #fff; clip-path: polygon(8% 0, 100% 50%, 8% 100%); }
-  .sn .hero .low .fine { position: absolute; left: var(--gut); bottom: 52px; font-size: 13px; }
+  .sn .hero:not([data-state=intro]) #pause { bottom: 45px; }
+  .sn .hero .low .fine { position: absolute; left: 46px; bottom: 52px; font-size: 13px; }
 }
 /* short phones: once a business is picked the picture glides up a little, so his feet stay above the buttons */
 @media (max-width: 760px) and (max-height: 720px) {

@@ -19,9 +19,9 @@ export const ROOMS: Room[] = [
 ];
 
 /* the example chat of the night room */
-export const NIGHT = ['Hi, are you open tomorrow?', 'Yes, from 10. Want a time?', 'Around 11 please', 'Booked for 11:15. See you!'];
+export const NIGHT = ['Hi, are you open tomorrow?', 'Yes, from 10. Want a time?', 'Around 11 please', 'Booked for 11:00. See you!'];
 
 export const NUMBERS: [string, string, string][] = [['People reached', '8,100', '43,500'], ['Views', '12,000', '82,400'], ['Shares', '33', '293']];
 
 /* seconds in the film `in` of a room: when each message comes, when each car arrives */
-export const TIMES = { msg: [2.04, 2.96, 3.88, 4.80], cars: 2.70, car: .185 };
+export const TIMES = { msg: [2.04, 2.96, 3.88, 4.80] };

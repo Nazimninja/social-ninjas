@@ -32,10 +32,10 @@ const FOUND: Service[] = [
 /* the four rooms of the house. at: where the room is in the picture of the model house (left, top on a wide screen, then on a phone), in % */
 type Floor = { id: string; room: string; title: string; text: string; list: Service[]; lit?: boolean; alt: string; at: [number, number, number, number] };
 const FLOORS: Floor[] = [
-  { id: 'seen', room: 'video', title: 'Get seen', text: 'People have to know you before they can choose you.', list: SEEN, alt: 'The ninja in a small studio with a film clapper, a camera phone and a blue coffee cup.', at: [18.9, 26, 2.7, 22] },
-  { id: 'enquiries', room: 'ads', title: 'Get messages', text: 'Your best videos, in front of more of the right people.', list: COME, lit: true, alt: 'The ninja in front of a wooden wall with ten phones, each with a different example ad.', at: [46.6, 26, 39.1, 22] },
-  { id: 'answers', room: 'replies', title: 'Answer and book', text: 'A quick, clear answer, even when you are closed.', list: ANSWER, lit: true, alt: 'The ninja answers messages on a glowing phone in a closed shop at night.', at: [18.9, 54.2, 2.7, 53] },
-  { id: 'found', room: 'web', title: 'Be easy to find', text: 'On Google, in AI search and on your own website.', list: FOUND, alt: 'The ninja with crossed arms next to a website built from blocks on a workbench.', at: [46.6, 54.2, 39.1, 53] },
+  { id: 'seen', room: 'video', title: 'Get seen', text: 'People have to know you before they can choose you.', list: SEEN, alt: 'The ninja in a small studio with a film clapper, a camera phone and a blue coffee cup.', at: [22.5, 31.5, 2.5, 22] },
+  { id: 'enquiries', room: 'ads', title: 'Get messages', text: 'Your best videos, in front of more of the right people.', list: COME, lit: true, alt: 'The ninja in front of a wooden wall with ten phones, each with a different example ad.', at: [48.1, 31.5, 39, 22] },
+  { id: 'answers', room: 'replies', title: 'Answer and book', text: 'A quick, clear answer, even when you are closed.', list: ANSWER, lit: true, alt: 'The ninja answers messages on a glowing phone in a closed shop at night.', at: [22.7, 57.5, 2.5, 53] },
+  { id: 'found', room: 'web', title: 'Be easy to find', text: 'On Google, in AI search and on your own website.', list: FOUND, alt: 'The ninja with crossed arms next to a website built from blocks on a workbench.', at: [48.2, 57.5, 39, 53] },
 ];
 
 const ServicesView: React.FC = () => (
@@ -43,16 +43,17 @@ const ServicesView: React.FC = () => (
     <TopBar here="/services" />
     <main id="main">
       <section className="lintel">
-        <div className="wrap">
+        <div className="say4">
           <h1>Four rooms. One team for all of it.</h1>
-          <div><p className="lead">Videos, ads, replies and websites. Take one, or let us do the whole house. Tap a room to walk in.</p><BookButton /></div>
+          <p className="lead">Videos, ads, replies and websites. Take one, or let us do the whole house. Tap a room to walk in.</p>
+          <BookButton />
         </div>
-      </section>
       <Scene id="services" clips="in loop down back" m={[1290, 968]} eager alt="The cloth ninja stands next to a model house as tall as two of him. Its four lit rooms are a video studio, a wall of ads, a shop at night and a workshop.">
         <nav className="map" aria-label="The four rooms">
           {FLOORS.map(f => <a key={f.id} href={`#${f.id}`} style={{ '--x': `${f.at[0]}%`, '--y': `${f.at[1]}%`, '--mx': `${f.at[2]}%`, '--my': `${f.at[3]}%` } as React.CSSProperties}><span>{f.title}</span></a>)}
         </nav>
       </Scene>
+      </section>
 
       {FLOORS.map(f => (
         <section key={f.id} id={f.id} className={`floor f-${f.room}${f.lit ? ' lit' : ''}`}>

@@ -16,7 +16,7 @@ export function startHouse(root: HTMLElement): () => void {
   const tall = matchMedia(TALL).matches, shape = tall ? 'p' : 'w', scenes = [...root.querySelectorAll<HTMLElement>('[data-room]')], house = root.querySelector<HTMLElement>('#house') ?? root, hero = root.querySelector<HTMLElement>('.hero');
   if (!scenes.length) return () => {};
   if (matchMedia('(prefers-reduced-motion:reduce)').matches || net?.saveData) return () => {};
-  const count = house.querySelector('#count'), bubbles = [...house.querySelectorAll<HTMLElement>('.late p')], night = house.querySelector<HTMLElement>('.late');
+  const bubbles = [...house.querySelectorAll<HTMLElement>('.late p')], night = house.querySelector<HTMLElement>('.late');
 
   type State = 'before' | 'here' | 'after';
   const rooms = scenes.map((el, i) => {
@@ -31,7 +31,6 @@ export function startHouse(root: HTMLElement): () => void {
     if (r.state === s || (s === 'after' && !r.has.includes('down') && !r.has.includes('up'))) return;
     r.state = s; r.el.dataset.now = s;
     if (r.id === 'replies') bubbles.forEach(b => b.classList.toggle('on', s === 'after'));
-    if (r.id === 'result' && count) count.textContent = s === 'before' ? '0' : '12';
     if (s === 'here') return;
     const old = [...r.reel.querySelectorAll('img')], img = new Image();
     img.alt = ''; img.src = `${r.dir}/${r.id}-${s}-${shape}.webp`;
@@ -52,14 +51,13 @@ export function startHouse(root: HTMLElement): () => void {
     else if (d > 1 && r.film) { r.film.end(); r.film = null; r.ready = false; }
   });
 
-  /* words that follow the film: the chat at night, the count of the cars */
+  /* words that follow the film: the chat at night */
   const follow = () => {
     raf = 0;
     const r = rooms[cur], v = r?.film?.current();
     if (!r || !v || off) return;
     const t = v.currentTime, act = v.dataset.clip === `${r.id}-in`;
     if (r.id === 'replies') { bubbles.forEach((b, i) => b.classList.toggle('on', !act || t >= TIMES.msg[i])); }
-    if (r.id === 'result' && count) count.textContent = String(act ? Math.max(0, Math.min(12, Math.floor((t - TIMES.cars) / TIMES.car) + 1)) : 12);
     if (act) raf = requestAnimationFrame(follow);
   };
 
@@ -80,7 +78,7 @@ export function startHouse(root: HTMLElement): () => void {
       setTimeout(() => { if (mine === turn && r.film === f) { for (const c of ['back', 'up']) if (r.has.includes(c)) f.get(`${r.id}-${c}`).catch(() => {}); } }, 2500);
     } catch (e) { if ((e as Error).name === 'NotAllowedError') stop(); }
   };
-  const stop = () => { off = true; turn++; rooms.forEach(r => { r.film?.end(); r.film = null; r.reel.classList.remove('on'); r.reel.replaceChildren(); r.el.dataset.now = 'here'; }); bubbles.forEach(b => b.classList.add('on')); if (count) count.textContent = '12'; };
+  const stop = () => { off = true; turn++; rooms.forEach(r => { r.film?.end(); r.film = null; r.reel.classList.remove('on'); r.reel.replaceChildren(); r.el.dataset.now = 'here'; }); bubbles.forEach(b => b.classList.add('on')); };
 
   /* he goes out of the room he is in. Answers when the next room may start */
   const leave = async (r: R, how: 'down' | 'up') => {

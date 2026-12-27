@@ -8,7 +8,7 @@ import { HOUSE, NIGHT, NUMBERS, ROOMS, type Room } from './rooms';
 const Words: React.FC<{ r: Room }> = ({ r }) => (
   <div className="tell">
     {r.num && <p className="num">{r.num}</p>}
-    {r.id === 'result' ? <h2><b id="count">12</b> {r.title}</h2> : <h2>{r.title}</h2>}
+    {r.id === 'result' ? <h2><b>12</b> {r.title}</h2> : <h2>{r.title}</h2>}
     <p className="say2">{r.text}</p>
     {r.points && <ul>{r.points.map(p => <li key={p}>{p}</li>)}</ul>}
     {r.id === 'result' && <>
