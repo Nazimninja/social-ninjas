@@ -86,7 +86,7 @@
   .sn .room .more { font-size: 16px; margin-top: 4px; }
   .sn .room .acts { margin-top: 16px; }
   .sn .r-result h2 { font-size: min(6vw, 38px); display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
-  .sn .r-result h2 b { font-size: 2.9em; margin: 0; }
+  .sn .r-result h2 b { font-size: 2.9em; margin: 0; min-width: 1.12em; }
   .sn .r-result .say2 { margin-top: 10px; }
   /* the result: his cabinet right under the number, the table of numbers below the picture */
   .sn .r-result { display: flex; flex-direction: column; }
