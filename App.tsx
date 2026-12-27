@@ -35,6 +35,11 @@ const FIRST: Record<string, { get: () => Promise<unknown> }> = {
 };
 const BELOW: [RegExp, { get: () => Promise<unknown> }][] = [[/^\/services\/./, service], [/^\/case-studies\/./, study], [/^\/blog\/./, post], [/^\/ai-products\/./, product]];
 export const ready = (path: string): Promise<unknown> => (BELOW.find(([at]) => at.test(path))?.[1] ?? FIRST[path.replace(/\/+$/, '')])?.get().catch(() => {}) ?? Promise.resolve();
+// Once the first page is quiet, fetch the pages of the menu, so a click never waits
+const fetchMenu = async () => {
+  if ((navigator as any).connection?.saveData) return;
+  for (const p of [contact, results, samples, about, service, blog]) await p.get().catch(() => {});
+};
 
 const ExternalRedirect: React.FC<{ to: string }> = ({ to }) => {
   useEffect(() => {
@@ -172,6 +177,12 @@ const MainLayout: React.FC = () => {
   const [loadWidgets, setLoadWidgets] = useState(false);
 
   useEffect(() => {
+    if (!isNewLook(location.pathname)) return;
+    const t = setTimeout(fetchMenu, 4000);
+    return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
     // Defer non-critical chat and support widgets so they do not block initial render or compete with critical resources
     let triggered = false;
     const trigger = () => {
@@ -219,7 +230,7 @@ const MainLayout: React.FC = () => {
   return (
     <div className="flex flex-col min-h-screen bg-brand-dark font-sans text-white selection:bg-brand-primary selection:text-brand-dark">
       {!hidePublicChrome && <Navbar />}
-      <Suspense fallback={<LoadingFallback />}>
+      <Suspense fallback={isNewLook(location.pathname) ? <div style={{ minHeight: '100vh', background: '#F1F0EE' }} /> : <LoadingFallback />}>
         <AnimatedRoutes />
       </Suspense>
       {!hidePublicChrome && <Footer />}
