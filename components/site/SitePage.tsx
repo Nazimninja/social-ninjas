@@ -8,6 +8,7 @@ import './proof.css';
 import './faq.css';
 import '../../pages/home/home.css';
 import '../../pages/services/services.css';
+import '../../pages/services/detail.css';
 import '../../pages/contact/contact.css';
 import '../../pages/results/results.css';
 import '../../pages/samples/samples.css';

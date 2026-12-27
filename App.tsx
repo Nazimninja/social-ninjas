@@ -8,6 +8,7 @@ import { AnimatePresence } from 'framer-motion';
 import PageTransition from './components/PageTransition';
 import SmoothScroll from './components/SmoothScroll';
 import { nav } from './components/site/site';
+import { SERVICE_PAGES } from './components/site/settings';
 // Not lazy: these pages are already on screen as static HTML and must not flash a loading screen
 import Home from './pages/Home';
 import Services from './pages/Services';
@@ -23,9 +24,10 @@ const page = (load: () => Promise<{ default: React.ComponentType }>) => {
 };
 const about = page(() => import('./pages/About')), contact = page(() => import('./pages/Contact')), results = page(() => import('./pages/CaseStudies'));
 const samples = page(() => import('./pages/ReelsPortfolio')), blog = page(() => import('./pages/Blog'));
-const { Page: About } = about, { Page: Contact } = contact, { Page: CaseStudies } = results, { Page: ReelsPortfolio } = samples, { Page: Blog } = blog;
+const service = page(() => import('./pages/ServiceDetail'));
+const { Page: ServiceDetail } = service, { Page: About } = about, { Page: Contact } = contact, { Page: CaseStudies } = results, { Page: ReelsPortfolio } = samples, { Page: Blog } = blog;
 const FIRST: Record<string, { get: () => Promise<unknown> }> = { '/about': about, '/contact': contact, '/case-studies': results, '/samples': samples, '/blog': blog };
-export const ready = (path: string): Promise<unknown> => FIRST[path.replace(/\/+$/, '')]?.get().catch(() => {}) ?? Promise.resolve();
+export const ready = (path: string): Promise<unknown> => (path.startsWith('/services/') && path.length > 10 ? service : FIRST[path.replace(/\/+$/, '')])?.get().catch(() => {}) ?? Promise.resolve();
 
 // Lazy Load Pages for Performance Optimization
 const GrowthSystems = lazy(() => import('./pages/GrowthSystems'));
@@ -36,7 +38,6 @@ const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const Terms = lazy(() => import('./pages/Terms'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
-const ServiceDetail = lazy(() => import('./pages/ServiceDetail'));
 const LeadAutomation = lazy(() => import('./pages/promo/LeadAutomation'));
 const AIProducts = lazy(() => import('./pages/AIProducts'));
 const AIProductLanding = lazy(() => import('./pages/AIProductLanding'));
@@ -79,7 +80,11 @@ const LoadingFallback = () => (
 // Pages in the new look: they bring their own top bar and footer (components/site/Parts.tsx) and keep their own
 // place on the page (components/site/SitePage.tsx). When a page gets the new look, add its address here.
 const NEW_LOOK = ['/', '/services', '/contact', '/case-studies', '/samples', '/about', '/blog'];
-const isNewLook = (path: string | null) => path !== null && NEW_LOOK.includes(path.length > 1 ? path.replace(/\/+$/, '') : path);
+const isNewLook = (path: string | null) => {
+  if (path === null) return false;
+  const p = path.length > 1 ? path.replace(/\/+$/, '') : path;
+  return NEW_LOOK.includes(p) || SERVICE_PAGES.includes(p.replace('/services/', ''));
+};
 
 // Scroll to top and track SPA page views on route change or hash navigation
 const ScrollToTop = () => {
@@ -136,7 +141,7 @@ const AnimatedRoutes: React.FC = () => {
         <Route path="/services" element={<Services />} />
         <Route path="/services/performance-marketing" element={<Navigate to="/services/paid-ads" replace />} />
         <Route path="/services/creative-studio" element={<Navigate to="/services/content-production" replace />} />
-        <Route path="/services/:id" element={<PageTransition><ServiceDetail /></PageTransition>} />
+        <Route path="/services/:id" element={<ServiceDetail />} />
         <Route path="/growth-systems" element={<PageTransition><GrowthSystems /></PageTransition>} />
         <Route path="/promo/ai-lead-handling" element={<PageTransition><LeadAutomation /></PageTransition>} />
         <Route path="/ai-products" element={<PageTransition><AIProducts /></PageTransition>} />

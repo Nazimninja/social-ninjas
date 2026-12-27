@@ -118,6 +118,9 @@
 .sn .closing h2 { max-width: 11em; }
 .sn .closing .lead { margin: 22px 0 34px; max-width: 25em; }
 
+/* readable also where the button lies on the wood of the table */
+.sn .closing .btn.line.light { background: #152a45b8; }
+
 /* footer */
 .sn footer { background: var(--night); color: #fff; padding: clamp(56px, 6vw, 96px) 0 40px; font-size: 16.5px; }
 .sn footer .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; }

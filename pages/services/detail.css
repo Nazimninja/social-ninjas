@@ -1,0 +1,32 @@
+/* The pages behind each service. Shared looks are in components/site/site.css. */
+.sn.detail .opening h1 { max-width: 9.5em; }
+.sn.detail .two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 110px); }
+.sn .gets .two > div p { margin-top: 18px; }
+.sn .gets .two > div a { text-decoration: underline; text-decoration-color: var(--sky); text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
+.sn .gets dl > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px clamp(20px, 3vw, 56px); padding: 24px 0; border-top: 1px solid var(--cloth); }
+.sn .gets dl > div:last-child { border-bottom: 1px solid var(--cloth); }
+.sn .gets dt { font-weight: 500; font-size: clamp(20px, 1.6vw, 26px); line-height: 1.25; letter-spacing: -.02em; }
+.sn.detail .wide { max-width: 1680px; margin: 0 auto clamp(64px, 7vw, 120px); padding: 0 var(--gut); }
+.sn.detail .wide img { max-height: 82vh; object-fit: cover; }
+.sn.detail .wide .fine { margin-top: 14px; }
+.sn .turns ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 clamp(20px, 3vw, 56px); margin-top: clamp(36px, 4vw, 64px); }
+.sn .turns li { border-top: 1px solid #c9c6c0; padding-top: 22px; }
+.sn .turns li p { margin-top: 10px; }
+.sn .once .two { align-items: end; }
+.sn .once .fine { margin-top: 26px; }
+.sn .once .lead { margin-bottom: 26px; }
+.sn .guide { margin-top: 28px; }
+.sn .others ul { margin-top: clamp(28px, 3vw, 48px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(20px, 3vw, 56px); }
+.sn .others li a { display: block; padding: 22px 0; border-top: 1px solid var(--cloth); font-weight: 500; font-size: clamp(20px, 1.6vw, 26px); letter-spacing: -.02em; }
+.sn .others li .arr { display: inline-block; vertical-align: -.02em; margin-left: 6px; color: var(--blue); }
+.sn .others li a:hover { text-decoration: underline; text-decoration-color: var(--sky); text-underline-offset: 7px; }
+@media (max-width: 960px) {
+  .sn.detail .two { grid-template-columns: 1fr; }
+  .sn .turns ol { grid-template-columns: 1fr 1fr; }
+  .sn .turns li { padding-bottom: 28px; }
+}
+@media (max-width: 760px) {
+  .sn .gets dl > div, .sn .turns ol, .sn .others ul { grid-template-columns: 1fr; }
+  .sn.detail .wide { padding: 0; }
+  .sn.detail .wide .fine { padding: 0 var(--gut); }
+}
