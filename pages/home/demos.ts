@@ -34,4 +34,10 @@ export const DEMOS: Demo[] = [
     chat: ['Can I get a haircut on Saturday?', 'Yes. 11:30 or 1:45?', '1:45 please', 'Booked for Saturday.'],
     alt: 'The cloth ninja in a small salon with a white chair and a mirror with lights. The phone shows an answered message and the bookings board is almost full.',
   },
+  {
+    id: 'realestate', name: 'Real estate', your: 'your listing',
+    steps: ['We film your homes.', 'Buyers near you see them.', 'AI answers their messages.', 'Viewings fill your week.'],
+    chat: ['Can I see this home on Saturday?', 'Yes. 10:30 or 3:15?', '3:15 please', 'Booked for Saturday.'],
+    alt: 'The cloth ninja in front of a small brick home with an open blue door and a for sale sign. The phone shows an answered message and the bookings board is almost full.',
+  },
 ];

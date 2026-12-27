@@ -179,3 +179,17 @@
   .sn .chat { min-height: 420px; }
   .sn .tabs { gap: 4px 20px; font-size: 16px; }
 }
+/* short laptop windows: everything a little tighter, so nothing overlaps */
+@media (min-width: 761px) and (max-height: 745px) and (orientation: landscape) {
+  .sn .hero .words { padding-top: 84px; padding-bottom: 22px; }
+  .sn .hero h1 { font-size: clamp(34px, min(5vw, 8cqh), 60px); }
+  .sn .hero .lead { margin-bottom: 14px; }
+  .sn .hero .btn { min-height: 46px; }
+  .sn .hero .jobs4 { margin: 14px 0 12px; }
+  .sn .hero .ask { margin-top: 14px; }
+  .sn .hero .ask p { margin-bottom: 6px; font-size: 15px; }
+  .sn .hero .ask button { min-height: 44px; }
+  .sn .hero .story .line { font-size: min(4vw, 7cqh); }
+  .sn .hero .talk1 { margin-top: 16px; gap: 6px; font-size: 16px; }
+  .sn .hero .talk1 p { padding: 8px 15px; }
+}

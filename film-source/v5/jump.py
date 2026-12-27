@@ -6,8 +6,8 @@ st=Stage(True,w,cycles=cy,paper=False); D=st.D; LA,LT,LB=solve_idle(D)
 for o in bpy.data.objects:
     if o.type=='MESH' and o.name[:2]!='N_' and o.name not in('star',): o.hide_render=True
 st.star.hide_render=True
-fl=box((-1.2,-1,-.01),(1.2,.6,0),mat('fl',(.5,.5,.5),.8),0); fl.is_shadow_catcher=True
-ed=box((-1.2,.0-.035,H0-.004),(1.2,.6,H0),mat('ed',(.5,.5,.5),.8),0); ed.is_shadow_catcher=True
+fl=box((-1.2,-1,-.01),(1.2,.6,0),mat('fl',(.5,.5,.5),.8),0); fl.is_shadow_catcher=True; fl.hide_render=True
+ed=box((-1.2,.0-.035,H0-.004),(1.2,.6,H0),mat('ed',(.5,.5,.5),.8),0); ed.is_shadow_catcher=True; ed.hide_render=True   # a page is flat: jumpview.py draws one soft shadow under his feet
 a=rest0(Act(END)); a.k(0,z=H0)
 # looks over the edge, crouches, hops
 a.k(.30,'io',hpitch=.34,lean=.18,hy=-.004,brow=.6).k(.52,'io',sq=.90,hz=-.012,lh=(-.046,.026,.052),rh=(.046,.026,.052),lean=.22)
@@ -17,8 +17,9 @@ a.hold(1.2,'blink').k(1.27,'out',sq=.86,hz=-.006,lh=(-.056,-.026,.050),rh=(.056,
 a.hold(1.62,'lh','rh').k(1.95,'back',rh=(.050,-.030,.112),lh=REST['lh'],hroll=.09).k(2.15,'io',rh=(.058,-.030,.114),hroll=.05).k(2.52,'io',rh=REST['rh'],brow=0,hroll=0,hpitch=0)
 a.add.append(lambda A,t:breathe(A,t,np.where(t<.3,.4,np.where(t<1.7,0,1)))); blink(a,[2.1])
 A=a.solve(); T,B=simulate(D,A,lim_=.085); T,B=ease_into(T,B,LT,LB,.5)
-st.sc.render.film_transparent=True; os.makedirs(f'pv/{tag}',exist_ok=True); st.lights(1); st.L['sun'].data.energy=0; st.L['back'].data.energy=9; st.view(0,.240,.315,.05); st.cam.data.dof.use_dof=False
+st.sc.render.film_transparent=True; os.makedirs(f'pv/{tag}',exist_ok=True); st.lights(1); st.L['sun'].data.energy=0; st.L['back'].data.energy=9; st.view(0,.262,.315,.05); st.cam.data.dof.use_dof=False
 bpy.data.objects['gobo'].hide_render=True
+np.save(f'pv/{tag}/z.npy',np.array([A[min(len(A)-1,f*SUB),IX['z']] for f in range(int(END*30)+1)]))
 for f in R_:
     p=f'pv/{tag}/{f:04d}.png'
     if os.path.exists(p): continue
