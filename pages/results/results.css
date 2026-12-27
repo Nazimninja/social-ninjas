@@ -4,6 +4,7 @@
 .sn.results .bar:not(.solid) .btn { background: #fff; color: var(--navy); }
 .sn .garage { overflow: hidden; overflow: clip; }
 .sn .garage .set { height: clamp(620px, 100svh, 62.5vw); aspect-ratio: auto; }
+@media (min-width: 761px) { .sn .garage .scene::after { content: ''; position: absolute; inset: 0; background: radial-gradient(75% 85% at 12% 100%, #0c1626eb 20%, #0c162600 78%); } }
 .sn .garage .over { position: absolute; z-index: 3; left: var(--gut); bottom: clamp(36px, 4.4vw, 80px); max-width: min(56vw, 900px); }
 .sn .garage h1 { font-size: clamp(40px, 4.7vw, 82px); }
 .sn .garage h1 b { font-weight: 550; color: var(--sky); }

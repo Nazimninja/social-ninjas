@@ -76,7 +76,7 @@
   .sn .r-lobby { --band: #dcd8d1; } .sn .r-video { --band: #a9c6e0; } .sn .r-ads { --band: #1b4468; } .sn .r-replies { --band: #0c1c33; }
   .sn .r-web { --band: #ebe9e5; } .sn .r-result { --band: #10253f; } .sn .r-call { --band: #dfd9ce; }
   .sn .room .tell { position: relative; left: auto; top: auto; width: auto; padding: 26px var(--gut) 16px; }
-  .sn .room .set { position: relative; aspect-ratio: 1290 / 1421; max-height: max(62svh, 390px); width: 100%; }
+  .sn .room .set { position: relative; aspect-ratio: 1290 / 1421; max-height: max(56svh, 360px); width: 100%; }
   .sn .r-replies .set { max-height: none; }
   .sn .room .set img, .sn .room .shots video { object-position: 50% 100%; }
   .sn .room .num { margin-bottom: 7px; font-size: 16px; }

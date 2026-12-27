@@ -88,7 +88,7 @@ export function startHouse(root: HTMLElement): () => void {
     try {
       if (!f || !r.has.includes(how) || !await Promise.race([f.get(`${r.id}-${how}`).then(() => true), wait(160)])) return;
       if (!await f.show(`${r.id}-${how}`, { fade: 90 })) return;
-      await wait(how === 'down' ? 480 : 820);
+      await wait(how === 'down' ? 260 : 430);
       const v = f.current()!; v.onended = () => { if (rooms[cur] !== r) empty(r, 'after'); };
       return true;
     } catch { /* then he is simply gone */ }

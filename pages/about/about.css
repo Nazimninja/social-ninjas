@@ -2,8 +2,8 @@
 .sn.about main { background: #e9e6e0; padding-bottom: clamp(56px, 8vw, 140px); }
 .sn.about .scene { padding-top: 76px; }
 .sn.about .scene .set { height: 44vw; aspect-ratio: auto; }
-.sn.about .scene :is(img, video) { object-position: 50% 74%; }
-.sn .letter { position: relative; z-index: 3; width: min(880px, 100% - 2 * var(--gut)); margin: clamp(-90px, -4.4vw, -30px) auto 0; background: #fff; border-radius: 4px; padding: clamp(36px, 4vw, 70px) clamp(24px, 6vw, 104px) clamp(40px, 5.4vw, 92px); box-shadow: 0 1px 2px #152a451f, 0 24px 60px #152a4524; font-size: clamp(18px, 1.35vw, 21px); line-height: 1.62; }
+.sn.about .scene :is(img, video) { object-position: 50% 84%; }
+.sn .letter { position: relative; z-index: 3; width: min(880px, 100% - 2 * var(--gut)); margin: -26px auto 0; background: #fff; border-radius: 4px; padding: clamp(36px, 4vw, 70px) clamp(24px, 6vw, 104px) clamp(40px, 5.4vw, 92px); box-shadow: 0 1px 2px #152a451f, 0 24px 60px #152a4524; font-size: clamp(18px, 1.35vw, 21px); line-height: 1.62; }
 .sn .letter h1 { font-size: clamp(38px, 4.3vw, 66px); }
 .sn .letter .lead { margin-top: 26px; font-size: clamp(20px, 1.6vw, 25px); color: var(--navy); }
 .sn .letter > p { margin-top: 1.1em; color: #33465e; }
