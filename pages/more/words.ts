@@ -21,6 +21,8 @@ export const TOOLS_FAQ = [
 export type Product = {
   id: string; name: string; metaTitle: string; meta: string; line: string; title: string; lead: string; act: 'point' | 'wave';
   get: [string, string][]; how: [string, string][]; service?: string;
+  /* Real customers, confirmed by Nazim on 16 Dec 2026. Keep their words exactly as they are. */
+  reviews?: { name: string; role: string; text: string }[];
 };
 export const FIT = { start: 'https://fit.socialninjas.in/app?mode=signup', look: 'https://fit.socialninjas.in/#library', price: '₹99 for the first month, then ₹399 a month. Cancel anytime in your profile.' };
 
@@ -38,6 +40,11 @@ export const PRODUCTS: Product[] = [
       ['Food plans', 'Calories and protein for your body: Indian vegetarian, non-vegetarian, vegan or keto.'],
       ['On all your devices', 'Your training is saved in your account.'],
     ],
+    reviews: [
+      { name: 'Sameer Khan', role: 'Competitive Lifter · Mumbai', text: 'The full-screen rest timer and auto weight progression completely changed my sessions. No more looking at the clock or losing focus between heavy sets.' },
+      { name: 'Dr. Priya Sharma', role: 'Endurance Athlete · Bengaluru', text: 'The macro calculator and high-protein targets for vegetarian diets are spot on. Everything syncs cleanly across my phone and tablet.' },
+      { name: 'Arjun Mehta', role: 'Strength Coach · Delhi', text: 'Cleanest exercise video library I have used. Having 4,000+ animated movements right in the athlete player prevents form breakdown on complex lifts.' },
+    ],
     how: [['Pick your goal', 'More muscle, less fat or more strength. With machines, weights or only your body.'], ['Train', 'Open the workout and follow it set by set.'], ['Lift a little more', 'Next time the new weight is already there.'], ['Eat for it', 'Get your daily calories and protein.']],
   },
   {
@@ -51,6 +58,10 @@ export const PRODUCTS: Product[] = [
       ['Calls in your calendar', 'Google Calendar, Outlook or Calendly.'],
       ['Follow-ups', 'A friendly message on WhatsApp or by email when somebody goes quiet.'],
       ['Saved in your customer list', 'HubSpot, Supabase or your own system.'],
+    ],
+    reviews: [
+      { name: 'Vikram Sethi', role: 'Managing Director · Real Estate Dubai', text: 'We scaled international inquiries without hiring additional night-shift reps. Inbound UAE and US buyers get instant WhatsApp replies and booked slots.' },
+      { name: 'Karthik Nair', role: 'EdTech Founder · Bengaluru', text: 'We were losing up to 40% of weekend leads before installing the agent. First month alone it booked 38 qualified student strategy sessions.' },
     ],
     how: [['We prepare it', 'Your questions, your offer and your answers. This takes 7 to 10 days.'], ['We connect it', 'Your messages, your website and your calendar.'], ['It answers', 'It asks, explains and offers a time.'], ['You take over', 'You talk to the people who are ready.']],
     service: 'ai-automation',

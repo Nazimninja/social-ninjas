@@ -81,6 +81,10 @@ export const ProductView: React.FC<{ product: Product }> = ({ product: p }) => {
         </Opener>
         <Gets title={live ? 'What is inside' : p.name} items={p.get}><p className="soft"><Link to="/ai-products">All products</Link></p></Gets>
         <Turns title="How it works" items={p.how} />
+        {p.reviews && (
+          <section className="pad said"><div className="wrap"><h2 className="head">What customers say</h2>
+            <div>{p.reviews.map(r => <figure key={r.name}><blockquote>{r.text}</blockquote><figcaption><b>{r.name}</b><span className="soft">{r.role}</span></figcaption></figure>)}</div></div></section>
+        )}
         {live ? (
           <section className="pad dark once"><div className="wrap two"><h2>₹99 for your first month.</h2>
             <div><p className="lead">Then ₹399 a month. Cancel anytime in your profile.</p><a className="btn light" href={FIT.start} target="_blank" rel="noopener noreferrer">Start Fit Ninja</a></div></div></section>
