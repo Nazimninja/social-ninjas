@@ -1,0 +1,16 @@
+/* The dark part with the big number, on the home page and the results page */
+.sn .proof .wrap { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(48px, 7vw, 130px); align-items: end; }
+.sn .proof .big b { display: block; font-weight: 500; font-size: clamp(190px, 27vw, 470px); line-height: .74; letter-spacing: -.075em; margin: 0 0 clamp(36px, 4vw, 64px) -.05em; color: var(--sky); }
+.sn .proof h2 { font-size: clamp(29px, 2.9vw, 48px); line-height: 1.1; max-width: 12em; }
+.sn .proof dl { margin: 34px 0 26px; }
+.sn .proof dl > div { padding: 18px 0 20px; border-top: 1px solid #ffffff24; }
+.sn .proof dt { color: #a9b8cb; margin-bottom: 12px; }
+.sn .proof dd { margin: 0; display: grid; gap: 8px; }
+.sn .proof dd > span { position: relative; display: flex; align-items: center; min-height: 34px; font-size: 19px; line-height: 1; font-variant-numeric: tabular-nums; }
+.sn .proof .was::before { content: ''; width: calc(var(--w) * 100%); height: 10px; background: #5d718b; margin-right: 14px; }
+.sn .proof .now { background: var(--blue); padding: 0 14px; font-weight: 550; }
+.sn .proof i { font-style: normal; font-weight: 400; font-size: 15px; margin-left: 9px; }
+.sn .proof em { font-style: normal; margin-left: auto; }
+.sn .proof .more { margin-top: 14px; }
+
+@media (max-width: 960px) { .sn .proof .wrap { grid-template-columns: 1fr; } }

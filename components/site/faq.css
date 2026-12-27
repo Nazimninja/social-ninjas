@@ -1,0 +1,10 @@
+/* Questions people ask, on the home page and the samples page */
+.sn .faq .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 110px); }
+.sn .faq details { border-top: 1px solid var(--cloth); }
+.sn .faq details:last-child { border-bottom: 1px solid var(--cloth); }
+.sn .faq summary { list-style: none; cursor: pointer; padding: 22px 44px 22px 0; font-size: clamp(19px, 1.45vw, 23px); line-height: 1.3; letter-spacing: -.015em; font-weight: 500; position: relative; }
+.sn .faq summary::-webkit-details-marker { display: none; }
+.sn .faq summary::after { content: ''; position: absolute; right: 6px; top: 50%; width: 11px; height: 11px; margin-top: -8px; border: solid var(--blue); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform .2s; }
+.sn .faq details[open] summary::after { transform: translateY(5px) rotate(225deg); }
+.sn .faq details p { padding: 0 44px 26px 0; max-width: 38em; }
+@media (max-width: 960px) { .sn .faq .wrap { grid-template-columns: 1fr; } }

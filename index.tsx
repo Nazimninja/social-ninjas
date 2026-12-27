@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import App from './App';
+import App, { ready } from './App';
 import './index.css';
 import { ThemeProvider } from './context/ThemeContext';
 
@@ -12,10 +12,10 @@ if (!rootElement) {
 }
 
 const root = ReactDOM.createRoot(rootElement);
-root.render(
+ready(window.location.pathname).then(() => root.render(
   <React.StrictMode>
     <ThemeProvider>
       <App />
     </ThemeProvider>
   </React.StrictMode>
-);
+));

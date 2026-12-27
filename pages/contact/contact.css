@@ -1,0 +1,44 @@
+/* The contact page only. Shared looks are in components/site/site.css. */
+.sn .reach .wrap { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 40px clamp(40px, 6vw, 110px); align-items: end; padding-top: 110px; padding-bottom: clamp(64px, 6vw, 100px); }
+.sn .reach .hello { align-self: center; }
+.sn .reach h1 { max-width: 6.6em; }
+.sn .reach .founder { margin-top: clamp(40px, 5vw, 76px); }
+.sn .reach .founder h2 { font-size: clamp(21px, 1.7vw, 27px); line-height: 1.22; letter-spacing: -.02em; }
+.sn .paper { position: relative; background: #fff; border-radius: 10px; padding: clamp(24px, 2.8vw, 44px); margin-top: clamp(150px, 13vw, 214px); }
+.sn .reach .lane { --body: clamp(150px, 13.4vw, 218px); left: auto; right: 9%; bottom: 100%; }
+.sn .paper h2 { font-size: clamp(26px, 2.1vw, 34px); line-height: 1.12; }
+.sn .paper form > .soft { margin-top: 8px; }
+.sn .paper .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; margin: 26px 0 18px; }
+.sn .paper .all { grid-column: 1 / -1; }
+.sn .paper label { display: block; font-size: 16px; font-weight: 550; letter-spacing: -.01em; }
+.sn .paper label i { font-style: normal; font-weight: 400; color: var(--soft); }
+.sn .paper :is(input, select, textarea) { display: block; width: 100%; margin-top: 7px; min-height: 52px; padding: 12px 15px; border: 1px solid #8494a8; border-radius: 6px; background: #fff; color: var(--navy); font: 400 17px/1.4 inherit; font-family: inherit; }
+.sn .paper select { appearance: none; padding-right: 38px; text-overflow: ellipsis; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23426D95' stroke-width='1.7'%3E%3Cpath d='M1 1.2l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 15px center; }
+.sn .paper textarea { resize: vertical; min-height: 116px; }
+.sn .paper ::placeholder { color: #66768a; opacity: 1; }
+.sn .paper :is(input, select, textarea):focus-visible { outline: 2px solid var(--blue); outline-offset: 0; border-color: var(--blue); border-radius: 6px; }
+.sn .paper .btn { width: 100%; margin-top: 22px; }
+.sn .paper .btn[disabled] { background: var(--blue); cursor: progress; }
+.sn .oops { margin-top: 18px; padding: 14px 16px; border-left: 3px solid var(--blue); background: var(--tint); font-size: 16.5px; }
+.sn .oops a { text-decoration: underline; text-underline-offset: 4px; }
+.sn .sent { min-height: 300px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 12px; }
+.sn .ways .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px clamp(40px, 6vw, 110px); }
+.sn .ways dl { border-top: 1px solid var(--line); }
+.sn .ways dl > div { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 4px 24px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.sn .ways dt { color: var(--soft); }
+.sn .ways dd { margin: 0; }
+@media (max-width: 960px) {
+  .sn .reach .wrap, .sn .ways .wrap { grid-template-columns: minmax(0, 1fr); }
+  .sn .reach .hello { align-self: start; }
+  .sn .reach .founder { margin-top: 32px; }
+}
+@media (max-width: 760px) {
+  .sn .reach .wrap { padding: 96px 0 0; gap: 0; }
+  .sn .reach .hello { padding: 0 var(--gut); }
+  .sn .reach .founder { margin-top: 26px; }
+  .sn .reach .founder img { width: 64px; height: 64px; }
+  .sn .paper { border-radius: 0; margin-top: 200px; padding: 32px var(--gut) 44px; }
+  .sn .reach .lane { --body: 140px; --enter: pop; right: 34px; }
+  .sn .paper .two { grid-template-columns: minmax(0, 1fr); }
+  .sn .ways dl > div { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,18 @@
+/* The about page only. Shared looks are in components/site/site.css. */
+.sn.about .opening h1 { max-width: 8.4em; }
+.sn.about .opening .lead { max-width: 25em; }
+.sn .how .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px clamp(40px, 6vw, 110px); }
+.sn .how ul { border-top: 1px solid var(--line); }
+.sn .how li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 10px 40px; padding: 30px 0 32px; border-bottom: 1px solid var(--line); }
+.sn .shown { display: grid; grid-template-columns: 1fr 1fr; background: var(--navy); }
+.sn .shown picture, .sn .shown img { height: 100%; }
+.sn .shown img { object-fit: cover; }
+.sn .shown .wrap { padding: clamp(64px, 8vw, 140px) var(--gut) clamp(64px, 8vw, 140px) clamp(40px, 6vw, 110px); }
+.sn .shown h2 { font-size: clamp(32px, 3.5vw, 58px); max-width: 11em; }
+.sn .shown .soft { margin: 24px 0 18px; max-width: 27em; color: #c3d0de; }
+.sn .shown .fine { margin-top: 32px; max-width: 30em; color: #b9c8da; }
+@media (max-width: 960px) {
+  .sn .how .wrap, .sn .shown { grid-template-columns: minmax(0, 1fr); }
+  .sn .shown .wrap { padding-left: var(--gut); padding-block: 48px 64px; }
+}
+@media (max-width: 760px) { .sn .how li { grid-template-columns: 1fr; } }

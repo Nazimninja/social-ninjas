@@ -1,11 +1,4 @@
 /* The services page only. Shared looks are in components/site/site.css. */
-.sn .opener { overflow: hidden; }
-.sn .opener picture { position: absolute; inset: 0; }
-.sn .opener picture img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 30%; }
-.sn .opener .wrap { position: relative; min-height: min(100svh, 62vw, 1060px); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding-top: 110px; padding-bottom: 60px; }
-.sn .opener h1 { max-width: 8.2em; }
-.sn .opener .lead { margin: 24px 0 32px; max-width: 21em; }
-
 .sn .group { padding-block: clamp(72px, 9vw, 150px); }
 .sn .group .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(28px, 5vw, 90px); }
 .sn .group .says p { margin-top: 18px; max-width: 18em; }
@@ -24,13 +17,16 @@
 .sn .night :focus-visible { outline-color: #fff; }
 .sn .wide { padding: 0 var(--gut); max-width: 1680px; margin: 0 auto; }
 
-@media (max-width: 960px) { .sn .group .wrap { grid-template-columns: 1fr; } }
+/* the small ninja in the dark part, under the words on the left */
+.sn .group .says { position: relative; }
+.sn .group .says .lane { --body: clamp(190px, 16vw, 270px); left: 2vw; bottom: calc(-1 * clamp(72px, 9vw, 150px)); }
+
+@media (max-width: 960px) {
+  .sn .group .wrap { grid-template-columns: 1fr; }
+  .sn .group:has(.lane) .says { padding-bottom: 196px; }
+  .sn .group .says .lane { --body: 150px; left: auto; right: 26px; bottom: calc(-1 * clamp(28px, 5vw, 90px)); }
+}
 @media (max-width: 760px) {
-  .sn .opener { display: flex; flex-direction: column-reverse; background: #d9dadb; }
-  .sn .opener picture { position: static; }
-  .sn .opener picture img { height: auto; }
-  .sn .opener .wrap { min-height: 0; padding-top: 100px; padding-bottom: 8px; }
-  .sn .opener .lead { margin: 16px 0 22px; }
   .sn .wide { padding: 0; }
   .sn .group li a { grid-template-columns: 1fr; padding: 26px 0 28px; gap: 10px; }
   .sn .get { grid-column: 1; }

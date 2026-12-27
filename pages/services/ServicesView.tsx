@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Arrow, BookButton, CallSteps, Closing, More, Pic, SiteFooter, TopBar } from '../../components/site/Parts';
+import { Arrow, BookButton, CallSteps, Closing, Lane, More, Opener, Pic, SiteFooter, TopBar } from '../../components/site/Parts';
 
 /* The services page, as plain markup. Like the home page it is also turned into the static page by
    scripts/prerender.js, so it must not touch window or document. Looks are in services.css. */
@@ -50,14 +50,9 @@ const ServicesView: React.FC = () => (
   <div className="sn services">
     <TopBar here="/services" />
     <main id="main">
-      <section className="opener">
-        <Pic name="close" w={2880} h={1800} widths={[1440, 2160, 2880]} m={{ w: 1290, h: 1290, widths: [860, 1290] }} alt="Close view of the cloth ninja, with a stitched linen headband." eager />
-        <div className="wrap">
-          <h1>Your marketing, done for you.</h1>
-          <p className="lead">Videos, ads, replies and websites. Pick one, or let one team do it all.</p>
-          <div className="acts"><BookButton /></div>
-        </div>
-      </section>
+      <Opener title="Your marketing, done for you." text="Videos, ads, replies and websites. Pick one, or let one team do it all." enter="drop" act="wave">
+        <div className="acts"><BookButton /></div>
+      </Opener>
 
       <Group id="seen" title="Get seen" text="People have to know you before they can choose you." list={SEEN} className="first" />
       <div className="wide"><Pic name="film" w={2880} h={1700} widths={[1440, 2160, 2880]} m={{ w: 1290, h: 900, widths: [860, 1290] }} alt="A phone on a small wooden tripod films the ninja in front of light blue paper." /></div>
@@ -65,7 +60,9 @@ const ServicesView: React.FC = () => (
         <Pic name="prints" w={2160} h={1620} widths={[1080, 2160]} sizes="(max-width:960px) 90vw, 32vw" alt="Five printed example ads on a wooden table." />
         <p className="fine">These ads are examples.</p>
       </Group>
-      <Group id="answers" title="Answer and book" text="A quick, clear answer, even when you are closed." list={ANSWER} className="night" />
+      <Group id="answers" title="Answer and book" text="A quick, clear answer, even when you are closed." list={ANSWER} className="night">
+        <Lane id="answers" enter="pop" act="point" />
+      </Group>
       <Group id="found" title="Be easy to find" text="On Google, in AI search and on your own website." list={FOUND} />
 
       <section className="pad tint" id="start">

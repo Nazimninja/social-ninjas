@@ -29,6 +29,25 @@ export const Pic: React.FC<PicProps> = ({ name, w, h, widths, sizes = '100vw', m
   </picture>
 );
 
+/* An empty place where the small ninja may stand (actor.ts). `enter`: how he comes in. `act`: what he does while he waits.
+   `from`: the place he can hop down from. `after`: he waits until this picture has gone. `until`: he leaves when this one comes. */
+type Move = 'drop' | 'pop' | 'flip' | 'wave' | 'point';
+export const Lane: React.FC<{ id: string; enter?: Move; act?: Move; from?: string; after?: string; until?: string }> = ({ id, enter, act, from, after, until }) => (
+  <span className="lane" data-lane={id} data-enter={enter} data-act={act} data-from={from} data-after={after} data-until={until} aria-hidden="true" />
+);
+
+/* The first part of an inner page: words on the left, the small ninja on the right */
+export const Opener: React.FC<{ title: React.ReactNode; text: React.ReactNode; enter: Move; act?: Move; children?: React.ReactNode }> = ({ title, text, enter, act, children }) => (
+  <section className="opening">
+    <div className="wrap">
+      <h1>{title}</h1>
+      <p className="lead">{text}</p>
+      {children}
+      <Lane id="top" enter={enter} act={act} />
+    </div>
+  </section>
+);
+
 const LINKS: [string, string][] = [['/services', 'Services'], ['/case-studies', 'Results'], ['/samples', 'Samples'], ['/about', 'About'], ['/contact', 'Contact']];
 
 const Name = () => (<><img src={`${PICS}/logo.webp`} width="150" height="120" alt="" />Social Ninja's</>);

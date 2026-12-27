@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { BookButton, CallSteps, Closing, More, Pic, SiteFooter, TopBar } from '../../components/site/Parts';
+import { BookButton, CallSteps, Closing, Lane, More, Pic, SiteFooter, TopBar } from '../../components/site/Parts';
 import { FAQ, TALL } from '../../components/site/settings';
 import { DEMOS, FILMS, JOBS } from './demos';
 
@@ -69,6 +69,7 @@ const HomeView: React.FC = () => (
         <div className="wrap">
           <h2>You run the business. We bring people in and answer them.</h2>
           <p className="lead soft">Videos, ads, AI replies and websites. Pick one, or all four. One team does them together.</p>
+          <Lane id="intro" enter="drop" act="wave" after="#hero" until=".film picture" />
         </div>
       </section>
 
@@ -95,6 +96,7 @@ const HomeView: React.FC = () => (
 
       <section className="job replies tint pad" id="talk">
         <div className="wrap">
+          <Lane id="replies" enter="pop" act="point" />
           <div>
             <h3>An answer for every message, day and night</h3>
             <p className="soft">We set up an AI assistant with your services, prices and opening hours. It answers in your customer's language. When a person is needed, it calls your team.</p>
@@ -131,7 +133,7 @@ const HomeView: React.FC = () => (
       {/* 3. One real result */}
       <section className="proof dark pad" id="proof">
         <div className="wrap">
-          <div className="big"><b>12</b><h2>luxury cars sold in the first 3 months, for one car dealer.</h2></div>
+          <div className="big"><Lane id="twelve" enter="drop" act="wave" from="replies" /><b>12</b><h2>luxury cars sold in the first 3 months, for one car dealer.</h2></div>
           <div className="nums">
             <p className="soft">We made the videos and set up the AI that answered the messages. This is their Instagram in an average month, before us and with us.</p>
             <dl id="bars">
@@ -148,7 +150,7 @@ const HomeView: React.FC = () => (
       {/* 4. How it starts */}
       <section className="pad" id="start">
         <div className="wrap">
-          <h2 className="head">It starts with a free call.</h2>
+          <div className="onlist"><h2 className="head">It starts with a free call.</h2><Lane id="start" enter="flip" act="wave" until=".closing picture" /></div>
           <CallSteps />
           <div className="try"><p className="lead">Want to try us first? Four Reels from your phone clips, $200.</p><More to="/samples">See the four-Reel start</More></div>
         </div>

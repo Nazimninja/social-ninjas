@@ -1,0 +1,32 @@
+/* The samples page only. Shared looks are in components/site/site.css. */
+.sn.samples .opening h1 { max-width: 8em; }
+.sn .work .lead { margin-top: 14px; }
+.sn .reels { display: grid; grid-template-columns: repeat(3, minmax(0, 400px)); justify-content: space-between; gap: 32px clamp(24px, 4vw, 72px); max-width: 1680px; margin: clamp(36px, 4vw, 64px) auto 0 !important; padding: 0 var(--gut) !important; }
+.sn .reel { position: relative; border-radius: 12px; overflow: hidden; background: var(--night); aspect-ratio: 9 / 16; margin-bottom: 20px; }
+.sn .reel video { display: block; width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+.sn .reel button { position: absolute; bottom: 12px; height: 44px; border-radius: 6px; background: #0b111dcc; color: #fff; font-size: 15px; }
+.sn .reel .sound { left: 12px; padding: 0 15px; }
+.sn .reel .sound[aria-pressed=true] { background: #fff; color: var(--navy); }
+.sn .reel .halt { right: 12px; width: 44px; display: grid; place-items: center; }
+.sn .reel svg { width: 18px; fill: currentColor; }
+.sn .reel .ii, .sn .reel.playing .go { display: none; }
+.sn .reel.playing .ii { display: block; }
+.sn .reel :focus-visible { outline-color: #fff; outline-offset: -4px; }
+.sn .reels .soft { margin-top: 8px; }
+.sn .reels .fine { margin: 6px 0; }
+.sn .easy ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 72px); margin-top: clamp(36px, 4vw, 64px); }
+.sn .easy li { border-top: 1px solid #c9c6c0; padding-top: 22px; }
+.sn .easy li p { margin-top: 10px; max-width: 22em; }
+.sn .deal .wrap { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(36px, 6vw, 110px); align-items: end; }
+.sn .deal .price b { display: block; font-weight: 500; font-size: clamp(120px, 17vw, 290px); line-height: .86; letter-spacing: -.07em; color: var(--sky); margin: clamp(20px, 3vw, 48px) 0 18px -.04em; }
+.sn .deal .price span { color: #a9b8cb; }
+.sn .deal ul { border-top: 1px solid #ffffff24; font-size: clamp(18px, 1.45vw, 22px); }
+.sn .deal li { padding: 17px 0; border-bottom: 1px solid #ffffff24; }
+.sn .deal .acts { margin: 32px 0 14px; }
+.sn .deal .more { text-decoration-color: var(--blue); }
+@media (max-width: 960px) { .sn .deal .wrap, .sn .easy ol { grid-template-columns: minmax(0, 1fr); } .sn .easy li { padding-bottom: 26px; } }
+@media (max-width: 760px) {
+  .sn .reels { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gut); scrollbar-width: none; gap: 16px; justify-content: flex-start; }
+  .sn .reels li { flex: 0 0 76%; scroll-snap-align: start; }
+  .sn .deal .btn { width: 100%; }
+}

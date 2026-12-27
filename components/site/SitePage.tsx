@@ -1,7 +1,18 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { startActor } from './actor';
 import { nav, places, startSite } from './site';
+/* All looks are loaded here together (about 4 KB more), so a static page is already right before its own code arrives */
 import './site.css';
+import './proof.css';
+import './faq.css';
+import '../../pages/home/home.css';
+import '../../pages/services/services.css';
+import '../../pages/contact/contact.css';
+import '../../pages/results/results.css';
+import '../../pages/samples/samples.css';
+import '../../pages/about/about.css';
+import '../../pages/blog/blog.css';
 
 /* Wraps a page in the new look: starts the menu (and the page's own movement, if it has any), and puts
    the visitor at the top, or with the back button at the place they left. */
@@ -12,7 +23,7 @@ const SitePage: React.FC<{ children: React.ReactNode; start?: (root: HTMLElement
 
   useLayoutEffect(() => {
     const root = box.current!.querySelector<HTMLElement>('.sn')!;
-    const stops = [startSite(root, path), start?.(root)];
+    const stops = [startSite(root, path), start?.(root), startActor(root)];
     const back = nav.back;
     let again = 0;
     if (!firstLoad && !location.hash) {

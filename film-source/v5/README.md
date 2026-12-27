@@ -14,3 +14,9 @@ A new business: add its props and acting in `biz.py`, its phone screens in `scre
 
 A new business, step by step: write the set in `places.py`, the acting in `biz.py`, the words in `screens.html`. Then `mkbiz.sh <id>` (rough look, a few minutes), `render.sh <id>` (about 95 minutes), `damaged.py` and `seam.py` (checks), `pack.sh <id>` (films into the site), and last an entry in `pages/home/demos.ts`.
 Never run two full renders at once: the Mac runs out of graphics memory and frames come out dark.
+
+## The small ninja that jumps through the pages
+
+- `moves.py` holds his eight acts (idle, drop, hop, pop, off, flip, wave, point), seen through a camera that goes up and down with him, on a clear background. `./moves.sh` renders all of them (about 20 minutes, one at a time; make a file `mv/STOP` to end it).
+- `./packmoves.sh` packs them into `public/home-v3/mv-*.mp4` (colour on the left, shape on the right, a large and a small size each), makes the still picture and writes `components/site/moves.ts`, which says how high he is in every picture. Run it before the site is built.
+- `components/site/actor.ts` plays them. There is only one ninja per page. Put `<Lane id="..." enter="drop|pop|flip" act="wave|point" />` where he may stand and give the lane a place in the page's CSS. Keep words and buttons out of it.

@@ -74,6 +74,29 @@
 .sn .dark { background: var(--night); color: #fff; }
 .sn .dark :is(.soft, .fine) { color: #a9b8cb; }
 
+/* the small ninja (actor.ts). A lane is the empty place he stands in: as wide as he is tall, his feet on its bottom line.
+   --open:1 is for a lane on the open page: there he gets a soft shadow. Without it he stands on an edge.
+   --enter:pop lets him come up from below, where words are above the lane (phones), so he never passes over them. */
+.sn .lane { --body: 230px; --open: 0; position: absolute; width: var(--body); height: calc(var(--body) * 1.08); pointer-events: none; }
+.sn .lane img { position: absolute; left: 50%; bottom: calc(var(--body) * -.2273); width: calc(var(--body) * 1.7045); max-width: none; height: auto; transform: translateX(-50%); }
+.sn .actor { position: absolute; inset: 0; overflow: hidden; overflow: clip; pointer-events: none; z-index: 5; visibility: hidden; }
+.sn .actor.on { visibility: visible; }
+.sn .actor > * { position: absolute; left: 0; top: 0; }
+.sn .actor video { width: 2px; height: 2px; opacity: .01; }
+.sn .actor canvas { display: block; width: 100%; height: 100%; }
+.sn .actor .figure { will-change: transform; }
+.sn .actor .under { background: radial-gradient(closest-side, #18243680, #18243640 45%, #18243600); }
+.sn .actor.dim .under { background: radial-gradient(closest-side, #000000a6, #00000059 45%, #0000); }
+.sn .actor button { pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+/* first part of the inner pages */
+.sn .opening { background: var(--tint); }
+.sn .opening .wrap { position: relative; padding-top: clamp(150px, 13vw, 230px); padding-bottom: clamp(64px, 7vw, 120px); min-height: min(76svh, 780px); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.sn .opening h1 { max-width: 9.4em; }
+.sn .opening .lead { margin-top: 24px; max-width: 27em; color: var(--soft); }
+.sn .opening .acts { margin-top: 32px; }
+.sn .opening .lane { --body: clamp(230px, 23vw, 390px); right: calc(var(--gut) + 3vw); bottom: 0; }
+
 /* call steps */
 .sn .steps { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(40px, 6vw, 110px); }
 .sn .founder { display: flex; align-items: center; gap: 22px; align-self: start; }
@@ -112,8 +135,16 @@
   .sn .burger { display: grid; margin-left: auto; }
   .sn .steps, .sn footer .wrap { grid-template-columns: 1fr; }
 }
+@media (max-width: 960px) {
+  .sn .opening .wrap { min-height: 0; justify-content: flex-start; padding-bottom: 292px; }
+  .sn .opening .lane { --body: 200px; --enter: pop; right: var(--gut); }
+}
 @media (max-width: 760px) {
   .sn { font-size: 17px; }
+  .sn .opening .wrap { padding-top: 104px; padding-bottom: 208px; }
+  .sn .opening .lead { margin-top: 18px; }
+  .sn .opening .acts { margin-top: 24px; }
+  .sn .opening .lane { --body: 146px; right: 26px; }
   .sn :is(.bar .wrap, .menu .top) { height: 64px; }
   .sn .steps li { grid-template-columns: 1fr; }
   .sn .founder img { width: 88px; height: 88px; }

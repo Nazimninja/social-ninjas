@@ -2,7 +2,6 @@ import React from 'react';
 import SEO from '../components/SEO';
 import SitePage from '../components/site/SitePage';
 import ServicesView from './services/ServicesView';
-import './services/services.css';
 
 const Services: React.FC = () => (
   <SitePage>

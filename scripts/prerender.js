@@ -205,7 +205,10 @@ function extractBlogPostsFull() {
 
 // Pages in the new look: their static HTML is made from the same React files the visitor's browser uses
 // (pages/home/HomeView.tsx and so on), so the words can never differ and the page looks finished before React starts.
-const newLookViews = { '': 'pages/home/HomeView.tsx', 'services': 'pages/services/ServicesView.tsx' };
+const newLookViews = {
+  '': 'pages/home/HomeView.tsx', 'services': 'pages/services/ServicesView.tsx', 'contact': 'pages/contact/ContactView.tsx',
+  'case-studies': 'pages/results/ResultsView.tsx', 'samples': 'pages/samples/SamplesView.tsx', 'about': 'pages/about/AboutView.tsx', 'blog': 'pages/blog/BlogView.tsx'
+};
 async function renderNewLook() {
   const { build } = await import('vite');
   const outDir = path.resolve(__dirname, '../.site-ssr');
@@ -238,38 +241,6 @@ async function renderNewLook() {
 
 // Render static HTML for marketing pages
 const marketingPagesContent = {
-  'about': `
-    <main style="max-width:800px;margin:120px auto 80px;padding:0 24px;width:100%;font-family:system-ui,sans-serif;">
-      <h1 style="font-size:40px;font-weight:800;color:#ffffff;margin-bottom:24px;line-height:1.2;">About Social Ninja's</h1>
-      <p style="font-size:17.5px;line-height:1.7;color:#a0a0b0;margin-bottom:24px;">Social Ninja's is a premium digital growth partner. Founded in Bangalore in 2022, we engineer automated revenue funnels and manage paid media for high-growth brands worldwide.</p>
-
-      <!-- Proof Numbers -->
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;margin:36px 0;text-align:center;">
-        <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:20px;">
-          <div style="font-size:32px;font-weight:800;color:#38bdf8;">12</div>
-          <div style="font-size:12px;font-weight:700;color:#e2e8f0;margin-top:6px;">Cars Sold in 90 Days (Client)</div>
-        </div>
-        <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:20px;">
-          <div style="font-size:32px;font-weight:800;color:#38bdf8;">5.4×</div>
-          <div style="font-size:12px;font-weight:700;color:#e2e8f0;margin-top:6px;">Instagram Reach Growth</div>
-        </div>
-        <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:20px;">
-          <div style="font-size:32px;font-weight:800;color:#38bdf8;">6.9×</div>
-          <div style="font-size:12px;font-weight:700;color:#e2e8f0;margin-top:6px;">Video Views Growth</div>
-        </div>
-        <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:20px;">
-          <div style="font-size:32px;font-weight:800;color:#38bdf8;">8.9×</div>
-          <div style="font-size:12px;font-weight:700;color:#e2e8f0;margin-top:6px;">Shares Growth</div>
-        </div>
-      </div>
-      
-      <h2 style="font-size:24px;font-weight:700;color:#ffffff;margin-top:40px;margin-bottom:16px;">Our Core Philosophy</h2>
-      <p style="font-size:16px;line-height:1.75;color:#a0a0b0;margin-bottom:20px;">We reject vanity metrics like clicks and impressions. Our media buyers focus on unit economics and Contribution Margin (net profit after ad spend, COGS, and shipping). By combining AI automation with conversion-focused design, we help D2C and B2B brands achieve predictable scale.</p>
-      
-      <h2 style="font-size:24px;font-weight:700;color:#ffffff;margin-top:40px;margin-bottom:16px;">Our Experience</h2>
-      <p style="font-size:16px;line-height:1.75;color:#a0a0b0;margin-bottom:20px;">We have been building growth systems since 2022. Our engineers deploy custom LLM pipelines, HubSpot integrations, and outbound sales tools. We run advertising operations out of Bangalore and support clients worldwide.</p>
-    </main>
-  `,
   'ai-products': `
     <main style="max-width:960px;margin:120px auto 80px;padding:0 24px;width:100%;font-family:system-ui,sans-serif;">
       <h1 style="font-size:42px;font-weight:800;color:#ffffff;margin-bottom:16px;line-height:1.2;">Our AI Product Suite</h1>
@@ -413,22 +384,6 @@ const marketingPagesContent = {
         <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
           <a href="/contact" style="background:#1F4B99;color:#ffffff;font-size:15px;font-weight:700;padding:14px 32px;border-radius:8px;text-decoration:none;">Book Free Strategy Call →</a>
         </div>
-      </div>
-    </main>
-  `,
-  'contact': `
-    <main style="max-width:680px;margin:120px auto 80px;padding:0 24px;width:100%;font-family:system-ui,sans-serif;text-align:center;">
-      <h1 style="font-size:40px;font-weight:800;color:#ffffff;margin-bottom:16px;line-height:1.2;">Book a Strategy Session</h1>
-      <p style="font-size:17.5px;color:#a0a0b0;margin-bottom:36px;line-height:1.6;">Let's audit your sales funnel. Schedule a 30-minute growth roadmap consultation with our global strategy team.</p>
-      
-      <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:36px;text-align:left;margin-bottom:40px;">
-        <h3 style="font-size:20px;color:#ffffff;margin-bottom:20px;">Contact Details</h3>
-        <p style="color:#a0a0b0;font-size:15px;margin-bottom:8px;line-height:1.6;"><strong>Office Headquarters:</strong> Social Ninja's Agency, Bangalore, Karnataka, India</p>
-        <p style="color:#707080;font-size:13.5px;margin-bottom:8px;line-height:1.6;"><strong>Clients:</strong> Working with brands worldwide</p>
-        <p style="margin-bottom:12px;"><a href="https://www.google.com/maps/place/Social+Ninja's/@21.0680074,82.7525294,17z/data=!3m1!4b1!4m6!3m5!1s0x2027c91d5288325f:0xbad4c06d3856e671!8m2!3d21.0680074!4d82.7525294!16s%2Fg%2F11zyznkfn_" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-size:13.5px;font-weight:600;text-decoration:none;">View on Google Maps →</a></p>
-        <p style="color:#a0a0b0;font-size:15px;margin-bottom:12px;line-height:1.6;"><strong>Email:</strong> info@socialninjas.in</p>
-        <p style="color:#a0a0b0;font-size:15px;margin-bottom:24px;line-height:1.6;"><strong>Hours:</strong> Mon - Sat | 10:00 AM - 7:00 PM IST</p>
-        <a href="mailto:info@socialninjas.in" style="display:inline-block;background:#1F4B99;color:#ffffff;font-size:14px;font-weight:600;padding:12px 24px;border-radius:8px;text-decoration:none;">Email Our Team</a>
       </div>
     </main>
   `,
@@ -1462,6 +1417,10 @@ function prerenderRoute(route, metadata, contentBodyHtml) {
 }
 
 // Dynamic routes list helper for index loop
+const newLookPage = {
+  rawBody: true,
+  editHead: html => html.replace('</head>', '  <link rel="preload" href="/home-v2/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />\n</head>')
+};
 const routes = {
   '': {
     title: "AI Performance Marketing Agency | Social Ninja's",
@@ -1479,12 +1438,12 @@ const routes = {
   'services': {
     title: "Digital Marketing Services | AI, Ads, Content & SEO",
     description: "Videos and content, Instagram, Facebook and Google ads, AI replies, websites and SEO from Social Ninja's. Pick one, or let one team do it all.",
-    rawBody: true,
-    editHead: html => html.replace('</head>', '  <link rel="preload" href="/home-v2/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />\n</head>')
+    ...newLookPage
   },
   'about': {
-    title: "About Us | AI Growth Agency for Global Brands",
-    description: "Social Ninja's is an AI-powered performance marketing agency founded in Bangalore in 2022, building ads, content and AI lead systems for brands worldwide."
+    title: "About Us | Social Ninja's Marketing Agency",
+    description: "Social Ninja's is a marketing agency founded in Bangalore in 2022. We make videos, run ads and set up AI replies for businesses all over the world.",
+    ...newLookPage
   },
   'ai-products': {
     title: "AI Products & SaaS | Fit Ninja by Social Ninja's",
@@ -1511,16 +1470,19 @@ const routes = {
     description: "Zero-latency autonomous growth engine qualifying inbound leads in seconds and synchronizing with your CRM."
   },
   'case-studies': {
-    title: "Case Studies & Playbooks | Social Ninja's",
-    description: "A real client result (12 luxury cars sold in 90 days from Instagram) plus sample playbooks showing how we approach D2C and restaurant growth."
+    title: "Results & Sample Plans | Social Ninja's",
+    description: 'A real client result: 12 luxury cars sold in the first 3 months from Instagram, with the numbers before and after. Plus two sample plans.',
+    ...newLookPage
   },
   'blog': {
-    title: "Blog | AI Marketing & Performance Growth Insights",
-    description: "Playbooks on AI sales automation, Meta ads, GEO and content systems from the Social Ninja's team. Practical growth insights, no fluff."
+    title: 'Blog | AI Marketing, Ads, Content & SEO',
+    description: "Guides from Social Ninja's on Instagram, ads, AI replies, AI search and content for growing businesses.",
+    ...newLookPage
   },
   'contact': {
-    title: "Book a Free Growth Strategy Session | Social Ninja's",
-    description: "Book a 15-minute growth strategy session. We'll audit your funnels and outline an AI-powered action plan for your brand.",
+    title: "Book a Free Call | Contact Social Ninja's",
+    description: "Book a free 30-minute call with Social Ninja's, or send a message. We make videos, run ads and set up AI replies for businesses worldwide.",
+    ...newLookPage,
     schemas: [
       {
         "@context": "https://schema.org",
@@ -1606,8 +1568,9 @@ const routes = {
     description: "Join Social Ninja's team of AI engineers and growth strategists scaling revenue globally."
   },
   'samples': {
-    title: "High-Retention Reels Studio & Samples | Social Ninja's",
-    description: "Explore high-retention vertical Reels edited for aesthetic clinics, interior designers, and modern brands. Start the $200 4-Reel Growth Trial."
+    title: "4 Reels for $200 from Your Phone Clips | Social Ninja's",
+    description: 'Send short clips from your phone and get 4 finished Reels in 10 days, with scripts, words on screen and sound. $200 once, no contract.',
+    ...newLookPage
   }
 };
 
@@ -1629,7 +1592,7 @@ for (const [route, meta] of Object.entries(routes)) {
     `;
 
     // Dynamic case-studies page body
-    if (route === 'case-studies') {
+    if (route === 'case-studies' && !newLookViews[route]) {
       let caseStudyCardsHtml = '<div style="display:flex;flex-direction:column;gap:32px;">';
       for (const [slug, cs] of Object.entries(caseStudiesPrerenderData)) {
         caseStudyCardsHtml += `
@@ -1674,7 +1637,7 @@ for (const [route, meta] of Object.entries(routes)) {
     }
 
     // Dynamic blog list page body
-    if (route === 'blog') {
+    if (route === 'blog' && !newLookViews[route]) {
       let postListHtml = '<div style="display:flex;flex-direction:column;gap:28px;">';
       blogPosts.forEach(post => {
         postListHtml += `

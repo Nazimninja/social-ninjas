@@ -1,0 +1,3 @@
+# moves.sh   all moves of the small ninja, one after the other, low priority, waits below 30% battery. mv/STOP ends it
+cd "$(dirname "$0")"; for m in ${*:-idle drop hop pop off flip wave point}; do while :; do [ -e mv/STOP ] && exit; if ! pmset -g batt | grep -q 'AC Power' && [ "$(pmset -g batt | grep -oE '[0-9]+%' | tr -d %)" -lt 32 ]; then echo "waiting for power"; sleep 60; continue; fi
+nice -n 12 v/bin/python moves.py c $m 2>&1 | grep -E "rror"; n=$(python3 -c "import json;print(json.load(open('mv/$m.json'))['n'])"); [ $(ls mv/$m | grep -cE '^[0-9]{4}\.png$') -ge $n ] && break; done; echo "$m done $(date +%H:%M)"; done; echo MOVESDONE

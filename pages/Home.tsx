@@ -3,7 +3,6 @@ import SEO from '../components/SEO';
 import SitePage from '../components/site/SitePage';
 import HomeView from './home/HomeView';
 import { startHero } from './home/hero';
-import './home/home.css';
 
 const Home: React.FC = () => (
   <SitePage start={startHero}>

@@ -1,0 +1,21 @@
+/* The results page only. The dark number part is shared with the home page: components/site/proof.css. */
+.sn .did .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px clamp(40px, 6vw, 110px); }
+.sn .did ol { border-top: 1px solid var(--line); }
+.sn .did li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 10px 40px; padding: 30px 0 32px; border-bottom: 1px solid var(--line); }
+.sn .learned .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px clamp(28px, 4vw, 72px); margin: clamp(32px, 4vw, 60px) 0 clamp(28px, 3vw, 48px); font-size: clamp(19px, 1.5vw, 24px); line-height: 1.42; letter-spacing: -.012em; color: var(--soft); }
+.sn .learned b { font-weight: 550; color: var(--navy); }
+.sn .learned .fine { margin-top: 18px; }
+.sn .plans .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px clamp(40px, 6vw, 110px); }
+.sn .plans .wrap > div { position: relative; }
+.sn .plans .wrap > div > p { margin-top: 20px; max-width: 24em; }
+.sn .plans .lane { --body: clamp(190px, 16vw, 270px); left: 4vw; bottom: calc(-1 * var(--gap)); }
+.sn .plans ul { border-top: 1px solid var(--line); }
+.sn .plans li { padding: 32px 0 26px; border-bottom: 1px solid var(--line); }
+.sn .plans li h3 { font-size: clamp(25px, 2.1vw, 34px); letter-spacing: -.03em; line-height: 1.15; margin: 6px 0 14px; }
+.sn .plans li .more { margin-top: 10px; }
+@media (max-width: 960px) {
+  .sn :is(.did, .plans) .wrap, .sn .learned .three { grid-template-columns: minmax(0, 1fr); }
+  .sn .plans .wrap > div { padding-bottom: 230px; }
+  .sn .plans .lane { --body: 170px; left: auto; right: 30px; bottom: -32px; }
+}
+@media (max-width: 760px) { .sn .did li { grid-template-columns: 1fr; } .sn .plans .wrap > div { padding-bottom: 186px; } .sn .plans .lane { --body: 140px; } }

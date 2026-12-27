@@ -1,0 +1,14 @@
+/* The list of articles only. Shared looks are in components/site/site.css. */
+.sn.blog .opening .wrap { min-height: min(62svh, 620px); }
+.sn .list { padding-top: clamp(56px, 6vw, 100px); }
+.sn .newest { display: block; padding-bottom: clamp(40px, 5vw, 76px); }
+.sn .newest h3 { font-size: clamp(31px, 3.7vw, 62px); line-height: 1.07; letter-spacing: -.036em; max-width: 17em; margin: 14px 0 18px; }
+.sn .newest .soft { max-width: 38em; }
+.sn .list li { border-top: 1px solid var(--line); }
+.sn .list li a { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 8px 40px; padding: 28px 0 30px; }
+.sn .list li h3 { max-width: 28em; }
+.sn .list li .soft { margin-top: 10px; max-width: 42em; }
+.sn .list li .fine { padding-top: 5px; }
+.sn .list h3 .arr { display: inline-block; vertical-align: -.02em; margin-left: 4px; color: var(--blue); }
+.sn .list a:hover h3 { text-decoration: underline; text-decoration-color: var(--sky); text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
+@media (max-width: 760px) { .sn .list li a { grid-template-columns: minmax(0, 1fr); padding: 24px 0 26px; } }

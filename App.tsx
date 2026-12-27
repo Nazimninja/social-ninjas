@@ -12,11 +12,23 @@ import { nav } from './components/site/site';
 import Home from './pages/Home';
 import Services from './pages/Services';
 
+// Pages in the new look that load when needed. ready() fetches the page the visitor opens first before React starts, so the
+// static page that is already on screen is not replaced by a loading screen. Its code is kept, so it then shows at once.
+const page = (load: () => Promise<{ default: React.ComponentType }>) => {
+  let code: { default: React.ComponentType } | null = null;
+  const get = () => load().then(m => (code = m));
+  const Later = lazy(get);
+  const Page: React.FC = () => (code ? <code.default /> : <Later />);
+  return { Page, get };
+};
+const about = page(() => import('./pages/About')), contact = page(() => import('./pages/Contact')), results = page(() => import('./pages/CaseStudies'));
+const samples = page(() => import('./pages/ReelsPortfolio')), blog = page(() => import('./pages/Blog'));
+const { Page: About } = about, { Page: Contact } = contact, { Page: CaseStudies } = results, { Page: ReelsPortfolio } = samples, { Page: Blog } = blog;
+const FIRST: Record<string, { get: () => Promise<unknown> }> = { '/about': about, '/contact': contact, '/case-studies': results, '/samples': samples, '/blog': blog };
+export const ready = (path: string): Promise<unknown> => FIRST[path.replace(/\/+$/, '')]?.get().catch(() => {}) ?? Promise.resolve();
+
 // Lazy Load Pages for Performance Optimization
 const GrowthSystems = lazy(() => import('./pages/GrowthSystems'));
-const About = lazy(() => import('./pages/About'));
-const Contact = lazy(() => import('./pages/Contact'));
-const CaseStudies = lazy(() => import('./pages/CaseStudies'));
 const CaseStudyDetail = lazy(() => import('./pages/CaseStudyDetail'));
 const Careers = lazy(() => import('./pages/Careers'));
 
@@ -28,7 +40,6 @@ const ServiceDetail = lazy(() => import('./pages/ServiceDetail'));
 const LeadAutomation = lazy(() => import('./pages/promo/LeadAutomation'));
 const AIProducts = lazy(() => import('./pages/AIProducts'));
 const AIProductLanding = lazy(() => import('./pages/AIProductLanding'));
-const ReelsPortfolio = lazy(() => import('./pages/ReelsPortfolio'));
 const Tools = lazy(() => import('./pages/Tools'));
 const ExternalRedirect: React.FC<{ to: string }> = ({ to }) => {
   useEffect(() => {
@@ -41,7 +52,6 @@ const ExternalRedirect: React.FC<{ to: string }> = ({ to }) => {
   );
 };
 
-const Blog = lazy(() => import('./pages/Blog'));
 const BlogPost = lazy(() => import('./pages/BlogPost'));
 const Admin = lazy(() => import('./pages/Admin'));
 
@@ -68,7 +78,7 @@ const LoadingFallback = () => (
 
 // Pages in the new look: they bring their own top bar and footer (components/site/Parts.tsx) and keep their own
 // place on the page (components/site/SitePage.tsx). When a page gets the new look, add its address here.
-const NEW_LOOK = ['/', '/services'];
+const NEW_LOOK = ['/', '/services', '/contact', '/case-studies', '/samples', '/about', '/blog'];
 const isNewLook = (path: string | null) => path !== null && NEW_LOOK.includes(path.length > 1 ? path.replace(/\/+$/, '') : path);
 
 // Scroll to top and track SPA page views on route change or hash navigation
@@ -136,16 +146,16 @@ const AnimatedRoutes: React.FC = () => {
         <Route path="/tools/us-take-home-pay-calculator" element={<ExternalRedirect to="https://salary.socialninjas.in/salary-calculator/" />} />
         <Route path="/tools/hourly-to-salary-calculator" element={<ExternalRedirect to="https://salary.socialninjas.in/" />} />
         <Route path="/tools/mortgage-rate-calculator" element={<ExternalRedirect to="https://mortgage.socialninjas.in/" />} />
-        <Route path="/about" element={<PageTransition><About /></PageTransition>} />
-        <Route path="/contact" element={<PageTransition><Contact /></PageTransition>} />
-        <Route path="/case-studies" element={<PageTransition><CaseStudies /></PageTransition>} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/case-studies" element={<CaseStudies />} />
         <Route path="/case-studies/:id" element={<PageTransition><CaseStudyDetail /></PageTransition>} />
-        <Route path="/samples" element={<PageTransition><ReelsPortfolio /></PageTransition>} />
+        <Route path="/samples" element={<ReelsPortfolio />} />
         <Route path="/reels" element={<Navigate to="/samples" replace />} />
         <Route path="/portfolio/reels" element={<Navigate to="/samples" replace />} />
         <Route path="/careers" element={<PageTransition><Careers /></PageTransition>} />
 
-        <Route path="/blog" element={<PageTransition><Blog /></PageTransition>} />
+        <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:id" element={<PageTransition><BlogPost /></PageTransition>} />
         <Route path="/admin" element={<PageTransition><Admin /></PageTransition>} />
         <Route path="/standalone-crm" element={<Navigate to="/admin" replace />} />
