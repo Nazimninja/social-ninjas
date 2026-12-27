@@ -926,7 +926,7 @@ Social Ninja's builds custom [AI lead automation systems](/services/ai-automatio
       },
       {
         heading: 'Preparing for the GEO-First Era',
-        body: 'Winning the GEO era requires restructuring your content creation process. Moving away from short, keyword-stuffed articles, you must build comprehensive guides that answer multi-intent queries, provide downloadable checklists, and provide clear value. Social Ninja\'s designs GEO growth frameworks that guarantee your brand is indexed and cited by major LLM engines.',
+        body: 'Winning the GEO era requires restructuring your content creation process. Moving away from short, keyword-stuffed articles, you must build comprehensive guides that answer multi-intent queries, provide downloadable checklists, and provide clear value. Social Ninja\'s designs GEO growth frameworks that help your brand get found and named by major LLM engines.',
         highlight: 'The future of search belongs to brands that focus on unique data, structured markup, and verified authority.',
         highlightColor: '#1F4B99',
       }
@@ -953,7 +953,7 @@ Generative search engines do not crawl websites like Google's old PageRank index
 
 Winning the GEO era requires restructuring your content creation process. Moving away from short, keyword-stuffed articles, you must build comprehensive guides that answer multi-intent queries, provide downloadable checklists, and provide clear value. 
 
-Social Ninja's designs [GEO growth frameworks and web architectures](/services/web-seo) that guarantee your brand is indexed and cited by major LLM engines.
+Social Ninja's designs [GEO growth frameworks and web architectures](/services/web-seo) that help your brand get found and named by major LLM engines.
     `,
     cta: 'Get Your GEO Strategy →',
     ctaHref: '/contact',
