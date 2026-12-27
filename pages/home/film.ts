@@ -1,4 +1,4 @@
-/* Plays the ninja's film clips on the first screen. A clip is fetched whole, so it never stops halfway. The next clip lies
+/* Plays the ninja's film clips, on the first screen and in the rooms below it. A clip is fetched whole, so it never stops halfway. The next clip lies
    ready underneath and is only shown when its first picture is there, so nothing flashes. */
 import { FILMS } from './demos';
 
@@ -16,8 +16,9 @@ async function best(tall: boolean): Promise<string> {
   return 'h264';
 }
 
-export function makeFilm(box: HTMLElement, tall: boolean, signal: AbortSignal) {
-  const shape = tall ? 'p' : 'w', kind = best(tall), clips = new Map<string, Promise<HTMLVideoElement>>(), urls: string[] = [];
+let asked: Promise<string> | null = null;
+export function makeFilm(box: HTMLElement, tall: boolean, signal: AbortSignal, dir = FILMS) {
+  const shape = tall ? 'p' : 'w', kind = (asked ??= best(tall)), clips = new Map<string, Promise<HTMLVideoElement>>(), urls: string[] = [];
   let now: HTMLVideoElement | null = null, z = 1, turn = 0, held = false;
 
   /* fetch a clip and lay it ready, unseen */
@@ -25,7 +26,7 @@ export function makeFilm(box: HTMLElement, tall: boolean, signal: AbortSignal) {
     let p = clips.get(name);
     if (p) return p;
     p = (async () => {
-      const r = await fetch(`${FILMS}/${name}-${shape}.${await kind}.mp4`, { signal });
+      const r = await fetch(`${dir}/${name}-${shape}.${await kind}.mp4`, { signal });
       if (!r.ok) throw new Error(`${name}: ${r.status}`);
       const url = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'video/mp4' })); urls.push(url);
       const v = document.createElement('video');
@@ -68,6 +69,6 @@ export function makeFilm(box: HTMLElement, tall: boolean, signal: AbortSignal) {
     current: () => now,
     hold: (h: boolean) => { held = h; if (now) { if (h) now.pause(); else if (!now.ended) now.play().catch(() => {}); } },
     drop: (name: string) => { clips.get(name)?.then(v => { if (v !== now) { v.removeAttribute('src'); v.load(); v.remove(); clips.delete(name); } }).catch(() => {}); },
-    end: () => { turn++; clips.forEach(p => p.then(v => { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); }).catch(() => {})); urls.forEach(u => URL.revokeObjectURL(u)); },
+    end: () => { turn++; clips.forEach(p => p.then(v => { v.pause(); v.removeAttribute('src'); v.load(); v.remove(); }).catch(() => {})); clips.clear(); now = null; urls.forEach(u => URL.revokeObjectURL(u)); },
   };
 }

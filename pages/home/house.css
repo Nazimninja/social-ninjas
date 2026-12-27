@@ -1,0 +1,107 @@
+/* The house on the home page: seven rooms, one under the other. Computers: words on the empty wall of the picture.
+   Phones: words on a plain band (the floor between two storeys), the picture under it. He never passes over words. */
+.sn .house { overflow: hidden; overflow: clip; background: var(--night); }
+.sn .room { position: relative; overflow: hidden; overflow: clip; container-type: size; height: 62.5vw; height: clamp(56vw, 100svh, 62.5vw); --ink: var(--navy); --rule: #152a4540; color: var(--ink); }
+.sn .room.lit { --ink: #fff; --rule: #ffffff55; }
+.sn .room .set { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 1.6; }
+.sn .room .set picture, .sn .room .shots, .sn .room .shots > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sn .room .set img, .sn .room .shots video { width: 100%; height: 100%; object-fit: cover; }
+.sn .room .shots { isolation: isolate; }
+.sn .room .tell { position: absolute; z-index: 2; left: var(--gut); top: max(100px, 8.2cqw); width: 32cqw; }
+.sn .room .num { font-weight: 600; font-size: max(16px, 1.15cqw); margin-bottom: .9cqw; }
+.sn .room h2 { font-size: 3.25cqw; line-height: 1.04; }
+.sn .room .say2 { font-size: max(16px, 1.22cqw); line-height: 1.5; margin-top: 1.3cqw; max-width: 31em; }
+.sn .room ul { margin-top: 1.2cqw; font-weight: 550; font-size: max(15.5px, 1.12cqw); }
+.sn .room li { padding: .55cqw 0; border-top: 1px solid var(--rule); }
+.sn .room li:last-child { border-bottom: 1px solid var(--rule); }
+.sn .room .more { margin-top: .7cqw; font-size: max(16px, 1.12cqw); text-decoration-color: currentColor; }
+.sn .room .acts { margin-top: 1.8cqw; }
+.sn .room.lit :focus-visible { outline-color: #fff; }
+@media (min-width: 761px) { .sn .r-ads .tell { width: 28.5cqw; } .sn .r-video .tell { width: 30cqw; } }
+/* wide, low windows cut the top of the picture: less text, so it stays on the empty wall */
+@media (min-width: 1101px) and (min-aspect-ratio: 17/10) {
+  .sn .room .tell { top: max(92px, 6cqw); }
+  .sn .room .set { bottom: auto; top: 0; transform: translateY(calc((100cqh - 62.5cqw) * .62)); }
+  .sn .room ul { display: none; }
+  .sn .r-result .more { margin-top: .3cqw; }
+}
+/* soft shade behind the words where the wall has a pattern */
+.sn .room::after { content: ''; position: absolute; inset: 0 52% 0 0; pointer-events: none; -webkit-mask-image: linear-gradient(#000 50%, #0000 74%); mask-image: linear-gradient(#000 50%, #0000 74%); }
+.sn .r-lobby::after, .sn .r-call::after { background: linear-gradient(90deg, #dedad3cc, #dedad399 55%, #dedad300); }
+.sn .r-video::after { background: linear-gradient(90deg, #a5c4deb3, #a5c4de80 55%, #a5c4de00); }
+.sn .r-web::after { background: linear-gradient(90deg, #edebe7d9, #edebe7b3 60%, #edebe700); }
+.sn .r-ads::after { background: linear-gradient(90deg, #17395b99, #17395b66 60%, #17395b00); }
+.sn .r-replies::after { background: linear-gradient(90deg, #0b172880, #0b172800); }
+.sn .r-result::after { background: linear-gradient(90deg, #0d1f37d9, #0d1f37b8 62%, #0d1f3700); }
+/* the result */
+.sn .r-result h2 b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--sky); font-size: 2.6em; line-height: .8; letter-spacing: -.06em; display: block; margin: 0 0 .09em -.04em; }
+.sn .r-result h2 { font-size: 2.35cqw; line-height: 1.1; }
+.sn .r-result .say2 { margin-top: .9cqw; }
+.sn .room dl { margin: 1cqw 0 .8cqw; font-size: max(16px, 1.2cqw); }
+.sn .room dl > div { display: flex; justify-content: space-between; gap: 1em; padding: .42cqw 0; border-top: 1px solid var(--rule); }
+.sn .room dd { margin: 0; font-variant-numeric: tabular-nums; }
+.sn .room dd b { font-weight: 600; font-size: 1.12em; }
+.sn .room dd i { display: inline-block; width: 1.5em; height: .5em; margin: 0 .5em; background: linear-gradient(currentColor, currentColor) 0 50% / 100% 1.5px no-repeat, linear-gradient(45deg, #0000 50%, currentColor 50%) 100% 0 / 0 0 no-repeat; clip-path: none; position: relative; }
+.sn .room dd i::after { content: ''; position: absolute; right: 0; top: calc(50% - 3.5px); width: 7px; height: 7px; box-sizing: border-box; border: solid; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+.sn .room .tiny { font-size: 14.5px; }
+/* the example chat of the night room */
+.sn .late { position: absolute; z-index: 3; left: 45.5%; width: 34%; bottom: 53.5%; display: flex; flex-direction: column; gap: .6cqw; font-size: max(16px, 1.3cqw); line-height: 1.3; transition: opacity .2s; }
+.sn .late.out { opacity: 0; }
+.sn .late span { align-self: center; font-size: max(14px, .98cqw); color: #fff; background: #0b1728; padding: .25em .9em; border-radius: 99px; }
+.sn .late p { padding: .62em 1.05em; border-radius: 1.15em; max-width: 82%; box-shadow: 0 .5cqw 2cqw #0b172866; }
+.sn .late .them { background: #fff; color: var(--night); align-self: flex-start; }
+.sn .late .us { background: var(--sky); color: var(--night); font-weight: 550; align-self: flex-end; }
+.sn .room[data-now] .late p:not(.on) { visibility: hidden; }
+.sn .room[data-now] .late p.on { animation: sn-in .35s cubic-bezier(.2, .8, .3, 1); }
+.sn .room[data-now=before] .late span { visibility: hidden; }
+/* pause */
+.sn .room .rest { display: none; position: absolute; z-index: 4; left: calc(var(--gut) - 14px); bottom: 14px; width: 44px; height: 44px; border-radius: 6px; background: #0b1728b3; place-items: center; }
+.sn .house.live .rest { display: grid; }
+.sn .room .rest::before { content: ''; width: 14px; height: 15px; background: linear-gradient(90deg, #fff 36%, #0000 36% 64%, #fff 64%); }
+.sn .room .rest[aria-pressed=true]::before { background: #fff; clip-path: polygon(8% 0, 100% 50%, 8% 100%); }
+
+/* below the house */
+.sn .after .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(36px, 6vw, 110px); }
+.sn .after .founder { margin-top: clamp(28px, 3vw, 52px); }
+.sn .road { counter-reset: n; }
+.sn .road li { counter-increment: n; display: grid; grid-template-columns: clamp(52px, 6vw, 104px) 1fr; padding: 24px 0 26px; border-top: 1px solid var(--line); }
+.sn .road li::before { content: counter(n); grid-row: 1 / 3; font-size: clamp(38px, 3.6vw, 60px); line-height: .9; font-weight: 500; letter-spacing: -.04em; color: var(--blue); }
+.sn .road p { color: var(--soft); margin-top: 6px; }
+.sn .after .try { grid-column: 1 / -1; margin-top: 0; padding-top: 28px; border-top: 1px solid var(--line); }
+.sn .lastcall { margin-top: 32px; }
+
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+  .sn .room { height: auto; container-type: inline-size; background: var(--band); }
+  .sn .room::after { content: none; }
+  .sn .r-lobby { --band: #dcd8d1; } .sn .r-video { --band: #a9c6e0; } .sn .r-ads { --band: #1b4468; } .sn .r-replies { --band: #0c1c33; }
+  .sn .r-web { --band: #ebe9e5; } .sn .r-result { --band: #10253f; } .sn .r-call { --band: #dfd9ce; }
+  .sn .room .tell { position: relative; left: auto; top: auto; width: auto; padding: 26px var(--gut) 16px; }
+  .sn .room .set { position: relative; aspect-ratio: 1290 / 1421; max-height: max(62svh, 390px); width: 100%; }
+  .sn .r-replies .set { max-height: none; }
+  .sn .room .set img, .sn .room .shots video { object-position: 50% 100%; }
+  .sn .room .num { margin-bottom: 7px; font-size: 16px; }
+  .sn .room h2 { font-size: min(8.1vw, 52px); }
+  .sn .room .say2 { font-size: 16.5px; line-height: 1.45; margin-top: 11px; }
+  .sn .room ul { display: none; }
+  .sn .room .more { font-size: 16px; margin-top: 4px; }
+  .sn .room .acts { margin-top: 16px; }
+  .sn .r-result h2 { font-size: min(6vw, 38px); display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; }
+  .sn .r-result h2 b { font-size: 2.9em; margin: 0; }
+  .sn .r-result .say2 { margin-top: 10px; }
+  /* the result: his cabinet right under the number, the table of numbers below the picture */
+  .sn .r-result { display: flex; flex-direction: column; }
+  .sn .r-result .tell { display: contents; }
+  .sn .r-result .tell > * { margin-inline: var(--gut); }
+  .sn .r-result h2 { padding-top: 26px; }
+  .sn .r-result .say2 { margin-bottom: 16px; }
+  .sn .r-result .set { order: 1; }
+  .sn .r-result :is(dl, .tiny, .more) { order: 2; }
+  .sn .r-result .more { margin-block: 8px 20px; align-self: flex-start; }
+  .sn .room dl { font-size: 17px; margin-block: 14px 10px; }
+  .sn .room dl > div { padding: 8px 0; }
+  .sn .late { left: 3%; width: 77%; bottom: auto; top: 1.6%; gap: 4px; font-size: min(3.95vw, 26px); }
+  .sn .late span { font-size: min(3.6vw, 22px); }
+  .sn .late p { padding: .33em .8em; }
+  .sn .room .rest { left: 10px; bottom: 16px; }
+  .sn .after .wrap { grid-template-columns: 1fr; }
+}

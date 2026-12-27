@@ -1,6 +1,10 @@
 # Pictures and font of the pages in the new look. Cached for a year: when they change, use a new folder name (home-v3).
 /home-v2/*
   Cache-Control: public, max-age=31536000, immutable
-# The films of the first screen. Same rule: when one changes, use a new folder name (home-v4) here, in _routes.json and in pages/home/demos.ts.
+# The films of the first screen. Same rule: when one changes, use a new folder name here, in _routes.json and in pages/home/demos.ts.
 /home-v3/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The rooms of the house on the home page (pages/home/rooms.ts). Same rule: next time home-v5.
+/home-v4/*
   Cache-Control: public, max-age=31536000, immutable

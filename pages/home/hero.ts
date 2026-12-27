@@ -1,11 +1,12 @@
 /* The first screen. The ninja waits and looks at the cursor. When the visitor picks a business, a short film shows what
    we would do for it, and the words here follow the film. Nothing listens to scrolling. If films are not allowed (reduced
    motion, data saver, low power mode) the same story is told with one still picture and all four lines.
-   Also the example chats further down. startHero() returns a function that undoes everything. */
+   startHero() returns a function that undoes everything. */
 import { TALL } from '../../components/site/settings';
 import { AT, DEMOS, FILMS, type Demo } from './demos';
 import { makeFilm } from './film';
 import { startLook } from './look';
+import { guide } from './guide';
 
 export function startHero(root: HTMLElement): () => void {
   const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector(s) as T;
@@ -20,6 +21,8 @@ export function startHero(root: HTMLElement): () => void {
   const film = makeFilm(clips, tall, signal);
   const look = hover && !tall && !still ? startLook($<HTMLCanvasElement>('#look'), hero, film.current, signal) : null;
   hero.classList.add('live');
+
+  let out = false; // he is down in the house
 
   /* ---- words that follow the film ---- */
   const tell = (text: string) => { if (line.textContent === text) return; line.textContent = text; line.animate?.([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: still ? 0 : 260, easing: 'cubic-bezier(.2,.8,.3,1)' }); };
@@ -52,7 +55,7 @@ export function startHero(root: HTMLElement): () => void {
   };
 
   /* ---- waiting: he breathes, blinks and looks ---- */
-  const idle = async (fade = 0) => { if (await film.show('idle', { loop: true, fade })) look?.on(true); };
+  const idle = async (fade = 0) => { if (out) return; if (await film.show('idle', { loop: true, fade })) look?.on(true); };
   const fail = () => { // films may not play here: tell it with pictures
     if (signal.aborted) return;
     still = true; hero.classList.add('still'); look?.on(false); clips.replaceChildren(); if (demo) picture(demo);
@@ -76,7 +79,7 @@ export function startHero(root: HTMLElement): () => void {
     p.dataset.s = s; clips.replaceChildren(p); finish();
   };
   const choose = async (d: Demo) => {
-    const from = demo; demo = d; step = -2; paused = false; hold();
+    const from = demo; demo = d; out = false; step = -2; paused = false; hold();
     picks.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === d.id)));
     const on = picks.find(b => b.dataset.id === d.id)!, row = on.parentElement!;
     hero.dataset.state = 'play'; if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2 });
@@ -109,12 +112,26 @@ export function startHero(root: HTMLElement): () => void {
 
   /* ---- he jumps when you tap him ---- */
   poke.addEventListener('click', async () => {
-    if (still || demo || !clips.children.length) return;
+    if (still || demo || out || !clips.children.length) return;
     try {
       look?.on(false);
       if (await film.show('tap', { fade: 90 })) film.current()!.onended = () => { if (!demo) idle(110).catch(() => {}); };
     } catch { idle().catch(() => {}); }
   }, { signal });
+
+  /* ---- he goes down into the house, and comes back (house.ts asks) ---- */
+  guide.hero = {
+    free: () => !demo && !still && (out || film.current()?.dataset.clip === 'idle'),
+    go: async what => {
+      if (still || demo || (what === 'return' && !out)) return false;
+      try {
+        out = what === 'leave'; look?.on(false);
+        if (!await film.show(what, { fade: 90 })) return false;
+        if (!out) film.current()!.onended = () => { if (!demo && !out) idle(110).catch(() => {}); };
+        return true;
+      } catch { if (!out) idle().catch(() => {}); return false; }
+    },
+  };
 
   /* ---- rest when nobody looks, or when asked to ---- */
   let away = false;
@@ -126,20 +143,5 @@ export function startHero(root: HTMLElement): () => void {
 
   if (document.readyState === 'complete') begin(); else addEventListener('load', begin, { signal, once: true });
 
-  /* ---- example chats further down ---- */
-  const tabs = $$('[role=tab]');
-  const pick = (i: number, focus = false) => {
-    tabs.forEach((b, k) => { const on = k === i; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; $('#c' + k).hidden = !on; });
-    if (focus) tabs[i].focus();
-  };
-  pick(0);
-  tabs.forEach((b, i) => {
-    b.addEventListener('click', () => pick(i), { signal });
-    b.addEventListener('keydown', e => {
-      const d = ({ ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 } as Record<string, number>)[e.key];
-      if (d) { e.preventDefault(); pick((i + d + tabs.length) % tabs.length, true); }
-    }, { signal });
-  });
-
-  return () => { gone.abort(); cancelAnimationFrame(raf); seen.disconnect(); fits.disconnect(); film.end(); };
+  return () => { gone.abort(); guide.hero = null; cancelAnimationFrame(raf); seen.disconnect(); fits.disconnect(); film.end(); };
 }
