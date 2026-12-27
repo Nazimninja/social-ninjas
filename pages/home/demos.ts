@@ -1,4 +1,4 @@
-/* The businesses a visitor can pick on the first screen. To add one: render its film (film-source/README.md), put the
+/* The businesses a visitor can pick on the first screen. To add one: render its film (film-source/v5/README.md), put the
    files in public/home-v3/ and add it to DEMOS. Nothing else has to change. Every name and message is an example.
    `at` are the moments in the film, in seconds: each step begins, each message is sent, the film ends. */
 export const FILMS = '/home-v3';
@@ -21,5 +21,11 @@ export const DEMOS: Demo[] = [
     steps: ['We film your car.', 'Buyers near you see it.', 'AI answers their messages.', 'Test drives fill your week.'],
     chat: ['Is the white car still for sale?', 'Yes. Want to drive it?', 'Saturday at 11?', 'Booked for Saturday.'],
     alt: 'The cloth ninja in front of a white car. The phone shows an answered message and the bookings board is almost full.',
+  },
+  {
+    id: 'restaurant', name: 'Restaurant', your: 'your restaurant',
+    steps: ['We film your food.', 'People near you see it.', 'AI answers their messages.', 'Your tables fill up.'],
+    chat: ['Table for two on Saturday?', 'Yes. 7:30 or 8:15?', '8:15 please', 'Booked for Saturday.'],
+    alt: 'The cloth ninja next to a set table for two. The phone shows an answered message and the bookings board is almost full.',
   },
 ];

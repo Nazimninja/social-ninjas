@@ -121,9 +121,52 @@ def after_car(st,a,S):
     a.k(e+.48,'io',yaw=-.20,hyaw=.16,hpitch=0,frown=-.12,brow=.8,lh=(-.062,-.012,.096),rh=(.034,-.040,.068),lean=-.06,side=-.08,hroll=.06).k(e+.60,'out',lh=(-.064,-.008,.104)).hold(e+1.02,'yaw','hyaw','lh','rh','lean','side','brow','hroll')
     a.k(e+1.30,'io',yaw=0,hyaw=0,lh=REST['lh'],rh=(.054,-.016,.118),lean=0,side=0,hroll=-.05).k(e+1.42,'s',rh=(.042,-.020,.122)).k(e+1.55,'s',rh=(.057,-.014,.116)).k(e+1.68,'s',rh=(.044,-.020,.120)).k(e+1.98,'io',brow=0,hroll=0,**REST)
     blink(a,[1.10,2.90,p+.60,p+1.28,p+2.6,p+4.95,b+.34,e+.40,e+1.36]); finish(st,a,e,p)
+def act_restaurant(st):
+    a=rest0(Act(END+1)); S=spot(st)
+    # looks up, jumps out of the way, and the table lands where he was looking
+    a.k(.06,hyaw=0,hpitch=0,brow=0).k(.28,'io',hpitch=-.32,hyaw=-.08,brow=1.0,lh=(-.044,-.020,.072),rh=(.044,-.020,.072)); hop(a,.56,.86,S,.030,yaw=-.42); a.hold(.44,'hpitch','hyaw','brow').k(.84,'io',hpitch=.02,hyaw=-.18,brow=.3)
+    a.k(1.02,sq=1,hz=0).hold(1.02,'brow').k(1.11,'out',sq=1.07,hz=.002,brow=1.1).k(1.27,'io',sq=1,hz=0,brow=.3)
+    # conducts the rest of the room in: chair, chair, lamps
+    a.hold(1.16,'lean','twist','lh','rh').k(1.32,'io',lh=(-.038,-.030,.114),lean=-.07,twist=.10).k(1.47,'in',lh=(-.066,-.032,.068),lean=.13,twist=-.28).k(1.60,'out',lh=(-.056,-.034,.080),lean=.06)
+    a.hold(1.44,'rh').k(1.64,'io',rh=(.038,-.030,.116),lean=-.07,twist=.18).k(1.79,'in',rh=(-.006,-.064,.078),lean=.14,twist=-.46).k(1.92,'out',rh=(.004,-.060,.086),lean=.05)
+    a.hold(1.88,'hpitch','sq','hz').k(2.10,'io',lh=(-.040,-.032,.126),rh=(.036,-.034,.126),lean=-.10,twist=0,hpitch=-.22,sq=1.06,hz=.004,brow=.8).k(2.32,'in',lh=(-.034,-.050,.066),rh=(.032,-.050,.066),lean=.16,sq=.90,hz=-.005,hpitch=.06).k(2.50,'io',sq=1,hz=0,lean=0)
+    # chef's kiss
+    a.hold(2.44,'rh','lh','yaw','hyaw','hpitch','side','brow').k(2.66,'io',rh=(.006,-.062,.098),lh=(-.040,-.018,.060),yaw=-.10,hyaw=.02,hpitch=.10,lean=.08,brow=.1).k(2.72,hpitch=.12).k(2.86,'out',rh=(.060,-.040,.122),lean=-.14,hpitch=-.10,side=.07,brow=1.0).hold(3.00,'rh','lean','hpitch','side','brow','yaw').k(3.22,'io',lean=0,side=0,yaw=0,hpitch=0,brow=.2,**REST)
+    return common(st,a,S)
+def after_restaurant(st,a,S):
+    p=P0; t,b=mark(st,p)
+    # the phone lands: a start, then he puts it straight
+    a.hold(p+.16,'hyaw','hpitch','sq','hz','brow','lh','rh').k(p+.30,'out',sq=1.08,brow=1.1,hyaw=.50,lh=(-.050,-.012,.080),rh=(.048,-.006,.080)).k(p+.48,'io',sq=.95).k(p+.64,'io',sq=1,brow=.5)
+    a.hold(p+.50,'x').k(p+.86,'io',x=S[0]+.026); a.hold(p+.58,'yaw','side','twist').k(p+.82,'io',yaw=.30,side=.08,twist=-.12,rh=(.048,-.020,.112),hpitch=.03).k(p+.95,'in',rh=(.068,-.032,.074),twist=.16).k(p+1.08,'out',rh=(.050,-.034,.084)); a.hold(p+1.04,'x').k(p+1.38,'io',x=S[0])
+    # steam rises: he sniffs, and rubs his belly
+    a.k(p+1.32,'io',yaw=-.22,hyaw=-.22,hpitch=-.16,side=0,twist=0,lean=-.08,brow=.7,lh=REST['lh'],rh=(.010,-.054,.056))
+    def rub(A,q):
+        u=q-(p+1.34); w=sst(u/.14)*sst((.62-u)/.14); A[:,IX['rx']]+=.0095*np.cos(u*2*math.pi/.30)*w; A[:,IX['rz']]+=.0080*np.sin(u*2*math.pi/.30)*w; A[:,IX['hroll']]+=.07*np.sin(u*2*math.pi/.60)*w; A[:,IX['hz']]+=.0012*np.sin(u*2*math.pi/.30)*w
+    a.add.append(rub); a.hold(p+1.90,'yaw','hyaw','hpitch','lean','brow','rh')
+    a.hold(p+1.84,'x').k(p+2.20,'io',x=S[0]+.026,yaw=.28,side=.08,twist=-.10,hyaw=.42,hpitch=0,lean=0,brow=.3,rh=(.050,-.022,.108)).k(p+2.35,'in',rh=(.068,-.032,.074),twist=.16).k(p+2.48,'out',rh=(.052,-.032,.086)); a.hold(p+2.50,'x').k(p+2.82,'io',x=S[0])
+    # it is out there: hands up, a little dance
+    a.k(p+2.80,'io',yaw=0,side=0,twist=0,hyaw=.12,brow=.9,lh=(-.052,-.014,.112),rh=(.052,-.014,.112))
+    def dance(A,q):
+        u=q-(p+2.66); w=sst(u/.16)*sst((.94-u)/.16); s_=np.sin(u*2*math.pi/.52); c_=abs(np.sin(u*2*math.pi/.52)); A[:,IX['side']]+=.20*s_*w; A[:,IX['hroll']]-=.13*s_*w; A[:,IX['twist']]+=.16*s_*w; A[:,IX['hz']]+=(.0035*c_-.002)*w; A[:,IX['lz']]+=.010*c_*w; A[:,IX['rz']]+=.010*c_*w; A[:,IX['sq']]+=.05*(c_-.5)*w
+    a.add.append(dance); a.hold(p+3.46,'lh','rh').k(p+3.70,'io',**REST)
+    # a message. he jumps a little, reads it
+    a.hold(t,'hyaw','hpitch','side','brow','lean','yaw','sq').k(t+.14,'out',hyaw=.62,brow=1.1,sq=1.07,lh=(-.048,-.014,.078),rh=(.046,-.014,.078)).k(t+.32,'s',sq=1).k(t+.58,'io',yaw=.24,side=.11,hpitch=.12,lean=.05,brow=.4,**REST)
+    # answered already: he wipes his forehead, then stands like a waiter
+    a.hold(t+.88,'hyaw','hpitch','side','brow','yaw','rh','lean').k(t+1.14,'io',yaw=0,side=0,lean=0,hyaw=-.06,hpitch=.02,brow=.8,rh=(.004,-.060,.142)).k(t+1.42,'io',rh=(.050,-.046,.130),hroll=.08,hpitch=-.06).k(t+1.54,'in',rh=(.062,-.026,.092),hroll=0,hpitch=0)
+    a.hold(t+1.56,'lh','rh').k(t+1.86,'io',lh=(-.020,-.056,.066),rh=(.040,.016,.056),brow=.3,sq=1.02).k(t+2.06,'io',lean=.16,hpitch=.16).k(t+2.36,'io',lean=0,hpitch=0).hold(t+2.44,'lh','rh','sq','hyaw')
+    # the board: a hand of stars, dealt like cards
+    a.hold(b,'hpitch','hroll','hyaw').k(b+.16,'out',brow=1.0,hpitch=-.14,hyaw=-.32).k(b+.50,'io',yaw=-.66,hyaw=-.18,hpitch=-.16,brow=.2,frown=.35,sq=1); a.k(b+.62,'io',lh=(-.030,-.050,.086),rh=(-.008,-.058,.088),twist=-.14,lean=.06)
+    st.thr=[]; n=b+.80
+    for i in range(3):
+        r=n+.14+i*.27; a.k(r+.02,'in',rh=(.044,-.034,.120),twist=.20,lean=-.06,hroll=.03).k(r+.08,'out',rh=(.050,-.028,.114)); st.thr.append((r,1))
+        if i<2: a.k(r+.20,'io',rh=(-.008,-.058,.088),twist=-.14,lean=.06,hroll=0)
+    e=n+.92; a.hold(e+.02,'rh','lh','twist','lean','hyaw','hpitch','hroll','brow','frown','yaw')
+    # turns back, shows you to your table, nods
+    a.k(e+.34,'io',yaw=0,hyaw=.02,hpitch=0,hroll=0,twist=0,lean=0,frown=-.12,brow=.6,**REST); a.k(e+.70,'io',lh=(-.066,-.022,.092),rh=(.020,-.052,.064),side=-.10,hroll=.08,hyaw=-.30,twist=-.14).hold(e+.92,'hyaw').k(e+1.12,'io',hyaw=.02).hold(e+1.20,'lh','rh','side','hroll','twist','lean','hpitch').k(e+1.42,'io',hpitch=.16,lean=.10).k(e+1.94,'io',hpitch=0,lean=0,side=0,hroll=0,twist=0,brow=0,**REST)
+    blink(a,[.36,1.22,2.70,p+.56,p+1.62,p+2.6,p+5.0,b+.3,e+.30,e+1.44]); finish(st,a,e,p)
 def finish(st,a,e,p):
     st.endt=e+2.1; a.add.append(footlock); a.add.append(lambda A,t:breathe(A,t,np.where(t>e+1.9,sst((t-e-1.9)/.3),.35)))
-def common(st,a,S): (after_clinic if st.kind=='clinic' else after_car)(st,a,S); return a
+def common(st,a,S): globals()['after_'+st.kind](st,a,S); return a
 def sceneloop():
     a=rest0(Act(2.0))
     def f(A,t): breathe(A,t); u=(1-np.cos(math.pi*t))/2; A[:,IX['hyaw']]+=.03*np.sin(math.pi*t)*u; A[:,IX['hpitch']]+=.012*u
@@ -136,7 +179,7 @@ def bizcam(st,t):
 class Biz:
     def __init__(s,kind,port,w,cycles=False):
         s.kind=kind; st=s.st=Stage(port,w,cycles=cycles,paper=False); st.kind=kind; st.lay=LAY['p' if port else 'w']; L=st.lay; st.lights(1); D=st.D; s.D=D
-        s.ac=(act_clinic if kind=='clinic' else act_car)(st); s.A=s.ac.solve(); W_=L['PX']-.0745/2-.008; s.T,s.B=simulate(D,s.A,lim_=.036,drag=3.2,wall=W_); s.close(W_)
+        s.ac=globals()['act_'+kind](st); s.A=s.ac.solve(); W_=L['PX']-.0745/2-.008; s.T,s.B=simulate(D,s.A,lim_=.036,drag=3.2,wall=W_); s.close(W_)
         st.star.hide_render=True; s.stars=[st.star]+[st.star.copy() for _ in range(2)]; [link(o) for o in s.stars[1:]]
         s.phone,_=grp('phone',phoneset,st); s.nor={o.name for o in s.phone.children if o.hide_render}; s.board,s.tiles=grp('board',board,kind); s.by=.93 if not port else .30
         rr=random.Random(5); off=set(rr.sample(range(24),5)); tg=[(1,1),(4,2),(2,3)] ; s.tg=[r*6+c for c,r in tg]; off-=set(s.tg); s.flip=[]
@@ -147,6 +190,8 @@ class Biz:
             if port:
                 C_().view_layer.update(); s.nos=[o.name for o in s.setroot.children if o.type in('MESH','CURVE') and min((o.matrix_world@Vector(c)).x for c in o.bound_box)>.150]
             s.setroot.location=(L['SX'],L['SY'],0); s.setroot.scale=(-1.2,1.2,1.2); s.cur=Curtain(st.cx0,L['SX']+.46,.235,.42)
+        elif kind=='restaurant':
+            import places; s.setroot,s.fix=grp('set',places.restaurant,0,0); s.setroot.location=(L['SX']-(.05 if not port else .03),L['SY'],0); s.setroot.scale=(1.2,1.2,1.2); s.home={k:(o.location.copy(),o.rotation_euler.copy()) for k,o in s.fix['parts'].items()}
         else:
             s.yaw=math.radians(17); s.car,s.hull,s.wh=car((L['SX'],L['SY'],0),s.yaw); s.ctr=(L['SX'],L['SY']); import cover; fn=f"cov_{'p' if port else 'w'}"
             s.t0=1.98; 
@@ -194,6 +239,18 @@ class Biz:
             s.cur.set(lambda d:s.cur.pts(lambda h:edge(t+d-.055*abs(h-.24)**.8*(1.4 if h<.24 else .6)),z),1/40); s.cur.rail.location.z=z; s.cur.o.hide_render=t<.6; s.cur.rail.hide_render=t<.6
             on=t>2.62 and not(2.70<t<2.75); s.fix['lamp'].data.energy=.55 if on else 0; s.fix['disc'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=5 if on else 0; s.fix['sign'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=.9*float(sst((t-2.8)/.15))
             for o in s.setroot.children_recursive: o.hide_render=t<.98 or o.name in s.nos
+        elif s.kind=='restaurant':
+            # everything comes from above and lands with weight. (lands at, falls for, wobble, from)
+            for k,(t1,d,w,h) in dict(table=(1.02,.34,.020,.75),ch0=(1.52,.24,.06,.70),ch1=(1.84,.24,.055,.70),plant=(1.30,.28,.05,.75)).items():
+                o=s.fix['parts'][k]; l,r_=s.home[k]; u=t-t1; z=h*(1-max(0,min(1,(u+d)/d))**2) if u<0 else (.016 if k!='table' else .007)*max(0,4*(u/.13)*(1-u/.13)) if u<.13 else 0
+                q=w*math.exp(-9*(u-.05))*math.sin(30*(u-.05)) if .05<u<1.2 else 0; px=.24 if k=='plant' else 0; o.location=l+Vector((px*(1-math.cos(q)),0,z+px*math.sin(q))); o.rotation_euler=(r_.x+(q*.6 if k!='plant' else 0),r_.y+q,r_.z); 
+                for c_ in o.children_recursive: c_.hide_render=u<-d
+            for i in(0,1):
+                o=s.fix['parts'][f'lamp{i}']; l,_=s.home[f'lamp{i}']; t0=2.12+.07*i; u=t-t0-.25; q=.05*math.exp(-3.2*u)*math.sin(9*u) if 0<u<1.35 else 0; px=(-.050,.055)[i]; o.location=l+Vector((px-px*math.cos(q)-1.1*math.sin(q),0,float(ek([(t0,.42),(t0+.34,0,'back'),(st.bd-.25,0),(st.bd+.40,.50,'in')],t))+1.1+px*math.sin(q)-1.1*math.cos(q))); o.rotation_euler=(0,q,0)
+                for c_ in o.children_recursive: c_.hide_render=t<t0 or t>st.bd+.41
+            on=(1. if t>2.56 and not 2.63<t<2.68 else 0.)*float(1-sst((t-st.bd+.25)/.6))
+            for l_ in s.fix['lamps']: l_.data.energy=.55*on
+            s.fix['bulb'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=.05+7*on
         else:
             x=float(ek([(.45,.80),(1.62,0,'out')],t)); v=(float(ek([(.45,.80),(1.62,0,'out')],t+.02))-x)/.02; dr=np.array([math.cos(s.yaw),math.sin(s.yaw),0]); o=np.array([*s.ctr,0])+dr*x; s.car.location=o; rock=-.030*math.exp(-3.4*max(0,t-1.55))*math.sin(11*(t-1.55)) if t>1.55 else -.004*min(1,abs(v)); by=2.95; rock+=.020*math.exp(-4*max(0,t-by))*math.sin(12*(t-by)) if t>by else 0; s.hull.rotation_euler=(0,rock,0)
             for q in s.wh: q.rotation_euler=(-q['side']*math.pi/2,0,0); q.rotation_euler=(Matrix.Rotation(-(-x/(.352*.0785)),3,'Y')@Matrix.Rotation(-q['side']*math.pi/2,3,'X')).to_euler()

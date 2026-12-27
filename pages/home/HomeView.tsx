@@ -163,7 +163,7 @@ const HomeView: React.FC = () => (
       {/* 5. Last call */}
       <Closing title="Close at six. We'll keep answering." text="Tell us about your business. 30 minutes, free, wherever you are." />
     </main>
-    <SiteFooter note="The clinic, the car, the ads and the chats on this page are examples." />
+    <SiteFooter note="The clinic, the car, the restaurant, the ads and the chats on this page are examples." />
   </div>
 );
 

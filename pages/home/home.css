@@ -139,9 +139,14 @@
   .sn .hero[data-state=done] .story .line { font-size: min(6.6vw, 44px); min-height: 1.2em; }
   .sn .talk1 { position: absolute; left: var(--gut); right: var(--gut); top: 47cqw; margin: 0; width: auto; gap: 7px; font-size: 17px; }
   .sn .talk1 p { padding: 9px 15px; box-shadow: 0 6px 22px #0b172855; }
-  .sn .hero:not([data-state=intro]) .ask { margin: auto 0 calc(14px + var(--under)); width: 100%; padding-right: 90px; }
+  .sn .hero:not([data-state=intro]) .ask { margin: auto 0 calc(14px + var(--under)); width: 100%; padding-right: 54px; }
   .sn .hero:not([data-state=intro]) .ask p { display: none; }
+  .sn .hero:not([data-state=intro]) .ask > div { margin-right: 0; padding-right: 0; }
   .sn .hero .low { bottom: calc(14px + var(--under)); }
+  .sn #pause { min-width: 44px; width: 44px; padding: 0; position: relative; }
+  .sn #pause span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sn #pause::before { content: ''; display: block; width: 14px; height: 15px; margin: auto; background: linear-gradient(90deg, #fff 36%, #0000 36% 64%, #fff 64%); }
+  .sn #pause[aria-pressed=true]::before { background: #fff; clip-path: polygon(8% 0, 100% 50%, 8% 100%); }
   .sn .hero .low .fine { position: absolute; left: var(--gut); bottom: 52px; font-size: 13px; }
 }
 @media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {

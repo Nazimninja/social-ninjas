@@ -78,7 +78,9 @@ export function startHero(root: HTMLElement): () => void {
   const choose = async (d: Demo) => {
     const from = demo; demo = d; step = -2; paused = false; hold();
     picks.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === d.id)));
-    hero.dataset.state = 'play'; story.hidden = false; bubbles(d); talk.classList.remove('off'); words(0); look?.on(false);
+    const on = picks.find(b => b.dataset.id === d.id)!, row = on.parentElement!;
+    hero.dataset.state = 'play'; if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: on.offsetLeft - row.offsetLeft - (row.clientWidth - on.offsetWidth) / 2 });
+    story.hidden = false; bubbles(d); talk.classList.remove('off'); words(0); look?.on(false);
     said.textContent = `Now showing an example for ${d.your}.`;
     if (still) { picture(d); return; }
     waiting = true; if (!raf) raf = requestAnimationFrame(follow);
