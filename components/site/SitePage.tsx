@@ -11,9 +11,11 @@ import '../../pages/services/services.css';
 import '../../pages/services/detail.css';
 import '../../pages/contact/contact.css';
 import '../../pages/results/results.css';
+import '../../pages/results/study.css';
 import '../../pages/samples/samples.css';
 import '../../pages/about/about.css';
 import '../../pages/blog/blog.css';
+import '../../pages/blog/post.css';
 
 /* Wraps a page in the new look: starts the menu (and the page's own movement, if it has any), and puts
    the visitor at the top, or with the back button at the place they left. */

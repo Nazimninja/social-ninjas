@@ -88,50 +88,6 @@ function wrapInLayout(contentHtml) {
 }
 
 // Convert markdown text to clean HTML
-function markdownToHtml(md) {
-  let html = md.trim();
-  html = html.replace(/\r\n/g, '\n');
-  
-  // Tables: header row, |---| row, then body rows
-  const cells = row => row.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
-  html = html.replace(/^\|.+\|[ \t]*\n\|[ \t:|-]+\|[ \t]*\n(?:\|.+\|[ \t]*(?:\n|$))+/gm, block => {
-    const [head, , ...rows] = block.trim().split('\n');
-    const cell = (tag, c) => `<${tag} style="padding:12px 16px;text-align:left;color:${tag === 'th' ? '#ffffff' : '#a0a0b0'};border-bottom:1px solid #26262b;">${c}</${tag}>`;
-    return `\n<table style="width:100%;border-collapse:collapse;margin-bottom:24px;"><thead><tr>${cells(head).map(c => cell('th', c)).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cells(r).map(c => cell('td', c)).join('')}</tr>`).join('')}</tbody></table>\n\n`;
-  });
-
-  // Replace dividers and headers
-  html = html.replace(/^---$/gm, '<hr style="border:none;height:1px;background:#26262b;margin:36px 0;">');
-  html = html.replace(/^###\s+(.+)$/gm, '<h3 style="font-size:19px;font-weight:700;color:#ffffff;margin-top:28px;margin-bottom:12px;">$1</h3>');
-  html = html.replace(/^##\s+(.+)$/gm, '<h2 style="font-size:24px;font-weight:700;color:#ffffff;margin-top:36px;margin-bottom:16px;">$1</h2>');
-  html = html.replace(/^#\s+(.+)$/gm, '<h1 style="font-size:32px;font-weight:800;color:#ffffff;margin-top:40px;margin-bottom:20px;">$1</h1>');
-  
-  // Replace bold
-  html = html.replace(/\*\*(.*?)\*\*/g, '<strong style="color:#ffffff;">$1</strong>');
-
-  // Replace links [text](url)
-  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" style="color:#38bdf8;text-decoration:underline;">$1</a>');
-
-  // Replace list items
-  html = html.replace(/^\-\s+(.+)$/gm, '<li style="margin-bottom:10px;color:#a0a0b0;line-height:1.6;">$1</li>');
-  html = html.replace(/^\*\s+(.+)$/gm, '<li style="margin-bottom:10px;color:#a0a0b0;line-height:1.6;">$1</li>');
-  html = html.replace(/^\d+\.\s+(.+)$/gm, '<li style="margin-bottom:10px;color:#a0a0b0;line-height:1.6;">$1</li>');
-  
-  // Group list items
-  html = html.replace(/(<li.*?>[\s\S]*?<\/li>)/g, '<ul style="margin-bottom:24px;padding-left:24px;list-style-type:disc;">$1</ul>');
-  html = html.replace(/<\/ul>\s*<ul style="margin-bottom:24px;padding-left:24px;list-style-type:disc;">/g, '');
-  
-  // Format paragraphs
-  const lines = html.split('\n\n');
-  const formattedLines = lines.map(line => {
-    const trimmed = line.trim();
-    if (!trimmed) return '';
-    if (trimmed.startsWith('<h') || trimmed.startsWith('<table') || trimmed.startsWith('<ul') || trimmed.startsWith('<li')) return trimmed;
-    return `<p style="font-size:16px;line-height:1.75;color:#a0a0b0;margin-bottom:24px;">${trimmed}</p>`;
-  });
-  
-  return formattedLines.join('\n');
-}
 
 // Custom parser to extract blog posts fully
 function extractBlogPostsFull() {
@@ -223,7 +179,9 @@ async function renderNewLook() {
         rollupOptions: {
           input: {
             ...Object.fromEntries(Object.entries(newLookViews).map(([route, file]) => [route || 'home', path.resolve(__dirname, '..', file)])),
-            'service-page': path.resolve(__dirname, '../pages/services/DetailView.tsx'), 'service-words': path.resolve(__dirname, '../pages/services/detail.ts')
+            'service-page': path.resolve(__dirname, '../pages/services/DetailView.tsx'), 'service-words': path.resolve(__dirname, '../pages/services/detail.ts'),
+            'study-page': path.resolve(__dirname, '../pages/results/StudyView.tsx'), 'study-words': path.resolve(__dirname, '../data/caseStudies.ts'),
+            'post-page': path.resolve(__dirname, '../pages/blog/PostView.tsx'), 'post-words': path.resolve(__dirname, '../data/blogPosts.ts')
           },
           output: { entryFileNames: '[name].mjs', chunkFileNames: 'shared-[hash].mjs' }
         }
@@ -237,6 +195,12 @@ async function renderNewLook() {
     serviceWords = (await import(pathToFileURL(path.join(outDir, 'service-words.mjs')).href)).DETAILS;
     const { default: ServicePage } = await import(pathToFileURL(path.join(outDir, 'service-page.mjs')).href);
     for (const s of serviceWords) marketingPagesContent[`services/${s.id}`] = renderToStaticMarkup(React.createElement(StaticRouter, { location: `/services/${s.id}` }, React.createElement(ServicePage)));
+    const part = async name => import(pathToFileURL(path.join(outDir, `${name}.mjs`)).href);
+    const draw = (route, View, props) => { marketingPagesContent[route] = renderToStaticMarkup(React.createElement(StaticRouter, { location: `/${route}` }, React.createElement(View, props))); };
+    const { default: Study } = await part('study-page'), { caseStudies } = await part('study-words');
+    caseStudies.forEach((study, i) => draw(`case-studies/${study.slug}`, Study, { study, next: caseStudies[(i + 1) % caseStudies.length] }));
+    const { default: Post } = await part('post-page'), { POSTS } = await part('post-words');
+    for (const post of POSTS) draw(`blog/${post.id}`, Post, { post, related: [...POSTS.filter(x => x.id !== post.id && x.category === post.category), ...POSTS.filter(x => x.id !== post.id && x.category !== post.category)].slice(0, 3) });
     // The home page's file is also served for /admin, /app and other in-app addresses: there it is removed again before it is painted.
     const home = marketingPagesContent[''], open = '<div class="sn home">';
     if (!home.includes(open)) throw new Error(`Home page: outer ${open} not found`);
@@ -544,161 +508,6 @@ const caseStudyDescription = (d) => d.isSample
   ? `Sample playbook (not a client result): how Social Ninja's would approach ${d.client.toLowerCase()}: the usual problems and the steps we'd take.`
   : `Case study: how Social Ninja's helped ${d.client.toLowerCase()} reach ${d.mainMetric} ${d.metricLabel.toLowerCase()}. Background, problems, what we did and the results.`;
 
-function generateCaseStudyHtml(slug, data) {
-  return `
-    <main style="max-width:1140px;margin:120px auto 80px;padding:0 24px;width:100%;font-family:system-ui,sans-serif;box-sizing:border-box;">
-      <a href="/case-studies" style="color:#38bdf8;text-decoration:none;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;">← Back to All Case Studies</a>
-      
-      <div style="margin-top:24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-        ${data.isSample ? `<span style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#fbbf24;background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.25);padding:5px 12px;border-radius:999px;">Not a client result</span>` : ''}
-        <span style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#38bdf8;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.25);padding:5px 12px;border-radius:999px;">${data.category}</span>
-        ${data.industry ? `<span style="font-size:12px;color:#a0a0b0;background:#121215;border:1px solid rgba(255,255,255,0.08);padding:5px 12px;border-radius:999px;">${data.industry}</span>` : ''}
-        ${data.location ? `<span style="font-size:12px;color:#a0a0b0;background:#121215;border:1px solid rgba(255,255,255,0.08);padding:5px 12px;border-radius:999px;">📍 ${data.location}</span>` : ''}
-        ${data.timeline ? `<span style="font-size:12px;color:#a0a0b0;background:#121215;border:1px solid rgba(255,255,255,0.08);padding:5px 12px;border-radius:999px;">⏱ ${data.timeline}</span>` : ''}
-      </div>
-
-      <h1 style="font-size:clamp(32px,5vw,52px);font-weight:800;color:#ffffff;line-height:1.15;margin:20px 0 16px;letter-spacing:-0.03em;">
-        ${data.isSample
-          ? `Sample Playbook: <span style="color:#38bdf8;">${data.mainMetric}</span>-${data.metricLabel}`
-          : `How We Scaled ${data.client}: <span style="color:#38bdf8;">${data.mainMetric}</span> ${data.metricLabel}`}
-      </h1>
-      
-      <p style="font-size:18px;color:#a0a0b0;margin-bottom:32px;max-width:820px;line-height:1.6;">
-        ${data.isSample
-          ? `How we would approach ${data.client.toLowerCase()}: the usual problems and the steps we'd take. This is an example plan, not a result we've delivered.`
-          : `A step-by-step breakdown of what we changed for ${data.client} and what it delivered.`}
-      </p>
-
-      ${data.servicesUsed ? `
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:48px;">
-          <span style="font-size:12px;font-weight:700;color:#707080;text-transform:uppercase;letter-spacing:1px;margin-right:8px;">Services Used:</span>
-          ${data.servicesUsed.map(s => `<span style="font-size:12px;color:#d0d0e0;background:#0e121d;border:1px solid rgba(255,255,255,0.08);padding:4px 12px;border-radius:6px;">${s}</span>`).join('')}
-        </div>
-      ` : ''}
-
-      <!-- Primary Metrics Card -->
-      <div style="background:#0e121d;border:1px solid rgba(255,255,255,0.08);border-radius:18px;padding:36px;margin-bottom:60px;">
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;align-items:center;">
-          <div style="border-right:1px solid rgba(255,255,255,0.08);padding-right:24px;">
-            <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#38bdf8;margin-bottom:6px;">${data.isSample ? 'Playbook' : 'Primary Outcome Metric'}</div>
-            <div style="font-size:48px;font-weight:900;color:#ffffff;line-height:1;">${data.mainMetric}</div>
-            <div style="font-size:14px;color:#94a3b8;margin-top:6px;font-weight:600;">${data.metricLabel}</div>
-          </div>
-          ${data.secondaryMetrics.map(m => `
-            <div>
-              <div style="font-size:26px;font-weight:800;color:#ffffff;">${m.value}</div>
-              <div style="font-size:12px;color:#707080;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-top:4px;">${m.label}</div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <!-- Long-Form Content Container (800px focused reading) -->
-      <div style="max-width:800px;margin:0 auto 60px;">
-        
-        <!-- 01. Client Background -->
-        <div style="margin-bottom:48px;">
-          <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#38bdf8;margin-bottom:10px;">01. ${data.isSample ? 'WHO THIS IS FOR' : 'CLIENT BACKGROUND &amp; BASELINE'}</div>
-          <h2 style="font-size:26px;font-weight:800;color:#ffffff;margin-bottom:14px;">${data.isSample ? 'The Kind of Brand' : 'About the Client'}</h2>
-          <p style="font-size:16px;line-height:1.75;color:#d0d0e0;margin:0;">${data.clientBackground}</p>
-        </div>
-
-        <!-- 02. The Core Bottlenecks -->
-        <div style="margin-bottom:48px;">
-          <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#f87171;margin-bottom:10px;">02. THE STRATEGIC OBSTACLE</div>
-          <h2 style="font-size:26px;font-weight:800;color:#ffffff;margin-bottom:14px;">The Growth Bottlenecks</h2>
-          <div style="background:#0e121d;border:1px solid rgba(255,255,255,0.08);border-left:3px solid #ef4444;border-radius:12px;padding:24px;color:#d0d0e0;font-size:15.5px;line-height:1.7;">
-            ${data.challenge}
-          </div>
-        </div>
-
-        <!-- 03. Growth Playbook -->
-        <div style="margin-bottom:48px;">
-          <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#38bdf8;margin-bottom:10px;">03. GROWTH ENGINEERING PLAYBOOK</div>
-          <h2 style="font-size:26px;font-weight:800;color:#ffffff;margin-bottom:14px;">Tactical Execution &amp; Architecture</h2>
-          <p style="font-size:15px;color:#94a3b8;line-height:1.6;margin-bottom:24px;">${data.isSample ? 'The steps we would take, in order:' : 'What we did, step by step:'}</p>
-          <div style="display:flex;flex-direction:column;gap:18px;">
-            ${data.whatWeDid.map(step => `
-              <div style="background:#0e121d;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:24px;">
-                <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-                  <span style="font-size:11px;font-weight:700;color:#38bdf8;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.25);padding:2px 8px;border-radius:4px;font-family:monospace;">${step.step}</span>
-                  <h3 style="font-size:18px;font-weight:700;color:#ffffff;margin:0;">${step.title}</h3>
-                </div>
-                <p style="font-size:14.5px;color:#a0a0b0;line-height:1.7;margin:0;">${step.description}</p>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-
-        <!-- 04. Quantitative Impact Data Table -->
-        ${data.detailedResults && data.detailedResults.length ? `<div style="margin-bottom:48px;">
-          <div style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#38bdf8;margin-bottom:10px;">04. QUANTITATIVE IMPACT</div>
-          <h2 style="font-size:26px;font-weight:800;color:#ffffff;margin-bottom:14px;">Before vs. After Performance Data</h2>
-          <div style="overflow-x:auto;border:1px solid rgba(255,255,255,0.08);border-radius:14px;background:#0e121d;">
-            <table style="width:100%;border-collapse:collapse;text-align:left;font-size:14px;">
-              <thead>
-                <tr style="border-bottom:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.02);">
-                  <th style="padding:14px 18px;color:#a0a0b0;font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:1px;">Metric</th>
-                  <th style="padding:14px 18px;color:#a0a0b0;font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:1px;">Before Social Ninja's</th>
-                  <th style="padding:14px 18px;color:#a0a0b0;font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:1px;">After Social Ninja's</th>
-                  <th style="padding:14px 18px;color:#38bdf8;font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:1px;">Net Impact</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${data.detailedResults.map(r => `
-                  <tr style="border-bottom:1px solid rgba(255,255,255,0.04);">
-                    <td style="padding:14px 18px;font-weight:600;color:#ffffff;">${r.metric}</td>
-                    <td style="padding:14px 18px;color:#a0a0b0;">${r.before}</td>
-                    <td style="padding:14px 18px;color:#ffffff;font-weight:700;">${r.after}</td>
-                    <td style="padding:14px 18px;color:#38bdf8;font-weight:700;">${r.impact}</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        </div>` : ''}
-
-        <!-- 05. Key Strategic Takeaways -->
-        <div style="margin-bottom:48px;">
-          <h2 style="font-size:22px;font-weight:800;color:#ffffff;margin-bottom:16px;">Key Strategic Takeaways for Growth Leaders</h2>
-          <div style="display:flex;flex-direction:column;gap:12px;">
-            ${(data.keyTakeaways || []).map(t => `
-              <div style="background:#0e121d;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:16px 20px;font-size:14.5px;color:#d0d0e0;line-height:1.6;display:flex;gap:12px;">
-                <span style="color:#38bdf8;font-weight:700;">✓</span>
-                <span>${t}</span>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-
-        <!-- 06. Verified Client Testimonial -->
-        ${data.testimonial ? `
-          <div style="background:#0e121d;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:32px;margin-bottom:48px;">
-            <p style="font-size:16px;color:#e0e0f0;font-style:italic;line-height:1.7;margin-bottom:20px;">"${data.testimonial.text}"</p>
-            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.06);padding-top:16px;">
-              <div>
-                <div style="font-weight:700;color:#ffffff;font-size:15px;">${data.testimonial.author}</div>
-                <div style="color:#707080;font-size:12.5px;">${data.testimonial.role}</div>
-              </div>
-              <span style="font-size:11px;font-weight:700;color:#34d399;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.25);padding:4px 10px;border-radius:999px;">✓ Verified Client</span>
-            </div>
-          </div>
-        ` : ''}
-
-        <!-- CTA Conversion Card -->
-        <div style="background:linear-gradient(135deg,#0e121d 0%,#121826 100%);border:1px solid rgba(56,189,248,0.25);border-radius:20px;padding:48px 32px;text-align:center;">
-          <h2 style="font-size:28px;font-weight:800;color:#ffffff;margin-bottom:14px;">Ready to Engineer Predictable Growth?</h2>
-          <p style="font-size:15px;color:#94a3b8;margin-bottom:24px;max-width:500px;margin-left:auto;margin-right:auto;line-height:1.6;">Whether you need full-funnel media buying, AI appointment setting, or custom creative pipelines, our team audits your bottlenecks and deploys proven systems.</p>
-          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-            ${data.relatedService ? `<a href="${data.relatedService.path}" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);color:#ffffff;font-size:14px;font-weight:600;padding:12px 24px;border-radius:8px;text-decoration:none;">Explore ${data.relatedService.name} →</a>` : ''}
-            <a href="/contact" style="background:#1F4B99;color:#ffffff;font-size:14px;font-weight:700;padding:12px 30px;border-radius:8px;text-decoration:none;">Book Growth Audit Call →</a>
-          </div>
-        </div>
-
-      </div>
-    </main>
-  `;
-}
 
 // Generate static HTML for a given route
 function prerenderRoute(route, metadata, contentBodyHtml) {
@@ -1050,14 +859,12 @@ console.log('Pre-rendering case study pages...');
 for (const [slug, data] of Object.entries(caseStudiesPrerenderData)) {
   try {
     const route = `case-studies/${slug}`;
-    const caseStudyHtml = generateCaseStudyHtml(slug, data);
 
     const articleSchema = {
       "@context": "https://schema.org",
       "@type": "Article",
       "headline": caseStudyHeadline(data),
       "description": caseStudyDescription(data),
-      "image": data.image,
       "author": {
         "@type": "Organization",
         "name": "Social Ninja's",
@@ -1079,8 +886,8 @@ for (const [slug, data] of Object.entries(caseStudiesPrerenderData)) {
     prerenderRoute(route, {
       title: caseStudySeoTitle(data),
       description: caseStudyDescription(data),
-      schemas: [articleSchema]
-    }, caseStudyHtml);
+      schemas: [articleSchema], ...newLookPage
+    }, marketingPagesContent[route]);
 
     console.log(`✓ Pre-rendered: /${route} (Complete body & Article schema written)`);
   } catch (err) {
@@ -1115,113 +922,10 @@ try {
 }
 
 // 4. Render individual blog post pages with rich, complete static body content for crawlers
-function getBlogServiceCta(post) {
-  const cat = (post.category || '').toLowerCase();
-  const text = (post.title + ' ' + post.content).toLowerCase();
-
-  if (cat.includes('ai') || cat.includes('automation') || text.includes('sales pipeline') || text.includes('lead qualification')) {
-    return {
-      title: 'Automate Your Inbound & Sales Pipeline With AI',
-      desc: 'Deploy custom AI agents that respond over WhatsApp & Instagram in under a second, qualify buyers, and book meetings directly into your calendar 24/7.',
-      cta: 'Explore AI & Lead Automation',
-      path: '/services/ai-automation',
-      badge: 'AI Automation Service'
-    };
-  }
-  if (cat.includes('paid') || cat.includes('performance') || cat.includes('advertising') || text.includes('roas') || text.includes('meta ads')) {
-    return {
-      title: 'Scale Paid Media With Proven Unit Economics',
-      desc: 'Creative-first Meta and Google ad campaigns engineered on real contribution margin.',
-      cta: 'Explore Performance Paid Ads',
-      path: '/services/paid-ads',
-      badge: 'Paid Ads Service'
-    };
-  }
-  if (cat.includes('email') || cat.includes('whatsapp') || text.includes('whatsapp') || text.includes('deliverability')) {
-    return {
-      title: 'Turn Chats & Inbox Leads Into High-Margin Sales',
-      desc: 'Conversational commerce workflows, WhatsApp broadcast automation, and enterprise email nurture sequences built for maximum LTV.',
-      cta: 'Explore WhatsApp & Email Automation',
-      path: '/services/email-whatsapp',
-      badge: 'Conversational Commerce'
-    };
-  }
-  return {
-    title: 'Dominate Organic Search & AI Search Engines (GEO)',
-    desc: 'Technical SEO, sub-second web architecture, and Generative Engine Optimization engineered to capture high-intent buyers.',
-    cta: 'Explore Web Design & SEO',
-    path: '/services/web-seo',
-    badge: 'Web & SEO Service'
-  };
-}
 
 blogPosts.forEach(post => {
   try {
     const route = `blog/${post.id}`;
-    const serviceCta = getBlogServiceCta(post);
-
-    const categoryPosts = blogPosts.filter(p => p.id !== post.id && p.category === post.category);
-    const otherPosts = blogPosts.filter(p => p.id !== post.id && p.category !== post.category);
-    const relatedPosts = [...categoryPosts, ...otherPosts].slice(0, 3);
-
-    const relatedPostsHtml = relatedPosts.map(r => `
-      <div style="background:#0c0f17;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:24px;display:flex;flex-direction:column;justify-content:space-between;">
-        <div>
-          <span style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#38bdf8;">${r.category}</span>
-          <h4 style="font-size:18px;font-weight:700;color:#ffffff;line-height:1.35;margin:10px 0 12px;">
-            <a href="/blog/${r.id}" style="color:#ffffff;text-decoration:none;">${r.title}</a>
-          </h4>
-          <p style="font-size:13.5px;color:#94a3b8;line-height:1.6;margin:0 0 16px;">${r.excerpt}</p>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1px solid rgba(255,255,255,0.06);font-size:12px;color:#707080;">
-          <span>${r.readTime}</span>
-          <a href="/blog/${r.id}" style="color:#38bdf8;text-decoration:none;font-weight:600;">Read Article →</a>
-        </div>
-      </div>
-    `).join('');
-
-    const articleHtml = `
-      <main style="max-width:800px;margin:120px auto 80px;padding:0 24px;width:100%;font-family:system-ui,sans-serif;box-sizing:border-box;">
-        <span style="color:#1F4B99;font-weight:600;font-size:13.5px;text-transform:uppercase;letter-spacing:1px;">${post.category}</span>
-        <h1 style="font-size:clamp(28px,5vw,44px);font-weight:800;color:#ffffff;line-height:1.25;margin:12px 0 24px;letter-spacing:-0.5px;">${post.title}</h1>
-        
-        <div style="display:flex;align-items:center;gap:16px;color:#707080;font-size:13.5px;margin-bottom:40px;padding-bottom:20px;border-bottom:1px solid rgba(255,255,255,0.08);">
-          <span>By ${post.author}</span>
-          <span>•</span>
-          <span>${post.date}</span>
-          <span>•</span>
-          <span>${post.readTime} read</span>
-        </div>
-        
-        <div class="article-content" style="color:#a0a0b0;line-height:1.75;">
-          ${markdownToHtml(post.content)}
-        </div>
-
-        <!-- Related Articles & Insights (3 links placed directly above the Service CTA) -->
-        <div style="margin-top:60px;padding-top:40px;border-top:1px solid rgba(255,255,255,0.08);">
-          <div style="margin-bottom:24px;">
-            <span style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#38bdf8;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.25);padding:4px 12px;border-radius:999px;">DEEP-DIVE STRATEGIES</span>
-            <h3 style="font-size:24px;font-weight:800;color:#ffffff;margin-top:12px;margin-bottom:6px;">Related Articles &amp; Insights</h3>
-            <p style="font-size:14px;color:#94a3b8;margin:0;">Explore proven growth systems, automated ad frameworks, and technical marketing guides.</p>
-          </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;">
-            ${relatedPostsHtml}
-          </div>
-        </div>
-
-        <!-- Mapped Service CTA Banner -->
-        <div style="margin:48px 0 48px;background:linear-gradient(135deg,rgba(15,23,42,0.8),rgba(14,18,29,0.95));border:1px solid rgba(56,189,248,0.25);border-radius:16px;padding:36px 32px;box-sizing:border-box;">
-          <span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#38bdf8;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.25);padding:4px 12px;border-radius:999px;margin-bottom:14px;">${serviceCta.badge}</span>
-          <h3 style="font-size:24px;font-weight:800;color:#ffffff;margin:0 0 10px;line-height:1.3;">${serviceCta.title}</h3>
-          <p style="font-size:15px;color:#94a3b8;line-height:1.65;margin:0 0 24px;">${serviceCta.desc}</p>
-          <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
-            <a href="${serviceCta.path}" style="background:#1F4B99;color:#ffffff;font-size:14px;font-weight:700;padding:12px 24px;border-radius:8px;text-decoration:none;display:inline-block;">${serviceCta.cta} →</a>
-            <a href="/contact" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#ffffff;font-size:14px;font-weight:600;padding:12px 22px;border-radius:8px;text-decoration:none;display:inline-block;">Book Free Strategy Call</a>
-          </div>
-        </div>
-      </main>
-    `;
-
     const articleSchema = {
       "@context": "https://schema.org",
       "@type": "Article",
@@ -1251,8 +955,8 @@ blogPosts.forEach(post => {
       title: post.seoTitle || `${post.title} | Social Ninja's Blog`,
       description: post.excerpt,
       canonical: post.canonical,
-      schemas: [articleSchema]
-    }, articleHtml);
+      schemas: [articleSchema], ...newLookPage
+    }, marketingPagesContent[route]);
     console.log(`✓ Pre-rendered: /${route} (Complete body & Article schema written)`);
   } catch (err) {
     console.error(`✗ Failed to pre-render blog post: /blog/${post.id}`, err.message);

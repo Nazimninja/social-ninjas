@@ -24,14 +24,13 @@ const page = (load: () => Promise<{ default: React.ComponentType }>) => {
 };
 const about = page(() => import('./pages/About')), contact = page(() => import('./pages/Contact')), results = page(() => import('./pages/CaseStudies'));
 const samples = page(() => import('./pages/ReelsPortfolio')), blog = page(() => import('./pages/Blog'));
-const service = page(() => import('./pages/ServiceDetail'));
-const { Page: ServiceDetail } = service, { Page: About } = about, { Page: Contact } = contact, { Page: CaseStudies } = results, { Page: ReelsPortfolio } = samples, { Page: Blog } = blog;
+const service = page(() => import('./pages/ServiceDetail')), study = page(() => import('./pages/CaseStudyDetail')), post = page(() => import('./pages/BlogPost'));
+const { Page: ServiceDetail } = service, { Page: CaseStudyDetail } = study, { Page: BlogPost } = post, { Page: About } = about, { Page: Contact } = contact, { Page: CaseStudies } = results, { Page: ReelsPortfolio } = samples, { Page: Blog } = blog;
 const FIRST: Record<string, { get: () => Promise<unknown> }> = { '/about': about, '/contact': contact, '/case-studies': results, '/samples': samples, '/blog': blog };
-export const ready = (path: string): Promise<unknown> => (path.startsWith('/services/') && path.length > 10 ? service : FIRST[path.replace(/\/+$/, '')])?.get().catch(() => {}) ?? Promise.resolve();
+export const ready = (path: string): Promise<unknown> => (/^\/services\/./.test(path) ? service : /^\/case-studies\/./.test(path) ? study : /^\/blog\/./.test(path) ? post : FIRST[path.replace(/\/+$/, '')])?.get().catch(() => {}) ?? Promise.resolve();
 
 // Lazy Load Pages for Performance Optimization
 const GrowthSystems = lazy(() => import('./pages/GrowthSystems'));
-const CaseStudyDetail = lazy(() => import('./pages/CaseStudyDetail'));
 const Careers = lazy(() => import('./pages/Careers'));
 
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
@@ -53,7 +52,6 @@ const ExternalRedirect: React.FC<{ to: string }> = ({ to }) => {
   );
 };
 
-const BlogPost = lazy(() => import('./pages/BlogPost'));
 const Admin = lazy(() => import('./pages/Admin'));
 
 // Fit Ninja workout app
@@ -83,7 +81,7 @@ const NEW_LOOK = ['/', '/services', '/contact', '/case-studies', '/samples', '/a
 const isNewLook = (path: string | null) => {
   if (path === null) return false;
   const p = path.length > 1 ? path.replace(/\/+$/, '') : path;
-  return NEW_LOOK.includes(p) || SERVICE_PAGES.includes(p.replace('/services/', ''));
+  return NEW_LOOK.includes(p) || SERVICE_PAGES.includes(p.replace('/services/', '')) || /^\/(blog|case-studies)\/./.test(p);
 };
 
 // Scroll to top and track SPA page views on route change or hash navigation
@@ -154,14 +152,14 @@ const AnimatedRoutes: React.FC = () => {
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/case-studies" element={<CaseStudies />} />
-        <Route path="/case-studies/:id" element={<PageTransition><CaseStudyDetail /></PageTransition>} />
+        <Route path="/case-studies/:id" element={<CaseStudyDetail />} />
         <Route path="/samples" element={<ReelsPortfolio />} />
         <Route path="/reels" element={<Navigate to="/samples" replace />} />
         <Route path="/portfolio/reels" element={<Navigate to="/samples" replace />} />
         <Route path="/careers" element={<PageTransition><Careers /></PageTransition>} />
 
         <Route path="/blog" element={<Blog />} />
-        <Route path="/blog/:id" element={<PageTransition><BlogPost /></PageTransition>} />
+        <Route path="/blog/:id" element={<BlogPost />} />
         <Route path="/admin" element={<PageTransition><Admin /></PageTransition>} />
         <Route path="/standalone-crm" element={<Navigate to="/admin" replace />} />
 
