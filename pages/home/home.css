@@ -1,47 +1,61 @@
 /* The home page only. Shared looks are in components/site/site.css. */
 
 /* first screen */
-.sn .hero { height: 100vh; height: 100svh; min-height: min(640px, 62.5vw); max-height: 1300px; overflow: hidden; container-type: size; background: #2b2f36; color: #fff; }
 .sn.home { --bar: #fff; }
-.sn.home.day { --bar: var(--navy); }
-.sn.home.dawn .bar nav { color: var(--navy); } /* the sky behind the links gets light before the wall does */
-.sn .scene { position: absolute; right: 0; top: 50%; width: max(100cqw, 160cqh); aspect-ratio: 16 / 10; transform: translateY(-50%); }
-.sn .frames, .sn .frames picture { position: absolute; inset: 0; }
-.sn .frames img { width: 100%; height: 100%; }
-.sn .hero .words { position: relative; padding-top: clamp(112px, 17cqh, 210px); transition: color .5s; }
-.sn .hero.day { color: var(--navy); }
-.sn .hero h1 { max-width: 7.4em; font-size: clamp(41px, min(5.1vw, 9.4cqh), 92px); }
-.sn .hero .lead { max-width: min(25em, 44cqw); margin: 24px 0 30px; font-size: clamp(17px, 1.35vw, 22px); }
-/* light button while it is dark, also in the clear top bar */
-.sn .hero:not(.day) .btn, .sn.home:not(.day) .bar:not(.solid) .btn { background: #fff; color: var(--navy); }
-.sn .hero:not(.day) .btn:hover { background: var(--sky); }
+.sn .hero { height: 100vh; height: 100svh; min-height: min(600px, 62.5vw); max-height: 1300px; overflow: hidden; container-type: size; background: #14283f; color: #fff; }
+.sn .stage { position: absolute; right: 0; top: calc((100cqh - max(62.5cqw, 100cqh)) * .5); width: max(100cqw, 160cqh); aspect-ratio: 16 / 10; overflow: hidden; }
+.sn .stage picture, .sn .clips, .sn .clips video { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sn .stage img, .sn .clips video { width: 100%; height: 100%; object-fit: cover; }
+.sn .clips { isolation: isolate; }
+.sn #look { position: absolute; visibility: hidden; pointer-events: none; }
+.sn .star { position: absolute; left: 0; top: 0; width: 15cqh; opacity: 0; pointer-events: none; }
+.sn .poke { position: absolute; left: 57%; top: 28%; width: 25%; height: 62%; z-index: 2; border-radius: 40px; }
+.sn .hero:not([data-state=intro]) .poke, .sn .hero:not(.live) .poke, .sn .hero.still .poke { display: none; }
+.sn .shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #0b1728d9, #0b172899 26%, #0b172800 52%), linear-gradient(180deg, #0b1728cc, #0b172899 9%, #0b172800 21%); transition: opacity .5s; }
+.sn .hero .words { position: relative; height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) repeat(4, auto); justify-items: start; padding-top: clamp(100px, 15cqh, 190px); padding-bottom: 40px; pointer-events: none; }
+.sn .hero .words > * { pointer-events: auto; }
+.sn .hero .words > :is(.say, .story) { grid-area: 1 / 1; }
+.sn .hero h1 { max-width: 7.6em; font-size: clamp(38px, min(5vw, 9cqh), 90px); }
+.sn .hero .lead { margin-bottom: 26px; font-size: clamp(18px, 1.4vw, 22px); }
+.sn .hero:not([data-state=intro]) .lead { display: none; }
+.sn .hero .btn, .sn.home .bar:not(.solid) .btn { background: var(--sky); color: var(--night); }
+.sn .hero .btn:hover, .sn.home .bar:not(.solid) .btn:hover { background: #fff; }
+.sn .hero :focus-visible { outline-color: #fff; }
 
-/* the phone in the picture */
-.sn .screen { position: absolute; left: 0; top: 0; transform-origin: 0 0; border-radius: 38px; overflow: hidden; background: #0c1626; color: #fff; font-size: 23px; line-height: 1.28; visibility: hidden; backface-visibility: hidden; }
-.sn .screen.fit { visibility: visible; }
-.sn .screen .glow { position: absolute; inset: 0; background: linear-gradient(180deg, #dbe7f2, #a9c6df); opacity: var(--day, 0); }
-.sn .screen .time { position: absolute; left: 0; right: 0; top: 34px; text-align: center; font-weight: 500; font-size: 74px; line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; color: var(--time, #fff); }
-.sn .msgs { position: absolute; left: 14px; right: 14px; bottom: 22px; display: flex; flex-direction: column; gap: 10px; }
-.sn .msgs p { display: none; padding: 12px 16px; border-radius: 18px; max-width: 88%; }
-.sn .msgs p.on { display: block; animation: sn-in .4s cubic-bezier(.2, .8, .3, 1); }
-.sn .msgs .them { background: #fff; color: var(--navy); align-self: flex-start; border-bottom-left-radius: 5px; }
-.sn .msgs .us { background: var(--blue); color: #fff; align-self: flex-end; border-bottom-right-radius: 5px; }
-.sn .msgs .note { max-width: none; background: #fff; color: var(--navy); padding: 16px 18px; order: 9; }
-.sn .msgs .note b { display: block; font-weight: 600; font-size: 26px; }
+/* what we do. While a film plays, the four lines fill up one after the other */
+.sn .jobs4 { display: grid; grid-template-columns: repeat(4, auto); gap: 0 14px; font-weight: 550; font-size: clamp(18px, 1.4vw, 22px); letter-spacing: -.015em; margin: 22px 0 18px; }
+.sn .jobs4 li { position: relative; padding-top: 11px; min-width: 5.6em; }
+.sn .jobs4 li::before, .sn .jobs4 li::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: #ffffff52; }
+.sn .jobs4 li::after { background: var(--sky); transform: scaleX(var(--v, 0)); transform-origin: 0 0; }
+
+/* pick a business. Needs JavaScript, so it only shows once hero.ts has started */
+.sn .ask { margin-top: 26px; }
+.sn .hero:not(.live) :is(.ask, #pause) { visibility: hidden; }
+.sn .ask p { font-size: 16px; margin-bottom: 9px; }
+.sn .ask > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.sn .ask button { min-height: 46px; padding: 0 19px; border: 1px solid #ffffff80; border-radius: 6px; font-size: 16.5px; font-weight: 500; white-space: nowrap; background: #0b172866; transition: background-color .2s, color .2s; }
+.sn .ask button:hover { background: #ffffff2b; }
+.sn .ask button[aria-pressed=true] { background: #fff; color: var(--navy); border-color: #fff; }
+
+/* the story that goes with the film */
+.sn .hero:not([data-state=intro]) .say { visibility: hidden; opacity: 0; }
+.sn .say { transition: opacity .25s, visibility .25s; }
+.sn .hero[data-state=play] .acts { opacity: 0; visibility: hidden; }
+.sn .hero .acts { transition: opacity .3s; }
+.sn .story .line { font-weight: 500; font-size: clamp(34px, min(4vw, 7.4cqh), 70px); line-height: 1.04; letter-spacing: -.038em; max-width: 7.6em; text-wrap: balance; }
+.sn .talk1 { display: flex; flex-direction: column; gap: 9px; margin-top: 30px; width: min(23em, 32cqw); font-size: clamp(17px, 1.35vw, 21px); line-height: 1.3; }
+.sn .talk1 p { padding: 12px 18px; border-radius: 18px; max-width: 88%; visibility: hidden; }
+.sn .talk1 p.on { visibility: visible; animation: sn-in .4s cubic-bezier(.2, .8, .3, 1); }
+.sn .talk1 .them { background: #fff; color: var(--night); align-self: flex-start; border-bottom-left-radius: 5px; }
+.sn .talk1 .us { background: var(--sky); color: var(--night); font-weight: 550; align-self: flex-end; border-bottom-right-radius: 5px; }
+.sn .talk1.off { visibility: hidden; opacity: 0; transition: opacity .25s, visibility .25s; }
+.sn .talk1.off p { visibility: inherit; }
 @keyframes sn-in { from { opacity: 0; transform: translateY(14px) scale(.96); } }
 
-/* the time. It needs JavaScript, so it only shows once hero.ts has started */
-.sn .hero:not(.live) .dial { visibility: hidden; }
-.sn .dial { position: absolute; left: 0; right: 0; bottom: 26px; display: grid; grid-template-columns: 6.4em 340px auto; justify-content: start; align-items: center; gap: 0 18px; transition: color .5s; }
-.sn .dial output { font-size: 21px; font-weight: 500; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.sn .dial .fine { color: inherit; }
-.sn .dial input { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; cursor: grab; touch-action: pan-y; color: inherit; }
-.sn .dial input:active { cursor: grabbing; }
-.sn .dial input::-webkit-slider-runnable-track { height: 2px; background: linear-gradient(90deg, currentColor calc(var(--v, 0) * 100%), color-mix(in srgb, currentColor 38%, transparent) 0); }
-.sn .dial input::-moz-range-track { height: 2px; background: color-mix(in srgb, currentColor 38%, transparent); }
-.sn .dial input::-moz-range-progress { height: 2px; background: currentColor; }
-.sn .dial input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -12px; border-radius: 50%; border: 0; background: currentColor; box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 20%, transparent); }
-.sn .dial input::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; border: 0; background: currentColor; }
+.sn .hero .low { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: flex-end; align-items: center; gap: 18px; pointer-events: none; }
+.sn .hero .low .fine { color: #fff; text-shadow: 0 0 10px #0b1728, 0 0 3px #0b1728; }
+.sn .hero[data-state=intro] .low .fine, .sn .hero:not(.moving) #pause { display: none; }
+.sn #pause { pointer-events: auto; min-height: 44px; min-width: 76px; padding: 0 14px; font-size: 15px; border-radius: 6px; background: #0b172899; color: #fff; }
 
 /* the three jobs */
 .sn .intro { padding-bottom: clamp(56px, 6vw, 96px); }
@@ -98,25 +112,45 @@
 }
 /* phones, and tablets held upright: the tall picture (same words as TALL in components/site/settings.ts) */
 @media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
-  .sn .hero { height: max(100svh, 204vw + 52px); max-height: 232vw; min-height: 0; }
-  .sn .scene { width: max(100cqw, 50cqh); right: auto; left: 50%; top: auto; bottom: 0; aspect-ratio: 1 / 2; transform: translateX(-50%); }
-  .sn .hero .words { padding-top: 84px; }
-  .sn .hero h1 { font-size: min(10.8vw, 54px); max-width: 8em; }
-  .sn .hero .lead { max-width: 25em; margin: 14px 0 18px; font-size: 16.5px; line-height: 1.42; }
-  .sn .screen { font-size: 29px; line-height: 1.2; border-radius: 36px; }
-  .sn .msgs { bottom: 18px; left: 12px; right: 12px; }
-  .sn .msgs p { padding: 14px 16px; max-width: 94%; }
-  .sn .msgs .note b { font-size: 32px; }
-  .sn .screen .time { font-size: 66px; top: 28px; }
-  .sn .dial { grid-template-columns: 4.7em minmax(0, 1fr); bottom: 12px; gap: 0 14px; }
-  .sn .dial output { font-size: 18px; }
-  .sn .dial .fine { grid-column: 1 / -1; font-size: 13.5px; margin-top: -4px; }
+  .sn .hero { --under: calc(max(100svh, 187vw) - 100svh); /* what a short screen cannot show yet */ height: max(100svh, 187vw); max-height: 232vw; min-height: 0; }
+  .sn .stage { width: max(100cqw, 53.5cqh); left: 50%; right: auto; top: 0; bottom: auto; aspect-ratio: 1 / 2; transform: translateX(-50%); }
+  .sn .poke { left: 26%; top: 55%; width: 48%; height: 34%; }
+  .sn .shade { background: linear-gradient(180deg, #0b1728c7, #0b172899 38%, #0b172800 56%); }
+  .sn .hero:not([data-state=intro]) .shade { background: linear-gradient(180deg, #0b1728e0, #0b1728b8 16%, #0b172800 27%); }
+  .sn .hero .words { display: block; padding-top: 74px; padding-bottom: 0; }
+  .sn .hero h1 { font-size: min(9.7vw, 52px); max-width: 9.4em; }
+  .sn .hero .lead { margin-bottom: 14px; font-size: 16.5px; line-height: 1.4; }
+  .sn .jobs4 { grid-template-columns: repeat(4, 1fr); gap: 0 8px; width: 100%; font-size: 15.5px; margin: 16px 0 10px; }
+  .sn .jobs4 li { min-width: 0; padding-top: 8px; }
+  .sn .hero .btn { min-height: 50px; }
+  .sn .ask { margin-top: 13px; }
+  .sn .ask p { font-size: 15px; margin-bottom: 7px; }
+  .sn .ask > div { gap: 7px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); }
+  .sn .ask { max-width: 100%; }
+  .sn .ask button { min-height: 44px; padding: 0 15px; font-size: 15.5px; }
+  /* film: line and progress on top, the choice moves to the floor */
+  .sn .hero:not([data-state=intro]) .say { display: none; }
+  .sn .hero:not([data-state=intro]) .words { display: flex; flex-direction: column; height: 100%; }
+  .sn .hero:not([data-state=intro]) .jobs4 { order: -1; margin: 0 0 12px; }
+  .sn .hero[data-state=done] .jobs4 { display: none; }
+  .sn .hero[data-state=play] .acts { display: none; }
+  .sn .hero[data-state=done] .acts { margin-top: 12px; }
+  .sn .story .line { font-size: min(7.6vw, 44px); max-width: none; }
+  .sn .hero[data-state=done] .story .line { font-size: min(6.6vw, 44px); min-height: 1.2em; }
+  .sn .talk1 { position: absolute; left: var(--gut); right: var(--gut); top: 47cqw; margin: 0; width: auto; gap: 7px; font-size: 17px; }
+  .sn .talk1 p { padding: 9px 15px; box-shadow: 0 6px 22px #0b172855; }
+  .sn .hero:not([data-state=intro]) .ask { margin: auto 0 calc(14px + var(--under)); width: 100%; padding-right: 90px; }
+  .sn .hero:not([data-state=intro]) .ask p { display: none; }
+  .sn .hero .low { bottom: calc(14px + var(--under)); }
+  .sn .hero .low .fine { position: absolute; left: var(--gut); bottom: 52px; font-size: 13px; }
 }
 @media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
-  .sn .hero { height: max(100svh, 150vw); }
+  .sn .hero { --under: calc(max(100svh, 150vw) - 100svh); height: max(100svh, 150vw); }
+  .sn .stage { top: calc(100cqh - max(200cqw, 107cqh)); }
   .sn .hero .words { padding-top: 92px; }
-  .sn .hero h1 { font-size: 62px; max-width: none; }
-  .sn .hero .lead { font-size: 20px; }
+  .sn .hero h1 { font-size: 60px; }
+  .sn .jobs4 { font-size: 18px; max-width: 560px; }
+  .sn .hero[data-state=done] .acts { position: absolute; right: var(--gut); top: 84px; margin: 0; }
 }
 @media (max-width: 760px) {
   .sn .ads .wrap { grid-template-columns: 1fr; padding: 0; gap: 30px; }

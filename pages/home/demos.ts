@@ -1,0 +1,25 @@
+/* The businesses a visitor can pick on the first screen. To add one: render its film (film-source/README.md), put the
+   files in public/home-v3/ and add it to DEMOS. Nothing else has to change. Every name and message is an example.
+   `at` are the moments in the film, in seconds: each step begins, each message is sent, the film ends. */
+export const FILMS = '/home-v3';
+
+export type Demo = { id: string; name: string; your: string; steps: [string, string, string, string]; chat: [string, string, string, string]; alt: string };
+
+export const AT = { steps: [3.3, 5.5, 6.8, 9.3], chat: [6.9, 7.85, 8.65, 9.45], chatEnd: 10.1, done: 12.9 };
+
+export const JOBS = ['Videos', 'Ads', 'AI replies', 'Websites'];
+
+export const DEMOS: Demo[] = [
+  {
+    id: 'clinic', name: 'Clinic', your: 'your clinic',
+    steps: ['We make your video.', 'People near you see it.', 'AI answers their messages.', 'Your week fills up.'],
+    chat: ['Is Saturday free for a facial?', 'Yes. 10:30 or 2:15?', '10:30 please', 'Booked for Saturday.'],
+    alt: 'The cloth ninja in a small clinic with a treatment chair. The phone shows an answered message and the bookings board is almost full.',
+  },
+  {
+    id: 'car', name: 'Car dealer', your: 'your showroom',
+    steps: ['We film your car.', 'Buyers near you see it.', 'AI answers their messages.', 'Test drives fill your week.'],
+    chat: ['Is the white car still for sale?', 'Yes. Want to drive it?', 'Saturday at 11?', 'Booked for Saturday.'],
+    alt: 'The cloth ninja in front of a white car. The phone shows an answered message and the bookings board is almost full.',
+  },
+];

@@ -1,0 +1,12 @@
+# The ninja films on the first screen (v5)
+
+Everything is made by us in Blender (Python, no downloads). Big files are not in git: the doll (`doll.npz`), the frames and the finished films.
+The working folder is `_hq/websites/social-ninjas-home/source-v5/`. The finished films go in `public/home-v3/` and must be there before the site is built. If they are missing the page still works, with still pictures.
+
+- `doll.py` builds the ninja, `rig.py` moves him, `acts.py` holds his acting, `sets.py` the room and shared props, `biz.py` what differs per business, `places.py` the restaurant set, `jump.py` the test jump with a clear background.
+- Make a film: `python final.py clinic w` (wide) or `p` (phone). One at a time: two together run out of memory.
+- Pack it: `./enc.sh clinic w final/w_clinic 0 420` and the loop at the end: `./enc.sh clinic-loop w final/w_clinic 420 60`. Three formats: AV1, HEVC, H.264. The page picks one.
+- Still pictures: `python posters.py ../../_real-site-copy/public/home-v3`
+- Record the page: `python record.py http://127.0.0.1:4391/ w out.mp4 "wait:6,pick:clinic,wait:16"`
+
+A new business: add its props and acting in `biz.py`, its phone screens in `screens.html`, make both films, then add one entry in `pages/home/demos.ts`. The button appears by itself.

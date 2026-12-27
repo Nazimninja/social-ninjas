@@ -40,3 +40,6 @@ screenshots/
 # Chat History and Memory Archives
 chat_history/
 
+
+# The films of the first screen are big: made by film-source/v5, kept out of git. The site needs them in public/home-v3/ when it is built.
+public/home-v3/*.mp4

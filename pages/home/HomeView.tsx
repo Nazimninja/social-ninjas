@@ -1,17 +1,18 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { BookButton, CallSteps, Closing, More, Pic, SiteFooter, TopBar } from '../../components/site/Parts';
-import { FAQ, PICS, TALL } from '../../components/site/settings';
+import { FAQ, TALL } from '../../components/site/settings';
+import { DEMOS, FILMS, JOBS } from './demos';
 
 /* The whole home page, as plain markup. scripts/prerender.js turns this same file into the static
    page that Google and first-time visitors get, so it must not touch window or document.
-   The first screen's night to morning is in hero.ts, looks are in home.css and components/site/site.css. */
+   The first screen's films are in hero.ts, the businesses in demos.ts, looks are in home.css and components/site/site.css. */
 
-/* The same desk at five times of the night. The first is in the page, hero.ts adds the rest after loading. */
-const Night = () => (
+/* The first picture of the film. It is in the page itself, the film follows after loading. */
+const First = () => (
   <picture>
-    <source media={TALL} srcSet={`${PICS}/night0-m-860.webp 860w, ${PICS}/night0-m-1290.webp 1290w`} sizes="100vw" />
-    <img src={`${PICS}/night0-1600.webp`} srcSet={`${PICS}/night0-1600.webp 1600w, ${PICS}/night0-2880.webp 2880w`} sizes="(min-aspect-ratio:16/10) 100vw, 165vh" width={2880} height={1800} alt="A small cloth ninja stands on a clinic's front desk at night, next to a phone. As the night goes on, the phone answers a message. In the morning a booking is waiting." fetchPriority="high" />
+    <source media={TALL} srcSet={`${FILMS}/first-p.webp`} width={1080} height={2160} />
+    <img src={`${FILMS}/first-w-1920.webp`} srcSet={`${FILMS}/first-w-1920.webp 1920w, ${FILMS}/first-w-2880.webp 2880w`} sizes="(min-aspect-ratio:16/10) 100vw, 160vh" width={1920} height={1200} alt="A small cloth ninja with a white headband stands in a dark blue room and looks at you." fetchPriority="high" />
   </picture>
 );
 
@@ -32,32 +33,34 @@ const HomeView: React.FC = () => (
     <TopBar here="/" />
     <main id="main">
 
-      {/* 1. The desk, from closing time to morning. Plays by itself, or drag the time. */}
-      <section className="hero" id="hero">
-        <div className="scene">
-          <div className="frames" id="frames"><Night /></div>
-          <div className="screen" id="screen" aria-hidden="true">
-            <div className="glow" />
-            <b className="time" id="clock2">11:40</b>
-            <div className="msgs">
-              <p className="them" data-at=".08" data-off=".52">Hi, are you open on Saturday?</p>
-              <p className="us" data-at=".22" data-off=".84">Yes. 10:30 or 2:15. Which one suits you?</p>
-              <p className="them" data-at=".38">10:30 please</p>
-              <p className="us" data-at=".52">Done. See you on Saturday at 10:30.</p>
-              <p className="note" data-at=".84"><b>New booking</b>Saturday, 10:30</p>
-            </div>
-          </div>
+      {/* 1. The ninja. Pick a business and he shows what we would do for it. */}
+      <section className="hero" id="hero" data-state="intro">
+        <div className="stage">
+          <First />
+          <div className="clips" id="clips" aria-hidden="true" />
+          <canvas id="look" aria-hidden="true" />
+          <button className="poke" id="poke" aria-label="Say hi to the ninja" />
+          <div className="star" id="star" aria-hidden="true"><svg viewBox="-50 -50 100 100"><path fill="#e8edf2" d="M0-50 10-10 0 0zM50 0 10 10 0 0zM0 50-10 10 0 0zM-50 0-10-10 0 0z" /><path fill="#7f93a8" d="M0-50-10-10 0 0zM50 0 10-10 0 0zM0 50 10 10 0 0zM-50 0-10 10 0 0z" /></svg></div>
         </div>
+        <div className="shade" aria-hidden="true" />
         <div className="wrap words">
-          <h1>Wake up to bookings, not missed messages.</h1>
-          <p className="lead">We make your videos, run your ads and answer your messages with AI. For clinics, med spas and growing businesses, worldwide.</p>
+          <div className="say">
+            <h1>Wake up to bookings, not missed messages.</h1>
+          </div>
+          <div className="story" id="story" hidden>
+            <p className="line" id="line" aria-hidden="true" />
+            <div className="talk1" id="talk1" aria-hidden="true" />
+          </div>
+          <ul className="jobs4" id="jobs4">{JOBS.map(j => <li key={j}>{j}</li>)}</ul>
+          <p className="lead">We do all four, wherever you are.</p>
           <div className="acts"><BookButton /></div>
+          <div className="ask" id="ask" role="group" aria-labelledby="asked">
+            <p id="asked">See it for your business</p>
+            <div>{DEMOS.map(d => <button key={d.id} data-id={d.id} aria-pressed="false">{d.name}</button>)}</div>
+          </div>
+          <p className="hide" id="said" aria-live="polite" />
         </div>
-        <div className="wrap dial">
-          <output id="clock">11:40 pm</output>
-          <input id="time" type="range" min={0} max={1000} defaultValue={0} step={1} aria-label="Time of night" aria-valuetext="11:40 pm" />
-          <span className="fine">Drag the time. This is an example.</span>
-        </div>
+        <div className="wrap low"><span className="fine">An example, not a client.</span><button id="pause" aria-pressed="false"><span>Pause</span></button></div>
       </section>
 
       {/* 2. The three jobs, each shown in its own way */}
@@ -160,7 +163,7 @@ const HomeView: React.FC = () => (
       {/* 5. Last call */}
       <Closing title="Close at six. We'll keep answering." text="Tell us about your business. 30 minutes, free, wherever you are." />
     </main>
-    <SiteFooter note="The clinic, the ads and the chats on this page are examples." />
+    <SiteFooter note="The clinic, the car, the ads and the chats on this page are examples." />
   </div>
 );
 

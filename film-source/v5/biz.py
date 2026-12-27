@@ -1,0 +1,206 @@
+"""Clinic and car dealer: from an empty room to a full bookings board."""
+from acts import *; from sets import *
+P0=3.20; END=14.0
+def hop(a,t0,t1,to,h=.030,yaw=None,ant=.13,rec=.22,arms=True):
+    """a proper jump: sinks first, stretches on the way up, lands soft"""
+    dx=to[0]-a.K['x'][-1][1]; d=t1-t0
+    a.hold(t0-ant,'sq','hz','lean','z','x','y','fl','fr'); a.k(t0-.01,'s',sq=.89,hz=-.0055)
+    a.hold(t0,'x','y','z').k(t1,'lin',x=to[0],y=to[1]); a.k(t0+d/2,'rise',z=h).k(t1,'grav',z=0)
+    a.k(t0+.07,'out',sq=1.09,hz=.002).k(t1-.02,'s',sq=1.06,hz=0).k(t1+.07,'out',sq=.89,hz=-.004).k(t1+rec,'io',sq=1,hz=0)
+    a.hold(t0,'fl','fr').k(t0+d*.45,'out',fl=(0,.004,.004,.55),fr=(0,.007,.006,.7)).k(t1-.01,'s',fl=(0,0,0,0),fr=(0,0,0,0))
+    if yaw is not None: a.hold(t0-.03,'yaw').k(t1-.02,'s',yaw=yaw)
+    if arms:
+        a.hold(t0-ant,'lh','rh').k(t0-.01,'s',lh=(-.043,.006,.052),rh=(.043,.006,.052)).k(t0+d*.5,'out',lh=(-.054,-.006,.092),rh=(.054,-.006,.092)).k(t1+.08,'s',lh=(-.047,-.012,.058),rh=(.047,-.012,.058)).k(t1+rec+.1,'io',lh=REST['lh'],rh=REST['rh'])
+    return a
+def footlock(A,t):
+    """feet stand still on the floor and take real steps when the body moves away from them"""
+    dt=t[1]-t[0]; n=len(t); P=A[:,[IX['x'],IX['y']]]; Y=A[:,IX['yaw']]; Z=A[:,IX['z']]; V=np.gradient(P,axis=0)/dt; rest=np.array([[-.0165,0],[.0165,0]]); ks=(('flx','fly','flz','flp'),('frx','fry','frz','frp'))
+    rot=lambda a,v:np.array([math.cos(a)*v[0]-math.sin(a)*v[1],math.sin(a)*v[0]+math.cos(a)*v[1]])
+    home=lambda f,i:P[min(i,n-1)]+rot(Y[min(i,n-1)],rest[f]); an=[None,None]; ya=[0,0]; sw=[None,None]
+    for i in range(n):
+        if Z[i]>.0012:
+            for f in(0,1):
+                if an[f] is not None: an[f]=None; sw[f]=None
+            continue
+        for f in(0,1):
+            if an[f] is None: o=A[i,[IX[ks[f][0]],IX[ks[f][1]]]]; an[f]=P[i]+rot(Y[i],rest[f]+o); ya[f]=Y[i]; sw[f]=None
+        er=[np.linalg.norm(home(f,i)-an[f])+.022*max(0,abs(Y[i]-ya[f])-.10) if sw[f] is None else -1 for f in(0,1)]; sp=np.linalg.norm(V[i])
+        if max(er)>.0085 and sw[0] is None and sw[1] is None or (sp>.25 and max(er)>.024):
+            f=int(np.argmax(er)); d=float(np.clip(.17-.22*sp,.085,.17)); m=int(d/dt); i1=min(n-1,i+m); sw[f]=(i,m,an[f].copy(),home(f,i1)+V[i1]*d*.55,Y[i1],.0065+.008*min(1,sp*1.6))
+        for f in(0,1):
+            lift=0;pit=0
+            if sw[f] is not None:
+                i0,m,a0,a1,y1,h=sw[f]; u=(i-i0)/m; q=u*u*(3-2*u); pos=a0+(a1-a0)*q; lift=h*math.sin(math.pi*u); pit=.45*math.sin(2*math.pi*u)*min(1,np.linalg.norm(a1-a0)/.03)
+                if u>=1: an[f]=a1; ya[f]=y1; sw[f]=None; pos=a1
+            else: pos=an[f]
+            o=rot(-Y[i],pos-P[i])-rest[f]; k_=ks[f]; A[i,IX[k_[0]]]=o[0]; A[i,IX[k_[1]]]=o[1]; A[i,IX[k_[2]]]+=lift; A[i,IX[k_[3]]]+=pit
+        up=max((s_[5]*math.sin(math.pi*(i-s_[0])/s_[1]) if s_ else 0) for s_ in sw); A[i,IX['hz']]+=up*.22
+        A[i,IX['side']]+=.05*((sw[1] is not None)*1.-(sw[0] is not None)*1.)*min(1,sp*6+.3)
+def steps(*a,**k): pass
+def spot(st): L=st.lay; return (L['PX']-(.118 if not st.port else .088),L['PY']+.010)
+def act_clinic(st):
+    L=st.lay; a=rest0(Act(END+1)); S=spot(st); x0=L['SX']-(.15 if st.port else .325); st.cx0=x0; g=(x0-.045,.150)
+    a.k(.10,hyaw=0,hpitch=0,brow=0).k(.24,'io',lh=(-.052,-.030,.088),rh=(.052,-.030,.088),brow=.6,hpitch=-.05).k(.34,'in',lh=(-.009,-.052,.086),rh=(.009,-.052,.086),hz=-.002).k(.48,'out',lh=(-.047,-.034,.090),rh=(.047,-.034,.090),hz=0).k(.60,'in',lh=(-.009,-.052,.088),rh=(.009,-.052,.088),hz=-.003).k(.80,'io',lh=(-.043,-.024,.070),rh=(.043,-.024,.070),hz=0)
+    a.hold(.58,'hyaw','hpitch').k(.82,'io',hyaw=.35,hpitch=-.28).hold(1.0,'hyaw','hpitch','brow').k(1.3,hyaw=-.05,hpitch=.05,brow=0)
+    hop(a,1.16,1.46,g,.030,yaw=1.75)
+    a.k(1.74,'io',lh=(-.014,-.054,.096),rh=(.014,-.056,.084),lean=.16,frown=.5).k(1.98,'io',lean=-.26,hy=.007,sq=.93,hpitch=-.05,lh=(-.013,-.058,.098),rh=(.013,-.060,.086),brow=-.3)
+    a.hold(1.98,'x','y').k(2.62,'in',x=S[0]-.02,y=.150) if False else a.hold(1.98,'x','y').k(2.60,'s',x=S[0]-.010,y=.120)
+    a.k(2.12,'in',lean=.36,hy=-.004,sq=1.03).hold(2.48,'lean','hy','sq','lh','rh').k(2.66,'out',lean=-.20,sq=.92,lh=(-.040,-.040,.095),rh=(.044,-.044,.095)).k(2.92,'io',lean=0,hy=0,sq=1,frown=-.12,brow=0)
+    steps(a,2.0,2.56,5); hop(a,2.92,3.16,S,.022,yaw=0,ant=.10,rec=.2)
+    st.grab=(1.74,2.52); return common(st,a,S)
+def act_car(st):
+    L=st.lay; a=rest0(Act(END+1)); S=spot(st); g=(L['SX']-.205,L['SY']-.245)
+    a.k(.08,hyaw=0,hpitch=0).k(.30,'io',hyaw=.62,hpitch=-.05,brow=.5,twist=.15)
+    a.k(.40,'back',rh=(.060,-.014,.104),lh=(-.040,-.012,.060)).k(.55,'s',rh=(.044,-.030,.118)).k(.70,'s',rh=(.062,-.014,.104)).k(.85,'s',rh=(.044,-.030,.118)).k(1.0,'s',rh=(.060,-.012,.100)).k(1.2,'io',rh=(.043,-.020,.066),twist=0)
+    a.hold(1.0,'hyaw','hpitch').k(1.34,'io',hyaw=.10,hpitch=.05,brow=0); hop(a,1.42,1.72,g,.032,yaw=1.45)
+    a.k(1.98,'io',lh=(-.020,-.050,.036),rh=(.022,-.054,.036),lean=.42,hz=-.010,hpitch=.18,frown=.5)
+    a.k(2.24,'io',lh=(-.022,-.040,.100),rh=(.026,-.036,.108),lean=-.24,hz=-.004,sq=.92,hpitch=-.10,yaw=1.30,brow=-.3).k(2.32,'s',sq=.90)
+    a.hold(2.24,'x','y').k(2.80,'s',x=S[0],y=S[1]); a.k(2.40,'in',lean=.34,sq=1.05,hz=0,yaw=1.15).k(2.42,'s',lh=(-.030,.010,.112),rh=(.036,.006,.118)); a.hold(2.66,'lean','sq','lh','rh','yaw')
+    a.k(2.92,'in',rh=(.030,-.062,.094),lh=(-.020,-.052,.088),yaw=.75,lean=.24,twist=.5).k(3.04,'out',rh=(.058,-.030,.060),lh=(.004,-.050,.066),twist=.75,side=-.12).k(3.30,'io',yaw=0,twist=0,lean=0,side=0,sq=1,frown=-.12,brow=.2,hpitch=0,hyaw=0,**REST)
+    steps(a,2.26,2.78,5); st.grab=(1.98,2.98); return common(st,a,S)
+def mark(st,p):
+    """the moments both stories share: phone lands, films, posts, first message, board"""
+    st.M=dict(film=p+.95,post=p+2.35,msg=p+3.70); st.bd=p+6.05; return p+3.70,p+6.15
+def after_clinic(st,a,S):
+    p=P0; t,b=mark(st,p)
+    # the phone lands beside him: he jumps
+    a.k(p+.02,'io',hyaw=0,hpitch=0).hold(p+.18,'hyaw','hpitch','z','sq','brow','lh','rh','hz').k(p+.30,'rise',z=.013).k(p+.26,'out',sq=1.08,brow=1.1,lh=(-.052,-.012,.086),rh=(.046,-.004,.086),hyaw=.5).k(p+.42,'grav',z=0).k(p+.50,'out',sq=.90).k(p+.64,'io',sq=1,lh=REST['lh'],rh=REST['rh'],brow=.3)
+    # steps over and starts the film
+    a.hold(p+.50,'x').k(p+.86,'io',x=S[0]+.026); a.hold(p+.58,'yaw','side','twist').k(p+.84,'io',yaw=.30,side=.10,twist=.10,rh=(.044,-.034,.092),hyaw=.45,hpitch=.05).k(p+.95,'in',rh=(.068,-.032,.072)).k(p+1.08,'out',rh=(.050,-.034,.082)).k(p+1.36,'io',yaw=0,side=0,twist=0,hyaw=-.05,hpitch=0,brow=.2,**REST)
+    a.hold(p+1.04,'x').k(p+1.40,'io',x=S[0])
+    # directs: a big "and... go", then nods along
+    a.k(p+1.52,'io',lh=(-.050,-.026,.112),lean=-.06,hyaw=-.20,brow=.6).k(p+1.66,'in',lh=(-.046,-.046,.070),lean=.10,hz=-.003).k(p+1.88,'io',hz=0,lean=0,lh=REST['lh'],hyaw=.35,brow=.1,hpitch=.03)
+    a.hold(p+1.82,'x').k(p+2.14,'io',x=S[0]+.026); a.k(p+2.10,'io',yaw=.30,side=.10,twist=.10,rh=(.044,-.034,.092)).k(p+2.35,'in',rh=(.068,-.032,.072)).k(p+2.48,'out',rh=(.050,-.032,.084)).k(p+2.62,'io',yaw=.10,side=0,twist=0)
+    # it is out there. fist pump
+    a.k(p+2.62,'io',rh=(.050,-.026,.070),lh=REST['lh'],hyaw=.40,brow=.9); a.hold(p+2.60,'x')
+    hop(a,p+2.86,p+3.14,S,.032,yaw=.0,arms=False); a.hold(p+2.74,'rh','lh').k(p+2.84,'s',rh=(.040,-.022,.052)).k(p+2.99,'out',rh=(.050,-.006,.132),lh=(-.050,-.014,.070)).k(p+3.26,'s',rh=(.047,-.020,.092)).k(p+3.5,'io',brow=.2,hyaw=.25,**REST)
+    # a message comes in: he starts, leans in to read
+    a.hold(t,'hyaw','hpitch','side','brow','lean','yaw').k(t+.13,'out',hyaw=.70,brow=1.0,sq=1.05,hpitch=-.05).k(t+.30,'s',sq=1).k(t+.55,'io',side=.13,hpitch=.12,yaw=.22,brow=.5)
+    # the answer writes itself. he looks at you, folds his arms, nods
+    a.hold(t+.86,'hyaw','hpitch','side','brow','yaw','lh','rh').k(t+1.16,'io',hyaw=-.08,hpitch=0,side=0,yaw=0,brow=.9).k(t+1.30,'io',lh=(-.034,-.030,.074),rh=(.034,-.030,.074)).k(t+1.56,'io',lh=(.010,-.048,.074),rh=(-.010,-.045,.066),lean=-.08,brow=.3)
+    a.k(t+1.64,'io',hpitch=-.05).k(t+1.79,'io',hpitch=.15).k(t+1.97,'io',hpitch=0).k(t+2.12,'io',hpitch=.12).k(t+2.32,'io',hpitch=0).hold(t+2.44,'lh','rh','lean','brow','hyaw')
+    # the bookings board drops in behind him; he turns three quarters and deals the stars over his shoulder
+    a.hold(b,'hpitch','hroll').k(b+.16,'out',brow=1.0,hpitch=-.12,hyaw=-.30).k(b+.36,'io',lean=0,**REST)
+    hop(a,b+.36,b+.58,S,.016,yaw=-.78,ant=.1,rec=.16,arms=False); a.hold(b+.34,'hyaw','hpitch','hroll').k(b+.62,'io',hyaw=-.18,hpitch=-.18,hroll=.05,brow=.2,frown=.35)
+    st.thr=[]; n=b+.66
+    for sd,dt in((1,.30),(-1,.40),(1,.42)):
+        K,J=('rh','lh') if sd>0 else('lh','rh'); o=-sd; r0=n+dt-.12; hb=(-sd*.012,-.056,.086); hf=(sd*.034-.030,-.022,.128); he=(sd*.030-.030,-.030,.104)
+        a.k(r0-.05,'io',**{K:hb},twist=-sd*.40,lean=.10,hz=-.005,sq=.94,side=-sd*.05); a.k(r0+.07,'in',**{K:hf},twist=sd*.40,lean=-.16,hz=.004,sq=1.06,side=sd*.08); a.k(r0+.20,'out',**{K:he},hz=0,sq=1); a.k(r0+.14,'io',**{J:(o*.044,-.018,.070)}); st.thr.append((r0+.045,sd)); n+=dt
+    e=n+.10; a.k(e+.12,'io',twist=0,lean=0,side=0,**REST); a.hold(e+.16,'hyaw','hpitch','brow','frown','hroll')
+    # hops back to you, hands on the hips, small bow
+    hop(a,e+.36,e+.64,S,.028,yaw=0,arms=True); a.k(e+.50,'io',hpitch=0,hyaw=0,hroll=0,frown=-.12)
+    a.hold(e+.76,'lean').k(e+1.12,'io',lh=(-.040,-.006,.058),rh=(.040,-.006,.058),lean=-.10,brow=.7,hpitch=-.04).hold(e+1.38,'lh','rh','lean','brow','hpitch').k(e+1.64,'io',lean=.24,hpitch=.24,brow=0,hyaw=0).k(e+2.0,'io',lean=0,hpitch=0,**REST)
+    blink(a,[.95,2.80,p+1.22,p+1.94,p+3.5,p+5.0,b+.3,e+.72,e+1.62]); finish(st,a,e,p)
+def after_car(st,a,S):
+    p=P0; t,b=mark(st,p)
+    # the phone comes down: he ducks with his hands over his head, then peeks
+    a.hold(p-.06,'lh','rh','hyaw','hpitch','sq','hz','lean','side').k(p+.12,'out',hpitch=-.28,hyaw=.30,brow=1.0).k(p+.27,'in',lh=(-.034,-.018,.134),rh=(.036,-.018,.134),sq=.80,hz=-.010,hpitch=.16,side=-.10,lean=.10)
+    a.hold(p+.02,'x').k(p+.40,'out',x=S[0]-.020); a.hold(p+.44,'lh','rh','sq','hz','hpitch','side').k(p+.62,'io',hyaw=.70,hroll=.10,hpitch=0,sq=.92).k(p+.80,'io',sq=1,hz=0,side=0,lean=0,hroll=0,brow=.4,lh=REST['lh'],rh=(.046,-.030,.088),yaw=.28)
+    a.hold(p+.56,'x').k(p+.88,'io',x=S[0]+.026); a.k(p+.95,'in',rh=(.068,-.032,.074),twist=.18).k(p+1.07,'out',rh=(.050,-.034,.084)); a.hold(p+1.04,'x').k(p+1.36,'io',x=S[0]-.012)
+    # looks at the car through a frame made with his hands, and pans along it
+    a.k(p+1.34,'io',yaw=-.62,hyaw=-.10,twist=0,lh=(-.026,-.056,.116),rh=(.026,-.054,.098),lean=-.06,hroll=.08,brow=.3,frown=.25).k(p+1.60,'io',side=-.13,twist=-.16,hroll=.13).k(p+1.90,'io',side=.12,twist=.16,hroll=-.05,lean=.05)
+    # swings his whole arm and sends it
+    a.k(p+2.12,'io',yaw=.20,side=-.05,twist=-.30,lean=-.10,hroll=0,rh=(.052,.004,.126),lh=(-.050,-.020,.070),hyaw=.42,frown=-.12,hz=.002); a.hold(p+1.86,'x').k(p+2.24,'io',x=S[0]+.026)
+    a.k(p+2.35,'in',rh=(.067,-.034,.076),twist=.35,lean=.12,hz=-.004).k(p+2.52,'out',rh=(.056,-.034,.066),hz=0).k(p+2.76,'io',yaw=0,twist=0,lean=0,hyaw=.20,brow=.9,lh=(-.026,-.056,.080),rh=(.026,-.056,.080)); a.hold(p+2.50,'x').k(p+2.80,'io',x=S[0])
+    # people love it: he drives
+    def drive(A,q):
+        u=q-(p+2.72); w=sst(u/.16)*sst((.92-u)/.16); s_=np.sin(u*2*math.pi/.46)*w
+        A[:,IX['lz']]+=.016*s_; A[:,IX['rz']]-=.016*s_; A[:,IX['lx']]+=.005*abs(s_); A[:,IX['rx']]-=.005*abs(s_); A[:,IX['side']]+=.16*s_; A[:,IX['hroll']]+=.12*s_; A[:,IX['twist']]+=.18*s_; A[:,IX['hz']]+=.0025*np.cos(u*4*math.pi/.46)*w
+    a.add.append(drive); a.hold(p+3.52,'lh','rh').k(p+3.76,'io',**REST)
+    # a message: hand behind the ear
+    a.hold(t,'hyaw','hpitch','side','brow','lean','yaw').k(t+.14,'out',hyaw=.52,brow=1.1,sq=1.06).k(t+.30,'s',sq=1).k(t+.40,'io',rh=(.054,-.010,.116),side=.17,hroll=.14,yaw=.12,lean=.06).k(t+.62,'io',hpitch=.10,brow=.5)
+    # the answer is already there: he points at it, then shrugs. not me
+    a.hold(t+.86,'hyaw','hpitch','side','brow','yaw','rh','hroll','lean').k(t+1.10,'io',hroll=0,side=0,lean=0,hpitch=0,hyaw=-.10,brow=1.0,rh=(.046,-.034,.090)).k(t+1.22,'in',rh=(.068,-.024,.092),twist=.22).k(t+1.34,'out',rh=(.060,-.026,.090))
+    a.hold(t+1.58,'rh','lh','twist','hroll','hz').k(t+1.84,'io',twist=0,yaw=0,lh=(-.058,-.026,.082),rh=(.058,-.026,.082),hz=.004,hroll=.15,brow=1.1,lean=-.05).hold(t+2.14,'lh','rh','hz','hroll','brow','lean').k(t+2.36,'io',hz=0,hroll=0,lean=0,brow=.3,**REST)
+    # the board: two stars at once, then one from the air
+    a.hold(b,'hpitch','hroll','hyaw').k(b+.16,'out',brow=1.0,hpitch=-.20,hyaw=-.34).k(b+.52,'io',yaw=-.72,hyaw=-.16,hpitch=-.14,brow=.1,frown=.40)
+    r1=b+.98; st.thr=[(r1+.045,-1),(r1+.075,1)]; a.k(r1-.28,'io',lh=(.016,-.056,.080),rh=(-.014,-.054,.066),lean=.20,sq=.88,hz=-.007).hold(r1-.10,'lh','rh','lean','sq','hz').k(r1+.08,'in',lh=(-.056,-.012,.124),rh=(.036,-.010,.130),lean=-.20,sq=1.08,hz=.005).k(r1+.30,'out',sq=1,hz=0,lean=-.05,lh=(-.052,-.018,.090),rh=(.050,-.020,.090))
+    r2=r1+.86; hop(a,r2-.16,r2+.16,S,.040,yaw=-.72,ant=.16,arms=False); a.k(r2-.18,'io',rh=(.046,.022,.110),twist=.50,lh=(-.046,-.030,.086)).k(r2+.05,'in',rh=(-.012,-.040,.130),twist=-.55,lean=.16).k(r2+.28,'out',rh=(-.010,-.054,.070),twist=-.40,hroll=0); st.thr.append((r2+.02,1))
+    e=r2+.36; a.k(e+.22,'io',twist=0,lean=0); a.hold(e+.02,'hyaw','hpitch','brow','frown','yaw','rh','lh')
+    # shows you the car, gives a wave
+    a.k(e+.48,'io',yaw=-.20,hyaw=.16,hpitch=0,frown=-.12,brow=.8,lh=(-.062,-.012,.096),rh=(.034,-.040,.068),lean=-.06,side=-.08,hroll=.06).k(e+.60,'out',lh=(-.064,-.008,.104)).hold(e+1.02,'yaw','hyaw','lh','rh','lean','side','brow','hroll')
+    a.k(e+1.30,'io',yaw=0,hyaw=0,lh=REST['lh'],rh=(.054,-.016,.118),lean=0,side=0,hroll=-.05).k(e+1.42,'s',rh=(.042,-.020,.122)).k(e+1.55,'s',rh=(.057,-.014,.116)).k(e+1.68,'s',rh=(.044,-.020,.120)).k(e+1.98,'io',brow=0,hroll=0,**REST)
+    blink(a,[1.10,2.90,p+.60,p+1.28,p+2.6,p+4.95,b+.34,e+.40,e+1.36]); finish(st,a,e,p)
+def finish(st,a,e,p):
+    st.endt=e+2.1; a.add.append(footlock); a.add.append(lambda A,t:breathe(A,t,np.where(t>e+1.9,sst((t-e-1.9)/.3),.35)))
+def common(st,a,S): (after_clinic if st.kind=='clinic' else after_car)(st,a,S); return a
+def sceneloop():
+    a=rest0(Act(2.0))
+    def f(A,t): breathe(A,t); u=(1-np.cos(math.pi*t))/2; A[:,IX['hyaw']]+=.03*np.sin(math.pi*t)*u; A[:,IX['hpitch']]+=.012*u
+    a.add.append(f); blink(a,[1.15]); return a
+VB=dict(w=[dict(cx=-.045,cz=.160,w=.80,fx=0,tilt=.05),dict(cx=.086,cz=.113,w=.535,fx=.05,tilt=.045),dict(cx=-.010,cz=.168,w=.77,fx=0,tilt=.05)],
+        p=[dict(cx=.008,cz=.215,w=.400,fx=0,tilt=.20),dict(cx=.050,cz=.185,w=.315,fx=.03,tilt=.23),dict(cx=.022,cz=.205,w=.385,fx=0,tilt=.20)])
+def bizcam(st,t):
+    k='p' if st.port else 'w'; Q=[VA[k]]+VB[k]; n=('cx','cz','w','fx','tilt'); p=P0
+    v=ek([(.28,[Q[0][q] for q in n]),(1.45,[Q[1][q] for q in n]),(p+.30,[Q[1][q] for q in n]),(p+1.50,[Q[2][q] for q in n]),(p+5.60,[Q[2][q] for q in n]),(p+6.60,[Q[3][q] for q in n])],t); st.view(v[0],v[1],v[2],v[4],fx=v[3])
+class Biz:
+    def __init__(s,kind,port,w,cycles=False):
+        s.kind=kind; st=s.st=Stage(port,w,cycles=cycles,paper=False); st.kind=kind; st.lay=LAY['p' if port else 'w']; L=st.lay; st.lights(1); D=st.D; s.D=D
+        s.ac=(act_clinic if kind=='clinic' else act_car)(st); s.A=s.ac.solve(); W_=L['PX']-.0745/2-.008; s.T,s.B=simulate(D,s.A,lim_=.036,drag=3.2,wall=W_); s.close(W_)
+        st.star.hide_render=True; s.stars=[st.star]+[st.star.copy() for _ in range(2)]; [link(o) for o in s.stars[1:]]
+        s.phone,_=grp('phone',phoneset,st); s.nor={o.name for o in s.phone.children if o.hide_render}; s.board,s.tiles=grp('board',board,kind); s.by=.93 if not port else .30
+        rr=random.Random(5); off=set(rr.sample(range(24),5)); tg=[(1,1),(4,2),(2,3)] ; s.tg=[r*6+c for c,r in tg]; off-=set(s.tg); s.flip=[]
+        for i in range(24):
+            r,c=divmod(i,6); s.flip.append(None if i in off else min(st.thr[k][0]+.17+(0 if i==q else .05+.055*math.hypot(c-q%6,(r-q//6)*1.2)) for k,q in enumerate(s.tg) if math.hypot(c-q%6,r-q//6)<[2.0,2.3,9][k]))
+        if kind=='clinic':
+            s.setroot,s.fix=grp('set',clinic,0,0); s.nos=[]
+            if port:
+                C_().view_layer.update(); s.nos=[o.name for o in s.setroot.children if o.type in('MESH','CURVE') and min((o.matrix_world@Vector(c)).x for c in o.bound_box)>.150]
+            s.setroot.location=(L['SX'],L['SY'],0); s.setroot.scale=(-1.2,1.2,1.2); s.cur=Curtain(st.cx0,L['SX']+.46,.235,.42)
+        else:
+            s.yaw=math.radians(17); s.car,s.hull,s.wh=car((L['SX'],L['SY'],0),s.yaw); s.ctr=(L['SX'],L['SY']); import cover; fn=f"cov_{'p' if port else 'w'}"
+            s.t0=1.98; 
+            def path(t):
+                g=2.90
+                if t<=g: return s.grip(t)
+                a=s.grip(g); u=t-g; return a+np.array([2.4*u+2.0*u*u,-.10*u,.16*u-.30*u*u])
+            s.path=path; s.fn=fn
+    def close(s,W_):
+        """the clip ends exactly where its two second breathing loop begins"""
+        S=spot(s.st); A=sceneloop().raw(); n=int(2*30*SUB); A=np.concatenate([A[:n],A[:1]]); A[:,IX['x']]=S[0]; A[:,IX['y']]=S[1]; T,B=simulate(s.D,A,loop=1,lim_=.036,drag=3.2,wall=W_)
+        k=int(END*30)*SUB; m=int(.9*30*SUB); 
+        for j in range(m): w=sst((j+1)/m); i=k-m+j; p=(j+1-m)%n; s.T[i]=s.T[i]*(1-w)+T[p]*w; s.B[i]=s.B[i]*(1-w)+B[p]*w; s.A[i]=s.A[i]*(1-w)+A[p]*w
+        s.A=np.concatenate([s.A[:k],A[:n],A[:SUB*2]]); s.T=np.concatenate([s.T[:k],T[:n],T[:SUB*2]]); s.B=np.concatenate([s.B[:k],B[:n],B[:SUB*2]]); s.N=int(END*30)+60
+    def c(s,t): return dict(zip(KEYS_,s.A[min(len(s.A)-1,max(0,int(round(t*30*SUB))))]))
+    def grip(s,t): c=s.c(t); a,_=handpt(s.D,c,1,.022); b,_=handpt(s.D,c,-1,.022); return (a+b)/2
+    def cloth(s,path):
+        F=np.load(s.fn+'.npy'); R=np.load(s.fn+'_rest.npy'); nx,ny=84,48; m=mat('cover',(.16,.34,.54),.85,'fabric',.8,.10,(.14,.31,.50),sheen=.35); s.co=mesh('cover',R[0:],[(i*(ny+1)+j,(i+1)*(ny+1)+j,(i+1)*(ny+1)+j+1,i*(ny+1)+j+1) for i in range(nx) for j in range(ny)],m,True); s.F,s.R=F,R; s.co.data.attributes.new('velocity','FLOAT_VECTOR','POINT'); u=s.co.modifiers.new('u','SUBSURF'); u.levels=1;u.render_levels=1
+    def frame(s,f):
+        st=s.st; t=f/30; L=st.lay; c=st.doll(s.A,s.T,s.B,f*SUB,vel=st.cycles); bizcam(st,t); p=P0
+        # phone
+        u=t-p; z=ek([(0,.55),(.25,0,'grav'),(.33,.011,'rise'),(.41,0,'grav'),(.45,.003,'rise'),(.49,0,'grav')],u); w=.10*math.exp(-6*max(0,u-.25))*math.sin(34*(u-.25)) if u>.25 else .06
+        for q in(3.70,): 
+            v=u-q; w+=.030*math.sin(v*95)*math.exp(-9*v) if v>0 else 0
+        s.phone.location=(L['PX'],L['PY'],float(z)); s.phone.rotation_euler=(0,w*.7,math.radians(-9)); 
+        for o in s.phone.children: o.hide_render=u<0 or o.name in s.nor
+        if u>=0: setscreen(st,os.path.abspath(f'scr/{s.kind}/{min(int(u*30),SCRN):04d}.jpg'))
+        # board
+        u=t-st.bd; z=float(ek([(0,.62),(.52,0,'back')],u)); s.board.location=(L['CX'],s.by,L['CZ']+z); s.board.rotation_euler=(0,.05*math.exp(-2.4*max(0,u-.2))*math.sin(9*u) if u>0 else 0,0)
+        for o in s.board.children: o.hide_render=u<0
+        for o,h in zip(s.tiles,s.flip): v=0 if h is None else float(ek([(0,0),(.34,1,'back')],t-h)); o.rotation_euler=(-math.pi*v,0,0)
+        # stars
+        for k,(o,(r,sd)) in enumerate(zip(s.stars,st.thr)):
+            o.hide_render=t<r-.42; o.rotation_mode='QUATERNION'
+            if t<r: h,d=handpt(s.D,s.c(t),sd); q=h+d*.010; R=rodr([math.pi/2-.2,0,.5])
+            else:
+                h,d=handpt(s.D,s.c(r),sd); tl=s.tiles[s.tg[k]]; e=np.array([L['CX']+tl.location.x,s.by-.006,L['CZ']+tl.location.z]); v=min(1,(t-r)/.17); q=h+(e-h)*v+np.array([0,0,.03*math.sin(math.pi*v)]); R=rodr([math.pi/2-(.5 if v>=1 else 0),0,0])@rodr([0,0,-min(t-r,.17)*70])
+            o.location=q; o.rotation_quaternion=Matrix(R.tolist()).to_quaternion()
+        if s.kind=='clinic':
+            z=float(ek([(.62,.62),(1.12,0,'back')],t))+float(ek([(2.86,0),(3.45,.8,'in')],t)); g0,g1=st.grab; s.gx=s.__dict__.get('gx') or [s.grip(k/60)[0] for k in range(int(g1*60)+4)]; xh=lambda t:float(np.interp(t*60,range(len(s.gx)),s.gx)); xe=L['SX']+.36
+            def edge(t):
+                if t<g0+.05: return st.cx0+.006*math.sin(max(0,t-1.0)*7)*math.exp(-max(0,t-1.1)*2)
+                a=xh(min(t,g1)); a=st.cx0+(a-st.cx0)*sst((t-g0-.05)/.18) if t<g0+.23 else a
+                return a if t<=g1 else xe-(xe-a)*math.exp(-(t-g1)*6.5)-.012*math.exp(-(t-g1)*3)*math.sin((t-g1)*13)
+            s.cur.set(lambda d:s.cur.pts(lambda h:edge(t+d-.055*abs(h-.24)**.8*(1.4 if h<.24 else .6)),z),1/40); s.cur.rail.location.z=z; s.cur.o.hide_render=t<.6; s.cur.rail.hide_render=t<.6
+            on=t>2.62 and not(2.70<t<2.75); s.fix['lamp'].data.energy=.55 if on else 0; s.fix['disc'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=5 if on else 0; s.fix['sign'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=.9*float(sst((t-2.8)/.15))
+            for o in s.setroot.children_recursive: o.hide_render=t<.98 or o.name in s.nos
+        else:
+            x=float(ek([(.45,.80),(1.62,0,'out')],t)); v=(float(ek([(.45,.80),(1.62,0,'out')],t+.02))-x)/.02; dr=np.array([math.cos(s.yaw),math.sin(s.yaw),0]); o=np.array([*s.ctr,0])+dr*x; s.car.location=o; rock=-.030*math.exp(-3.4*max(0,t-1.55))*math.sin(11*(t-1.55)) if t>1.55 else -.004*min(1,abs(v)); by=2.95; rock+=.020*math.exp(-4*max(0,t-by))*math.sin(12*(t-by)) if t>by else 0; s.hull.rotation_euler=(0,rock,0)
+            for q in s.wh: q.rotation_euler=(-q['side']*math.pi/2,0,0); q.rotation_euler=(Matrix.Rotation(-(-x/(.352*.0785)),3,'Y')@Matrix.Rotation(-q['side']*math.pi/2,3,'X')).to_euler()
+            for q in s.car.children_recursive: 
+                if q.name[:3]!='cut': q.hide_render=t<.45 or (q.name[:3] in('mir','mst') and t<2.42)
+            def pts(tt):
+                if tt<s.t0: xx=float(ek([(.45,.80),(1.62,0,'out')],tt)); lag=.012*math.sin(9*tt)*math.exp(-abs(tt-1.7)*2); q=s.R+dr*xx; q=q+np.array([1,0,0])*lag*np.clip((.10-s.R[:,2:3])/.1,0,1); return q
+                i=(tt-s.t0)*60; j=min(int(i),len(s.F)-2); return s.F[j]*(1-(i-j))+s.F[j+1]*(i-j) if i<len(s.F)-1 else s.F[-1]
+            a=pts(t);b=pts(t+1/240); s.co.data.vertices.foreach_set('co',a.astype(np.float32).ravel()); s.co.data.attributes['velocity'].data.foreach_set('vector',((b-a)*240).astype(np.float32).ravel()); s.co.data.update(); s.co.hide_render=t<.45 or t>s.t0+(len(s.F)-1)/60
+SCRN=289
