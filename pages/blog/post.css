@@ -33,5 +33,5 @@
 .sn :is(.fits, .once) .two { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(28px, 6vw, 110px); align-items: end; }
 .sn .fits .more { margin-top: 24px; }
 .sn .more-posts ul { margin-top: clamp(28px, 3vw, 48px); border-bottom: 1px solid var(--line); }
-@media (max-width: 960px) { .sn .fits .two { grid-template-columns: 1fr; } }
+@media (max-width: 960px) { .sn :is(.fits, .once) .two { grid-template-columns: 1fr; } }
 @media (min-width: 961px) { .sn .read:not(header) { max-width: calc(1000px + 2 * var(--gut)); padding-right: calc(var(--gut) + 240px); } }

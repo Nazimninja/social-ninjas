@@ -16,6 +16,7 @@ import '../../pages/samples/samples.css';
 import '../../pages/about/about.css';
 import '../../pages/blog/blog.css';
 import '../../pages/blog/post.css';
+import '../../pages/more/more.css';
 
 /* Wraps a page in the new look: starts the menu (and the page's own movement, if it has any), and puts
    the visitor at the top, or with the back button at the place they left. */

@@ -17,18 +17,20 @@ export function startSite(root: HTMLElement, path: string): () => void {
   tone();
   addEventListener('scroll', tone, { passive: true, signal });
 
-  /* menu */
+  /* menu (the page for ads has none) */
   const menu = $('.menu'), burger = $('.burger'), shut = $('.shut');
   const others = ([...root.children] as HTMLElement[]).filter(e => e !== menu);
-  const isOpen = () => menu.classList.contains('open');
+  const isOpen = () => !!menu?.classList.contains('open');
   const open = (o: boolean) => {
     menu.classList.toggle('open', o); menu.inert = !o; burger.setAttribute('aria-expanded', String(o));
     html.style.overflow = o ? 'hidden' : ''; others.forEach(e => { e.inert = o; });
     (o ? shut : burger).focus({ preventScroll: true });
   };
-  menu.inert = true;
-  burger.addEventListener('click', () => open(true), { signal });
-  shut.addEventListener('click', () => open(false), { signal });
+  if (menu) {
+    menu.inert = true;
+    burger.addEventListener('click', () => open(true), { signal });
+    shut.addEventListener('click', () => open(false), { signal });
+  }
   addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) open(false); }, { signal });
   matchMedia('(min-width:961px)').addEventListener('change', e => { if (e.matches && isOpen()) open(false); }, { signal });
 

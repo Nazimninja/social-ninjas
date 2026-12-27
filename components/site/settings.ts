@@ -33,6 +33,3 @@ export const FAQ: { q: string; a: string }[] = [
   { q: "What if the AI doesn't know the answer?", a: 'It stops, and a person in your team takes over.' },
   { q: 'Will I get the same results as the car dealer?', a: "We can't promise that. Your market, your offer and your budget are different. On the call we tell you what we think is realistic." },
 ];
-
-/* The addresses /services/<name> in the new look. The words are in pages/services/detail.ts */
-export const SERVICE_PAGES = ['content-production', 'social-media', 'instagram-seo', 'paid-ads', 'meta-ads-audit', 'ai-automation', 'ai-appointment-setter', 'email-whatsapp', 'web-seo', 'geo-agency', 'growth-consulting'];

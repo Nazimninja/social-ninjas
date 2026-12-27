@@ -50,7 +50,7 @@ export const Opener: React.FC<{ title: React.ReactNode; text: React.ReactNode; e
 
 const LINKS: [string, string][] = [['/services', 'Services'], ['/case-studies', 'Results'], ['/samples', 'Samples'], ['/about', 'About'], ['/contact', 'Contact']];
 
-const Name = () => (<><img src={`${PICS}/logo.webp`} width="150" height="120" alt="" />Social Ninja's</>);
+export const Name = () => (<><img src={`${PICS}/logo.webp`} width="150" height="120" alt="" />Social Ninja's</>);
 
 /* `here` marks the page you are on. The bar is clear over a full picture and turns white once you scroll. */
 export const TopBar: React.FC<{ here: string }> = ({ here }) => {

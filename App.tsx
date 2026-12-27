@@ -8,7 +8,6 @@ import { AnimatePresence } from 'framer-motion';
 import PageTransition from './components/PageTransition';
 import SmoothScroll from './components/SmoothScroll';
 import { nav } from './components/site/site';
-import { SERVICE_PAGES } from './components/site/settings';
 // Not lazy: these pages are already on screen as static HTML and must not flash a loading screen
 import Home from './pages/Home';
 import Services from './pages/Services';
@@ -26,21 +25,17 @@ const about = page(() => import('./pages/About')), contact = page(() => import('
 const samples = page(() => import('./pages/ReelsPortfolio')), blog = page(() => import('./pages/Blog'));
 const service = page(() => import('./pages/ServiceDetail')), study = page(() => import('./pages/CaseStudyDetail')), post = page(() => import('./pages/BlogPost'));
 const { Page: ServiceDetail } = service, { Page: CaseStudyDetail } = study, { Page: BlogPost } = post, { Page: About } = about, { Page: Contact } = contact, { Page: CaseStudies } = results, { Page: ReelsPortfolio } = samples, { Page: Blog } = blog;
-const FIRST: Record<string, { get: () => Promise<unknown> }> = { '/about': about, '/contact': contact, '/case-studies': results, '/samples': samples, '/blog': blog };
-export const ready = (path: string): Promise<unknown> => (/^\/services\/./.test(path) ? service : /^\/case-studies\/./.test(path) ? study : /^\/blog\/./.test(path) ? post : FIRST[path.replace(/\/+$/, '')])?.get().catch(() => {}) ?? Promise.resolve();
+const tools = page(() => import('./pages/Tools')), products = page(() => import('./pages/AIProducts')), product = page(() => import('./pages/AIProductLanding'));
+const growth = page(() => import('./pages/GrowthSystems')), careers = page(() => import('./pages/Careers')), promo = page(() => import('./pages/promo/LeadAutomation'));
+const privacy = page(() => import('./pages/PrivacyPolicy')), terms = page(() => import('./pages/Terms')), missing = page(() => import('./pages/NotFound'));
+const { Page: Tools } = tools, { Page: AIProducts } = products, { Page: AIProductLanding } = product, { Page: GrowthSystems } = growth, { Page: Careers } = careers, { Page: LeadAutomation } = promo, { Page: PrivacyPolicy } = privacy, { Page: Terms } = terms, { Page: NotFound } = missing;
+const FIRST: Record<string, { get: () => Promise<unknown> }> = {
+  '/about': about, '/contact': contact, '/case-studies': results, '/samples': samples, '/blog': blog, '/tools': tools, '/ai-products': products,
+  '/growth-systems': growth, '/careers': careers, '/promo/ai-lead-handling': promo, '/privacy': privacy, '/terms': terms, '/404': missing,
+};
+const BELOW: [RegExp, { get: () => Promise<unknown> }][] = [[/^\/services\/./, service], [/^\/case-studies\/./, study], [/^\/blog\/./, post], [/^\/ai-products\/./, product]];
+export const ready = (path: string): Promise<unknown> => (BELOW.find(([at]) => at.test(path))?.[1] ?? FIRST[path.replace(/\/+$/, '')])?.get().catch(() => {}) ?? Promise.resolve();
 
-// Lazy Load Pages for Performance Optimization
-const GrowthSystems = lazy(() => import('./pages/GrowthSystems'));
-const Careers = lazy(() => import('./pages/Careers'));
-
-const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
-const Terms = lazy(() => import('./pages/Terms'));
-const NotFound = lazy(() => import('./pages/NotFound'));
-
-const LeadAutomation = lazy(() => import('./pages/promo/LeadAutomation'));
-const AIProducts = lazy(() => import('./pages/AIProducts'));
-const AIProductLanding = lazy(() => import('./pages/AIProductLanding'));
-const Tools = lazy(() => import('./pages/Tools'));
 const ExternalRedirect: React.FC<{ to: string }> = ({ to }) => {
   useEffect(() => {
     window.location.replace(to);
@@ -75,14 +70,9 @@ const LoadingFallback = () => (
   </div>
 );
 
-// Pages in the new look: they bring their own top bar and footer (components/site/Parts.tsx) and keep their own
-// place on the page (components/site/SitePage.tsx). When a page gets the new look, add its address here.
-const NEW_LOOK = ['/', '/services', '/contact', '/case-studies', '/samples', '/about', '/blog'];
-const isNewLook = (path: string | null) => {
-  if (path === null) return false;
-  const p = path.length > 1 ? path.replace(/\/+$/, '') : path;
-  return NEW_LOOK.includes(p) || SERVICE_PAGES.includes(p.replace('/services/', '')) || /^\/(blog|case-studies)\/./.test(p);
-};
+// Every public page has the new look: its own top bar and footer (components/site/Parts.tsx) and its own place on the page
+// (components/site/SitePage.tsx). Only the admin area, the workout app and the forwarding links to the tools do not.
+const isNewLook = (path: string | null) => path !== null && !/^\/(admin|app|standalone-crm)(\/|$)|^\/tools\/./.test(path);
 
 // Scroll to top and track SPA page views on route change or hash navigation
 const ScrollToTop = () => {
@@ -140,11 +130,11 @@ const AnimatedRoutes: React.FC = () => {
         <Route path="/services/performance-marketing" element={<Navigate to="/services/paid-ads" replace />} />
         <Route path="/services/creative-studio" element={<Navigate to="/services/content-production" replace />} />
         <Route path="/services/:id" element={<ServiceDetail />} />
-        <Route path="/growth-systems" element={<PageTransition><GrowthSystems /></PageTransition>} />
-        <Route path="/promo/ai-lead-handling" element={<PageTransition><LeadAutomation /></PageTransition>} />
-        <Route path="/ai-products" element={<PageTransition><AIProducts /></PageTransition>} />
-        <Route path="/ai-products/:id" element={<PageTransition><AIProductLanding /></PageTransition>} />
-        <Route path="/tools" element={<PageTransition><Tools /></PageTransition>} />
+        <Route path="/growth-systems" element={<GrowthSystems />} />
+        <Route path="/promo/ai-lead-handling" element={<LeadAutomation />} />
+        <Route path="/ai-products" element={<AIProducts />} />
+        <Route path="/ai-products/:id" element={<AIProductLanding />} />
+        <Route path="/tools" element={<Tools />} />
         <Route path="/tools/whatsapp-link-generator" element={<ExternalRedirect to="https://linkwa.in/" />} />
         <Route path="/tools/us-take-home-pay-calculator" element={<ExternalRedirect to="https://salary.socialninjas.in/salary-calculator/" />} />
         <Route path="/tools/hourly-to-salary-calculator" element={<ExternalRedirect to="https://salary.socialninjas.in/" />} />
@@ -156,20 +146,20 @@ const AnimatedRoutes: React.FC = () => {
         <Route path="/samples" element={<ReelsPortfolio />} />
         <Route path="/reels" element={<Navigate to="/samples" replace />} />
         <Route path="/portfolio/reels" element={<Navigate to="/samples" replace />} />
-        <Route path="/careers" element={<PageTransition><Careers /></PageTransition>} />
+        <Route path="/careers" element={<Careers />} />
 
         <Route path="/blog" element={<Blog />} />
         <Route path="/blog/:id" element={<BlogPost />} />
         <Route path="/admin" element={<PageTransition><Admin /></PageTransition>} />
         <Route path="/standalone-crm" element={<Navigate to="/admin" replace />} />
 
-        <Route path="/privacy" element={<PageTransition><PrivacyPolicy /></PageTransition>} />
-        <Route path="/terms" element={<PageTransition><Terms /></PageTransition>} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<Terms />} />
 
         {/* Fit Ninja workout app — no Navbar/Footer (handled by AppLayout) */}
         <Route path="/app/*" element={<FitNinjaApp />} />
 
-        <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </AnimatePresence>
   );
