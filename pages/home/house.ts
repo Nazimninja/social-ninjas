@@ -15,7 +15,6 @@ export function startHouse(root: HTMLElement): () => void {
   const gone = new AbortController(), signal = gone.signal, net = (navigator as any).connection as { saveData?: boolean } | undefined;
   const tall = matchMedia(TALL).matches, shape = tall ? 'p' : 'w', scenes = [...root.querySelectorAll<HTMLElement>('[data-room]')], house = root.querySelector<HTMLElement>('#house') ?? root, hero = root.querySelector<HTMLElement>('.hero');
   if (!scenes.length) return () => {};
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches || net?.saveData) return () => {};
   const bubbles = [...house.querySelectorAll<HTMLElement>('.late p')], night = house.querySelector<HTMLElement>('.late');
 
   type State = 'before' | 'here' | 'after';
@@ -24,6 +23,10 @@ export function startHouse(root: HTMLElement): () => void {
     return { i, id: el.dataset.room!, dir: el.dataset.dir || HOUSE, has: (el.dataset.clips || 'in loop down up back').split(' '), el, set, reel, film: null as ReturnType<typeof makeFilm> | null, state: '' as State | '', ready: false };
   });
   type R = typeof rooms[number];
+  /* the picture with him in it, for a scene that starts empty */
+  const full = (r: R) => { const i = new Image(); i.alt = ''; i.fetchPriority = 'high'; i.src = `${r.dir}/${r.id}-${tall ? 'p' : 'w-1920'}.webp`; return i.decode().then(() => { if (!r.reel.classList.contains('on')) { r.reel.append(i); r.reel.classList.add('on'); } }).catch(() => {}); };
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return () => {};
+  if (net?.saveData) { rooms.forEach(r => { if ('first' in r.el.dataset) full(r); }); return () => {}; }
   let opened: 'in' | 'loop' = 'in', began = !!hero, cur = -1 /* -1: the first screen */, moving = false, off = false, paused = false, turn = 0, raf = 0;
 
   /* pictures of a room without him: before the job and after it */
@@ -78,7 +81,7 @@ export function startHouse(root: HTMLElement): () => void {
       setTimeout(() => { if (mine === turn && r.film === f) { for (const c of ['back', 'up']) if (r.has.includes(c)) f.get(`${r.id}-${c}`).catch(() => {}); } }, 2500);
     } catch (e) { if ((e as Error).name === 'NotAllowedError') stop(); }
   };
-  const stop = () => { off = true; turn++; rooms.forEach(r => { r.film?.end(); r.film = null; r.reel.classList.remove('on'); r.reel.replaceChildren(); r.el.dataset.now = 'here'; }); bubbles.forEach(b => b.classList.add('on')); };
+  const stop = () => { off = true; turn++; rooms.forEach(r => { r.film?.end(); r.film = null; r.reel.classList.remove('on'); r.reel.replaceChildren(); r.el.dataset.now = 'here'; if ('first' in r.el.dataset) full(r); }); bubbles.forEach(b => b.classList.add('on')); };
 
   /* he goes out of the room he is in. Answers when the next room may start */
   const leave = async (r: R, how: 'down' | 'up') => {
@@ -150,8 +153,16 @@ export function startHouse(root: HTMLElement): () => void {
     load(rooms[0]).get('lobby-in').then(() => { if (cur < 0 && seen(rooms[0].set) < innerHeight * .5) empty(rooms[0], 'before'); }).catch(() => {});
     look();
   }, { rootMargin: '120% 0px' });
-  const go = () => { if (hero) first.observe(house); else { rooms.slice(1).forEach(r => { if (seen(r.set) === 0) empty(r, 'before'); }); Promise.race([load(rooms[0]).get(`${rooms[0].id}-in`).then(() => 'in' as const), wait(2200).then(() => 'loop' as const)]).catch(() => 'loop' as const).then(h => { opened = h; began = true; look(); }); } };
-  if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true, signal });
+  /* an inner page: he comes in as soon as his film is there. When that takes longer than a second, the picture with him in it is shown instead */
+  const enter = async () => {
+    const r = rooms[0], loaded = new Promise<void>(ok => document.readyState === 'complete' ? ok() : addEventListener('load', () => ok(), { once: true, signal }));
+    const film = loaded.then(() => { rooms.slice(1).forEach(x => { if (seen(x.set) === 0) empty(x, 'before'); }); return load(r).get(`${r.id}-in`); }).then(() => 'in' as const).catch(() => 'loop' as const);
+    opened = await Promise.race([film, wait(1000).then(() => 'loop' as const)]);
+    if (opened === 'loop') { await full(r); await loaded; }
+    if (!signal.aborted) { began = true; look(); }
+  };
+  const go = () => first.observe(house);
+  if (!hero) enter(); else if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true, signal });
 
   return () => { gone.abort(); cancelAnimationFrame(raf); clearTimeout(beat); io.disconnect(); first.disconnect(); rooms.forEach(r => r.film?.end()); };
 }
