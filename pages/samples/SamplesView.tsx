@@ -38,6 +38,7 @@ const SamplesView: React.FC = () => (
           <h1>Your phone clips. Four finished Reels.</h1>
           <p className="lead">$200 once. No contract. <a className="text" href="#claim-sprint">See what you get</a></p>
         </div>
+        <div className="stage4">
         <Scene id="samples" m={[1290, 1290]} eager alt="The ninja runs a film projector in a small blue cinema with three tall screens." />
         <ul className="reels">
           {REELS.map(r => (
@@ -53,6 +54,10 @@ const SamplesView: React.FC = () => (
               <a className="more" href={wa(r.ask)} target="_blank" rel="noopener noreferrer">Ask for this style</a>
             </li>
           ))}
+        </ul>
+        </div>
+        <ul className="under wrap">
+          {REELS.map(r => <li key={r.id}><b>{r.kind}</b><span>{r.title}, {r.seen}, <a className="text" href={r.url} target="_blank" rel="noopener noreferrer">{r.by}</a></span><a className="more" href={wa(r.ask)} target="_blank" rel="noopener noreferrer">Ask for this style</a></li>)}
         </ul>
       </section>
 

@@ -10,8 +10,12 @@
 .sn .cinema .scene { margin-top: -9.4vw; }
 .sn .cinema .scene::after { content: ''; position: absolute; inset: 0 0 auto; height: 16%; background: linear-gradient(#06101f, #06101f00); }
 .sn .reels li { position: relative; }
+.sn .cinema { position: relative; }
+.sn .under { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px clamp(28px, 4vw, 72px); padding-block: 26px 52px; font-size: 16px; line-height: 1.5; }
+.sn .under li > * { display: block; } .sn .under b { font-weight: 550; font-size: 19px; } .sn .under span { color: #a9b8cb; margin: 6px 0 12px; } .sn .under .more { color: #fff; display: inline-block; }
 @media (min-width: 761px) and (orientation: landscape), (min-width: 1101px) {
   .sn .cinema { --s: 1vw; }
+  .sn .stage4 { position: relative; }
   .sn .reels { position: absolute; left: 0; right: 0; bottom: 0; height: 62.5vw; z-index: 3; pointer-events: none; }
   .sn .reels li { position: absolute; left: var(--l); top: 21.65%; width: 17.36vw; pointer-events: auto; }
   .sn .reels li:nth-child(1) { --l: 4.85%; } .sn .reels li:nth-child(2) { --l: 24.43%; } .sn .reels li:nth-child(3) { --l: 44%; }
@@ -43,7 +47,8 @@
 .sn .deal .more { text-decoration-color: var(--blue); }
 @media (max-width: 960px) { .sn .deal .wrap, .sn .easy ol { grid-template-columns: minmax(0, 1fr); } .sn .easy li { padding-bottom: 26px; } }
 @media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
-  .sn .cinema { display: flex; flex-direction: column; }
+  .sn .cinema, .sn .stage4 { display: flex; flex-direction: column; }
+  .sn .under { display: none; }
   .sn .marquee { padding-top: 88px; text-align: left; }
   .sn .cinema .reels { order: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gut); scrollbar-width: none; gap: 14px; padding: 20px var(--gut) 8px; }
   .sn .cinema .scene { order: 2; margin-top: 8px; }
