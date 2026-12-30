@@ -1553,7 +1553,7 @@ What does a $35/hour job actually pay you at the end of the month? If you multip
 
 However, when real workers check their direct deposits, almost no one takes home anything close to that figure.
 
-Over the first half of 2026, our suite of salary calculation tools—including [SalaryTools.us](https://salarytools.us) and Social Ninja's [US Take-Home Pay Calculator](/tools/us-take-home-pay-calculator)—processed over **10,000 anonymized wage conversion calculations** across all 50 US states. 
+Over the first half of 2026, our salary calculation tools, including the [US Take-Home Pay Calculator](/tools/us-take-home-pay-calculator), processed over **10,000 anonymized wage conversion calculations** across all 50 US states. 
 
 We aggregated and analyzed this dataset to understand how American workers, contractors, and employers calculate compensation in 2026. Here is what the numbers actually reveal about the American paycheck.
 
