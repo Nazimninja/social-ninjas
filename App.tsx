@@ -8,6 +8,11 @@ import { AnimatePresence } from 'framer-motion';
 import PageTransition from './components/PageTransition';
 import SmoothScroll from './components/SmoothScroll';
 import { nav } from './components/site/site';
+import { pageView, watchVisitor } from './lib/track';
+import { officialUrl } from './lib/address';
+
+// The pages for one kind of business: /clinic-marketing and so on (pages/business/words.ts)
+const KINDS = ['clinic', 'car-dealer', 'restaurant', 'salon', 'real-estate'];
 // Not lazy: these pages are already on screen as static HTML and must not flash a loading screen
 import Home from './pages/Home';
 import Services from './pages/Services';
@@ -24,7 +29,8 @@ const page = (load: () => Promise<{ default: React.ComponentType }>) => {
 const about = page(() => import('./pages/About')), contact = page(() => import('./pages/Contact')), results = page(() => import('./pages/CaseStudies'));
 const samples = page(() => import('./pages/ReelsPortfolio')), blog = page(() => import('./pages/Blog'));
 const service = page(() => import('./pages/ServiceDetail')), study = page(() => import('./pages/CaseStudyDetail')), post = page(() => import('./pages/BlogPost'));
-const { Page: ServiceDetail } = service, { Page: CaseStudyDetail } = study, { Page: BlogPost } = post, { Page: About } = about, { Page: Contact } = contact, { Page: CaseStudies } = results, { Page: ReelsPortfolio } = samples, { Page: Blog } = blog;
+const business = page(() => import('./pages/Business'));
+const { Page: Business } = business, { Page: ServiceDetail } = service, { Page: CaseStudyDetail } = study, { Page: BlogPost } = post, { Page: About } = about, { Page: Contact } = contact, { Page: CaseStudies } = results, { Page: ReelsPortfolio } = samples, { Page: Blog } = blog;
 const tools = page(() => import('./pages/Tools')), products = page(() => import('./pages/AIProducts')), product = page(() => import('./pages/AIProductLanding'));
 const growth = page(() => import('./pages/GrowthSystems')), careers = page(() => import('./pages/Careers')), promo = page(() => import('./pages/promo/LeadAutomation'));
 const privacy = page(() => import('./pages/PrivacyPolicy')), terms = page(() => import('./pages/Terms')), missing = page(() => import('./pages/NotFound'));
@@ -33,7 +39,7 @@ const FIRST: Record<string, { get: () => Promise<unknown> }> = {
   '/about': about, '/contact': contact, '/case-studies': results, '/samples': samples, '/blog': blog, '/tools': tools, '/ai-products': products,
   '/growth-systems': growth, '/careers': careers, '/promo/ai-lead-handling': promo, '/privacy': privacy, '/terms': terms, '/404': missing,
 };
-const BELOW: [RegExp, { get: () => Promise<unknown> }][] = [[/^\/services\/./, service], [/^\/case-studies\/./, study], [/^\/blog\/./, post], [/^\/ai-products\/./, product]];
+const BELOW: [RegExp, { get: () => Promise<unknown> }][] = [[/^\/services\/./, service], [/^\/case-studies\/./, study], [/^\/blog\/./, post], [/^\/ai-products\/./, product], [/^\/[a-z-]+-marketing(\/|$)/, business]];
 export const ready = (path: string): Promise<unknown> => (BELOW.find(([at]) => at.test(path))?.[1] ?? FIRST[path.replace(/\/+$/, '')])?.get().catch(() => {}) ?? Promise.resolve();
 // Once the first page is quiet, fetch the pages of the menu, so a click never waits
 const fetchMenu = async () => {
@@ -102,21 +108,14 @@ const ScrollToTop = () => {
       window.scrollTo(0, 0);
     }
 
-    // SPA Analytics Tracking (GA4 + Meta Pixel)
-    if (typeof window !== 'undefined') {
-      const fullPath = pathname + search;
-      if ((window as any).gtag) {
-        (window as any).gtag('event', 'page_view', {
-          page_path: fullPath,
-          page_location: window.location.href,
-          page_title: document.title
-        });
-      }
-      if ((window as any).fbq) {
-        (window as any).fbq('track', 'PageView');
-      }
-    }
   }, [pathname, hash, search]);
+
+  // Count the page a moment later, when its own title is in place. A jump inside a page (#) is not a new page.
+  useEffect(() => {
+    const t = setTimeout(pageView, 300);
+    return () => clearTimeout(t);
+  }, [pathname, search]);
+  useEffect(watchVisitor, []);
 
   return null;
 }
@@ -135,6 +134,7 @@ const AnimatedRoutes: React.FC = () => {
         <Route path="/services/performance-marketing" element={<Navigate to="/services/paid-ads" replace />} />
         <Route path="/services/creative-studio" element={<Navigate to="/services/content-production" replace />} />
         <Route path="/services/:id" element={<ServiceDetail />} />
+        {KINDS.map(k => <Route key={k} path={`/${k}-marketing`} element={<Business />} />)}
         <Route path="/growth-systems" element={<GrowthSystems />} />
         <Route path="/promo/ai-lead-handling" element={<LeadAutomation />} />
         <Route path="/ai-products" element={<AIProducts />} />
@@ -248,19 +248,15 @@ const MainLayout: React.FC = () => {
   );
 };
 
-// Global self-referencing clean canonical tag manager (kills UTM / tracking parameter duplicate indexing sitewide)
+// The official address of every page. SEO.tsx writes the same one on the pages that use it.
 const CanonicalTag: React.FC = () => {
-  const location = useLocation();
-  const origin = typeof window !== 'undefined' && window.location.origin
-    ? window.location.origin
-    : 'https://socialninjas.in';
-  const cleanPath = location.pathname.length > 1 ? location.pathname.replace(/\/+$/, '') : location.pathname;
-  const canonicalUrl = `${origin}${cleanPath}`;
-
+  const url = officialUrl(useLocation().pathname);
+  // The static page brought its own tags along: from now on Helmet writes them
+  useEffect(() => { document.head.querySelectorAll('link[rel=canonical]:not([data-rh]), meta[property="og:url"]:not([data-rh])').forEach(x => x.remove()); }, []);
   return (
     <Helmet>
-      <link rel="canonical" href={canonicalUrl} />
-      <meta property="og:url" content={canonicalUrl} />
+      <link rel="canonical" href={url} />
+      <meta property="og:url" content={url} />
     </Helmet>
   );
 };

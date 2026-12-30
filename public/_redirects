@@ -1,7 +1,17 @@
-/services/performance-marketing /services/paid-ads 301
-/services/performance-marketing/ /services/paid-ads 301
-/services/creative-studio /services/content-production 301
-/services/creative-studio/ /services/content-production 301
+/blog/instagram-seo-organic-strategy /blog/instagram-seo-how-to-rank-on-instagram-search/ 301
+/blog/instagram-seo-organic-strategy/ /blog/instagram-seo-how-to-rank-on-instagram-search/ 301
+
+# Short links for our profiles and posts, so Google Analytics shows where people came from
+/ig /?utm_source=instagram&utm_medium=social&utm_campaign=profile 302
+/fb /?utm_source=facebook&utm_medium=social&utm_campaign=profile 302
+/yt /?utm_source=youtube&utm_medium=social&utm_campaign=profile 302
+/li /?utm_source=linkedin&utm_medium=social&utm_campaign=profile 302
+/nazim /?utm_source=nazim-ninja&utm_medium=social&utm_campaign=profile 302
+
+/services/performance-marketing /services/paid-ads/ 301
+/services/performance-marketing/ /services/paid-ads/ 301
+/services/creative-studio /services/content-production/ 301
+/services/creative-studio/ /services/content-production/ 301
 /tools/whatsapp-link-generator https://linkwa.in/ 301
 /tools/whatsapp-link-generator/ https://linkwa.in/ 301
 /tools/us-take-home-pay-calculator https://salary.socialninjas.in/salary-calculator/ 301
@@ -21,21 +31,21 @@
 /services/* /index.html 200
 /ai-products/* /index.html 200
 /blog/* /index.html 200
-/case-studies/zara-skin-co /case-studies/sample-playbook-d2c-skincare 301
-/case-studies/zara-skin-co/ /case-studies/sample-playbook-d2c-skincare 301
-/case-studies/the-biryani-house /case-studies/sample-playbook-restaurant 301
-/case-studies/the-biryani-house/ /case-studies/sample-playbook-restaurant 301
-/case-studies/nexvue-technologies /case-studies 301
-/case-studies/nexvue-technologies/ /case-studies 301
-/case-studies/pocketfit-india /case-studies 301
-/case-studies/pocketfit-india/ /case-studies 301
-/case-studies/aura-aesthetics-clinic /case-studies 301
-/case-studies/aura-aesthetics-clinic/ /case-studies 301
-/case-studies/cloudscale-logistics /case-studies 301
-/case-studies/cloudscale-logistics/ /case-studies 301
+/case-studies/zara-skin-co /case-studies/sample-playbook-d2c-skincare/ 301
+/case-studies/zara-skin-co/ /case-studies/sample-playbook-d2c-skincare/ 301
+/case-studies/the-biryani-house /case-studies/sample-playbook-restaurant/ 301
+/case-studies/the-biryani-house/ /case-studies/sample-playbook-restaurant/ 301
+/case-studies/nexvue-technologies /case-studies/ 301
+/case-studies/nexvue-technologies/ /case-studies/ 301
+/case-studies/pocketfit-india /case-studies/ 301
+/case-studies/pocketfit-india/ /case-studies/ 301
+/case-studies/aura-aesthetics-clinic /case-studies/ 301
+/case-studies/aura-aesthetics-clinic/ /case-studies/ 301
+/case-studies/cloudscale-logistics /case-studies/ 301
+/case-studies/cloudscale-logistics/ /case-studies/ 301
 /case-studies/* /index.html 200
 /tools/* /index.html 200
 /promo/* /index.html 200
-/reels /samples 301
-/portfolio/reels /samples 301
+/reels /samples/ 301
+/portfolio/reels /samples/ 301
 # /samples is a prerendered page (dist/samples). Do not add a rewrite here: it sends visitors to the home page.

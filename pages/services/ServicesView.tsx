@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Arrow, BookButton, More, SiteFooter, TopBar } from '../../components/site/Parts';
 import { Scene } from '../../components/site/Scene';
 import { HOUSE } from '../home/rooms';
+import { Kinds } from '../business/BusinessView';
 
 /* The services page, as plain markup. Like the home page it is also turned into the static page by
    scripts/prerender.js, so it must not touch window or document. Looks are in services.css. */
@@ -69,6 +70,8 @@ const ServicesView: React.FC = () => (
           </div>
         </section>
       ))}
+
+      <section className="pad trades"><div className="wrap"><h2>See it for your business.</h2><Kinds /></div></section>
 
       <section className="endline">
         <div className="wrap">

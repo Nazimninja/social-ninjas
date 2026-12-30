@@ -9,7 +9,8 @@
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
 
-    gtag('config', 'G-ZZ405ER71W');
+    // Pages are counted in lib/track.ts, once each and without our own HQ
+    gtag('config', 'G-ZZ405ER71W', { send_page_view: false });
   </script>
 
   <!-- Meta Pixel Code -->
@@ -23,7 +24,6 @@
     s.parentNode.insertBefore(t,s)}(window, document,'script',
     'https://connect.facebook.net/en_US/fbevents.js');
     fbq('init', '1022819360737558');
-    fbq('track', 'PageView');
   </script>
   <!-- End Meta Pixel Code -->
   <meta charset="UTF-8" />

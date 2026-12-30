@@ -104,6 +104,7 @@ export const SiteFooter: React.FC<{ note?: string }> = ({ note }) => (
       <div className="who"><span className="name"><Name /></span><p>Based in Bangalore, India. Working with businesses all over the world.</p><a href={`mailto:${EMAIL}`}>{EMAIL}</a></div>
       <div className="cols">
         <div><h2>Services</h2><Link to="/services">All services</Link><Link to="/services/content-production">Videos and content</Link><Link to="/services/paid-ads">Paid ads</Link><Link to="/services/ai-automation">AI replies</Link><Link to="/ai-products">AI products</Link></div>
+        <div><h2>For</h2><Link to="/clinic-marketing">Clinics</Link><Link to="/car-dealer-marketing">Car dealers</Link><Link to="/restaurant-marketing">Restaurants</Link><Link to="/salon-marketing">Salons</Link><Link to="/real-estate-marketing">Real estate</Link></div>
         <div><h2>Company</h2><Link to="/about">About</Link><Link to="/case-studies">Results</Link><Link to="/samples">Samples</Link><Link to="/blog">Blog</Link><Link to="/contact">Contact</Link></div>
         <div><h2>More</h2><a href="https://www.instagram.com/socialninja.s/">Instagram</a><a href="https://www.linkedin.com/company/99078419/">LinkedIn</a><Link to="/tools">Free tools</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></div>
       </div>

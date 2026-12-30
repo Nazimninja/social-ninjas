@@ -11,6 +11,13 @@
 .sn .card label i { font-style: normal; font-weight: 400; color: var(--soft); }
 .sn .card :is(input, select, textarea) { display: block; width: 100%; margin-top: 6px; min-height: 50px; padding: 11px 14px; border: 1px solid #8494a8; border-radius: 6px; background: #fff; color: var(--navy); font: 400 17px/1.4 inherit; font-family: inherit; }
 .sn .card select { appearance: none; padding-right: 38px; text-overflow: ellipsis; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23426D95' stroke-width='1.7'%3E%3Cpath d='M1 1.2l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 15px center; }
+.sn .card label + label { margin-top: 14px; }
+.sn .card .two label { margin-top: 0; }
+.sn .card .fast { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+.sn .card .fast .btn { margin-top: 0; padding: 0 10px; }
+.sn .card .or { display: flex; align-items: center; gap: 14px; margin-top: 18px; font-size: 15.5px; color: var(--soft); }
+.sn .card .or::before, .sn .card .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.sn .card .fine { margin-top: 12px; text-align: center; }
 .sn .card textarea { resize: vertical; min-height: 96px; }
 .sn .card ::placeholder { color: #66768a; opacity: 1; }
 .sn .card :is(input, select, textarea):focus-visible { outline: 2px solid var(--blue); outline-offset: 0; border-color: var(--blue); border-radius: 6px; }
@@ -36,7 +43,6 @@
 }
 @media (max-width: 760px) {
   .sn .card .two { gap: 14px 12px; }
-  .sn .card .two label:nth-child(n + 3) { grid-column: 1 / -1; }
   .sn .rather .wrap:first-child { align-items: flex-start; flex-direction: column-reverse; gap: 26px; }
   .sn .rather .face { width: 132px; }
   .sn .rather .btn { width: 100%; }

@@ -2,6 +2,7 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
+import { officialUrl } from '../lib/address';
 
 interface SEOProps {
   title?: string;
@@ -50,11 +51,7 @@ const SEO: React.FC<SEOProps> = ({
   localBusiness
 }) => {
   const location = useLocation();
-  const origin = typeof window !== 'undefined' && window.location.origin
-    ? window.location.origin
-    : 'https://socialninjas.in';
-  const cleanPath = location.pathname.length > 1 ? location.pathname.replace(/\/+$/, '') : location.pathname;
-  const canonicalUrl = canonical || `${origin}${cleanPath}`;
+  const canonicalUrl = canonical || officialUrl(location.pathname);
   const siteTitle = "AI Performance Marketing Agency | Social Ninja's";
   const defaultDescription = "We build AI lead pipelines, run Meta & Google ads, and automate content for growing brands. Book a free strategy session.";
   const defaultKeywords = "performance marketing agency, AI automation agency, global digital marketing agency, AI lead automation, growth marketing agency, paid ads, international media buying";

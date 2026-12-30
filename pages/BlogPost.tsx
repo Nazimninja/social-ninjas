@@ -57,7 +57,7 @@ const BlogPost: React.FC = () => {
   return (
     <SitePage key={post.id} start={share}>
       <SEO title={post.seoTitle || `${post.title} | Social Ninja's Blog`} description={post.excerpt} canonical={post.canonical} type="article"
-        article={{ publishedTime: post.publishedAt as string, modifiedTime: post.publishedAt as string, section: post.category || 'Insights', tags: [post.category as string, "Social Ninja's", 'Marketing'], author: post.author || "Social Ninja's Team" }} />
+        article={{ publishedTime: post.publishedAt as string, modifiedTime: (post.updatedAt || post.publishedAt) as string, section: post.category || 'Insights', tags: [post.category as string, "Social Ninja's", 'Marketing'], author: post.author || "Social Ninja's Team" }} />
       <PostView post={post} related={related} />
     </SitePage>
   );

@@ -12,12 +12,18 @@ export async function onRequest(context) {
   const url = new URL(request.url);
   const cleanPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, '') : url.pathname;
 
+  // One address for the site: www goes to the address without www. Only pages (GET), so forms and the API keep working on both.
+  if (url.hostname === 'www.socialninjas.in' && (request.method === 'GET' || request.method === 'HEAD') && !cleanPath.startsWith('/api')) {
+    url.hostname = 'socialninjas.in';
+    return Response.redirect(url.toString(), 301);
+  }
+
   // 301-redirect duplicate service pages
   if (cleanPath === '/services/performance-marketing') {
-    return Response.redirect(`${url.origin}/services/paid-ads`, 301);
+    return Response.redirect(`${url.origin}/services/paid-ads/`, 301);
   }
   if (cleanPath === '/services/creative-studio') {
-    return Response.redirect(`${url.origin}/services/content-production`, 301);
+    return Response.redirect(`${url.origin}/services/content-production/`, 301);
   }
 
   // 301-redirect standalone satellite tools
@@ -56,11 +62,7 @@ export async function onRequest(context) {
   // Clean canonical URL (no query/hash) in the trailing-slash form Cloudflare serves
   // directory pages at; /route 308-redirects to /route/, so the canonical must be /route/.
   const selfCanonical = `${url.origin}${cleanPath === '/' || /\.[a-zA-Z0-9]+$/.test(cleanPath) ? cleanPath : `${cleanPath}/`}`;
-  // Pages that duplicate a sister site's content point Google at the original instead
-  const CROSS_DOMAIN_CANONICALS = {
-    '/blog/how-to-create-whatsapp-link': 'https://linkwa.in/blog/how-to-create-whatsapp-link/',
-  };
-  const canonicalUrl = CROSS_DOMAIN_CANONICALS[cleanPath.replace(/\/+$/, '')] || selfCanonical;
+  const canonicalUrl = selfCanonical;
 
   // Clone headers to inject Google/RFC compliant canonical Link header
   const newHeaders = new Headers(response.headers);

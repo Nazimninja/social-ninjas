@@ -2,10 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { BookButton, SiteFooter, TopBar } from '../../components/site/Parts';
 import { Scene } from '../../components/site/Scene';
-import { EMAIL, FOUNDER_PHOTO, WHATSAPP_URL } from '../../components/site/settings';
+import { lead } from '../../lib/track';
+import { BOOKING_URL, EMAIL, FOUNDER_PHOTO, WHATSAPP_URL } from '../../components/site/settings';
 
 /* The contact page. Also turned into the static page by scripts/prerender.js, so window is only used inside effects and clicks.
-   The form sends exactly what it always sent: one email through FormSubmit and one call to /api/jarvis, which saves the lead. */
+   The form sends the same fields as always (the budget is now 'Not asked'): one email through FormSubmit and one call to /api/jarvis, which saves the lead. */
 
 const PRODUCT_NAMES: Record<string, string> = {
   'ai-sales-agent': 'AI Sales Agent (Waitlist / Early Access)',
@@ -13,7 +14,8 @@ const PRODUCT_NAMES: Record<string, string> = {
   'reporting-assistant': 'AI Reporting Assistant (Waitlist / Early Access)',
   'fit-ninja': 'Fit Ninja Pro',
 };
-const BUDGETS = ['Under $1,000 / ₹50,000 / mo', '$1,000 - $3,000 / ₹50,000 - ₹2,50,000 / mo', '$3,000 - $10,000 / ₹2,50,000 - ₹8,00,000 / mo', '$10,000+ / ₹8,00,000+ / mo'];
+/* no longer asked in the form: it is talked about on the call */
+const BUDGET = 'Not asked';
 const MAPS = "https://www.google.com/maps/place/Social+Ninja's/@21.0680074,82.7525294,17z/data=!3m1!4b1!4m6!3m5!1s0x2027c91d5288325f:0xbad4c06d3856e671!8m2!3d21.0680074!4d82.7525294!16s%2Fg%2F11zyznkfn_";
 
 const ContactView: React.FC = () => {
@@ -22,7 +24,6 @@ const ContactView: React.FC = () => {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [budget, setBudget] = useState(BUDGETS[0]);
   const [goals, setGoals] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [state, setState] = useState<'form' | 'sent' | 'failed'>('form');
@@ -56,7 +57,7 @@ const ContactView: React.FC = () => {
           Name: fullName,
           Email: email,
           Phone: phone || 'Not provided',
-          Budget: budget,
+          Budget: BUDGET,
           'Business & Goals': goals || 'Not provided',
           Source: productKey ? `Early Access: ${productKey}` : 'Free Strategy Audit',
           Date: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
@@ -76,7 +77,7 @@ const ContactView: React.FC = () => {
           name: fullName.trim(),
           email: email.trim(),
           phone: phone.trim() || null,
-          budget: budget,
+          budget: BUDGET,
           goals: goals || 'Strategy session inquiry',
           source: productKey ? `waitlist-${productKey}` : 'main-contact-page',
         }),
@@ -87,11 +88,7 @@ const ContactView: React.FC = () => {
     }
 
     // 3. Count it, but only when it really arrived
-    if (arrived) {
-      const w = window as any;
-      if (w.gtag) w.gtag('event', 'generate_lead', { event_category: 'Contact', event_label: productKey || 'Strategy Audit' });
-      if (w.fbq) w.fbq('track', 'Lead', { content_name: productKey || 'Strategy Audit' });
-    }
+    if (arrived) lead(productKey || 'Strategy Audit');
     setState(arrived ? 'sent' : 'failed');
     setIsSubmitting(false);
   };
@@ -112,16 +109,19 @@ const ContactView: React.FC = () => {
             ) : (
               <form onSubmit={submit}>
                 <h1>{product ? 'Get early access.' : 'Tell us what you need.'}</h1>
-                <p className="soft">{product ? `${product}. Leave your details and we write to you when it is ready.` : 'Two lines are enough. We answer within 2 business hours.'}</p>
+                {product ? <p className="soft">{product}. Leave your details and we write to you when it is ready.</p> : (<>
+                  <div className="fast"><a className="btn" href={WHATSAPP_URL}>WhatsApp us</a><a className="btn line" href={BOOKING_URL}>Book a free call</a></div>
+                  <p className="or"><span>or write to us here</span></p>
+                </>)}
                 <div className="two">
                   <label>Your name<input type="text" name="name" autoComplete="name" required value={fullName} onChange={e => setFullName(e.target.value)} /></label>
                   <label>Email<input type="email" name="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>
-                  <label><span>Phone <i>if you like</i></span><input type="tel" name="tel" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="With country code" /></label>
-                  <label>Ad budget per month<select name="budget" value={budget} onChange={e => setBudget(e.target.value)}>{BUDGETS.map(b => <option key={b}>{b}</option>)}</select></label>
                 </div>
                 <label>Your business, and what you want<textarea rows={3} name="goals" value={goals} onChange={e => setGoals(e.target.value)} placeholder="For example: a dental clinic. We want more first visits." /></label>
+                <label><span>Phone or WhatsApp <i>if you like</i></span><input type="tel" name="tel" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="With country code" /></label>
                 {state === 'failed' && <p className="oops" role="alert">Your message did not go through. Please try again, or <a href={WHATSAPP_URL}>message us on WhatsApp</a>.</p>}
                 <button type="submit" className="btn" disabled={isSubmitting}>{isSubmitting ? 'Sending' : product ? 'Join the list' : 'Send'}</button>
+                {!product && <p className="fine">We answer within 2 business hours.</p>}
               </form>
             )}
           </div>

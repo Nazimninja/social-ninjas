@@ -15,75 +15,8 @@ if (!fs.existsSync(TEMPLATE_PATH)) {
 
 const template = fs.readFileSync(TEMPLATE_PATH, 'utf8');
 
-// Custom parser to extract blog posts fully
-function extractBlogPostsFull() {
-  const postsFilePath = path.resolve(__dirname, '../data/blogPosts.ts');
-  if (!fs.existsSync(postsFilePath)) return [];
-  
-  const fileContent = fs.readFileSync(postsFilePath, 'utf8');
-  const posts = [];
-  
-  const idRegex = /id:\s*['"`]([^'"`]+)['"`]/g;
-  let match;
-  const matches = [];
-  while ((match = idRegex.exec(fileContent)) !== null) {
-    matches.push({ id: match[1], index: match.index });
-  }
-  
-  for (let i = 0; i < matches.length; i++) {
-    const current = matches[i];
-    const nextIndex = i < matches.length - 1 ? matches[i+1].index : fileContent.length;
-    const postSegment = fileContent.substring(current.index, nextIndex);
-    
-    const titleMatch = postSegment.match(/title:\s*['"`]([^'"`]+)['"`]/);
-    const title = titleMatch ? titleMatch[1].replace(/\\'/g, "'").replace(/\\"/g, '"') : '';
-    
-    const excerptMatch = postSegment.match(/excerpt:\s*['"`]([^'"`]+)['"`]/);
-    const excerpt = excerptMatch ? excerptMatch[1].replace(/\\'/g, "'").replace(/\\"/g, '"') : '';
-    
-    const categoryMatch = postSegment.match(/category:\s*['"`]([^'"`]+)['"`]/);
-    const category = categoryMatch ? categoryMatch[1] : 'Growth';
-    
-    const dateMatch = postSegment.match(/date:\s*['"`]([^'"`]+)['"`]/);
-    const date = dateMatch ? dateMatch[1] : '';
-
-    const publishedAtMatch = postSegment.match(/publishedAt:\s*['"`]([^'"`]+)['"`]/);
-    const publishedAt = publishedAtMatch ? publishedAtMatch[1].substring(0, 10) : '';
-
-    const canonicalMatch = postSegment.match(/\bcanonical:\s*['"`]([^'"`]+)['"`]/);
-    const canonical = canonicalMatch ? canonicalMatch[1] : undefined;
-
-    const seoTitleMatch = postSegment.match(/\bseoTitle:\s*['"`]([^'"`]+)['"`]/);
-    const seoTitle = seoTitleMatch ? seoTitleMatch[1].replace(/\\'/g, "'") : undefined;
-
-    const readTimeMatch = postSegment.match(/readTime:\s*['"`]([^'"`]+)['"`]/);
-    const readTime = readTimeMatch ? readTimeMatch[1] : '5 min';
-    
-    let content = '';
-    const contentStart = postSegment.indexOf('content: `');
-    if (contentStart !== -1) {
-      const contentEnd = postSegment.indexOf('`', contentStart + 10);
-      if (contentEnd !== -1) {
-        content = postSegment.substring(contentStart + 10, contentEnd);
-      }
-    }
-    
-    posts.push({
-      id: current.id,
-      title,
-      excerpt,
-      category,
-      date,
-      publishedAt,
-      readTime,
-      canonical,
-      seoTitle,
-      author: "Social Ninja's Team",
-      content: content.trim()
-    });
-  }
-  return posts;
-}
+// The articles (data/blogPosts.ts) and the business pages (pages/business/words.ts), filled in by renderNewLook()
+let blogPosts = [], businesses = [];
 
 // Pages in the new look: their static HTML is made from the same React files the visitor's browser uses
 // (pages/home/HomeView.tsx and so on), so the words can never differ and the page looks finished before React starts.
@@ -106,6 +39,7 @@ async function renderNewLook() {
           input: {
             ...Object.fromEntries(Object.entries(newLookViews).map(([route, file]) => [route || 'home', path.resolve(__dirname, '..', file)])),
             'service-page': path.resolve(__dirname, '../pages/services/DetailView.tsx'), 'service-words': path.resolve(__dirname, '../pages/services/detail.ts'),
+            'business-page': path.resolve(__dirname, '../pages/business/BusinessView.tsx'), 'business-words': path.resolve(__dirname, '../pages/business/words.ts'),
             'study-page': path.resolve(__dirname, '../pages/results/StudyView.tsx'), 'study-words': path.resolve(__dirname, '../data/caseStudies.ts'),
             'more-page': path.resolve(__dirname, '../pages/more/MoreViews.tsx'), 'more-words': path.resolve(__dirname, '../pages/more/words.ts'), 'promo-page': path.resolve(__dirname, '../pages/more/PromoView.tsx'),
             'legal-page': path.resolve(__dirname, '../pages/legal/LegalView.tsx'), 'legal-words': path.resolve(__dirname, '../pages/legal/words.ts'),
@@ -128,11 +62,17 @@ async function renderNewLook() {
     const { default: Study } = await part('study-page'), { caseStudies } = await part('study-words');
     caseStudies.forEach((study, i) => draw(`case-studies/${study.slug}`, Study, { study, next: caseStudies[(i + 1) % caseStudies.length] }));
     const { default: Post } = await part('post-page'), { POSTS } = await part('post-words');
+    blogPosts = POSTS.map(p => ({ ...p, publishedAt: (p.publishedAt || '').slice(0, 10), content: p.content || '' }));
     for (const post of POSTS) draw(`blog/${post.id}`, Post, { post, related: [...POSTS.filter(x => x.id !== post.id && x.category === post.category), ...POSTS.filter(x => x.id !== post.id && x.category !== post.category)].slice(0, 3) });
     // The smaller pages: their titles come from the same words as the pages
     const V = await part('more-page'), W = await part('more-words'), { default: Promo } = await part('promo-page'), { default: Legal } = await part('legal-page'), L = await part('legal-words');
     const add = (route, View, props, meta) => { draw(route, View, props); routes[route] = { ...meta, ...newLookPage }; };
     const ask = items => [{ "@context": "https://schema.org", "@type": "FAQPage", "mainEntity": items.map(({ q, a }) => ({ "@type": "Question", "name": q, "acceptedAnswer": { "@type": "Answer", "text": a } })) }];
+    const { default: BusinessPage } = await part('business-page');
+    businesses = (await part('business-words')).BUSINESSES;
+    for (const b of businesses) add(b.path, BusinessPage, { b }, { title: b.metaTitle, description: b.meta, schemas: [
+      { "@context": "https://schema.org", "@type": "Service", "name": `Marketing for ${b.name.toLowerCase()}`, "description": b.meta, "areaServed": "Worldwide", "provider": { "@type": "Organization", "name": "Social Ninja's", "url": "https://socialninjas.in/" } },
+      ...ask(b.faq.map(([q, a]) => ({ q, a })))] });
     add('tools', V.ToolsView, {}, { ...W.TOOLS_META, schemas: ask(W.TOOLS_FAQ) });
     add('ai-products', V.ProductsView, {}, W.PRODUCTS_META);
     for (const p of W.PRODUCTS) add(`ai-products/${p.id}`, V.ProductView, { product: p }, { title: p.metaTitle, description: p.meta });
@@ -194,6 +134,9 @@ function prerenderRoute(route, metadata, contentBodyHtml) {
     metadata = { ...metadata, description: metadata.description.slice(0, 157).replace(/[\s,;:–—-]+\S*$/, '') + '…' };
   }
   
+  // A quote sign would end the tag too early
+  metadata = { ...metadata, title: metadata.title?.replace(/"/g, '&quot;'), description: metadata.description?.replace(/"/g, '&quot;') };
+
   let html = template;
   
   // Replace Title
@@ -336,8 +279,7 @@ const routes = {
 console.log('Starting static route pre-rendering for SPA...');
 await renderNewLook();
 
-const blogPosts = extractBlogPostsFull();
-console.log(`Extracted ${blogPosts.length} blog posts to pre-render.`);
+console.log(`Found ${blogPosts.length} blog posts to pre-render.`);
 
 // 1. Render standard marketing pages
 for (const [route, meta] of Object.entries(routes)) {
@@ -386,7 +328,7 @@ for (const [slug, data] of Object.entries(caseStudiesPrerenderData)) {
       },
       "datePublished": data.publishedAt || "2026-03-12",
       "dateModified": data.updatedAt || "2026-09-29",
-      "mainEntityOfPage": `https://socialninjas.in/case-studies/${slug}`
+      "mainEntityOfPage": `https://socialninjas.in/case-studies/${slug}/`
     };
 
     prerenderRoute(route, {
@@ -429,11 +371,11 @@ blogPosts.forEach(post => {
       "@type": "Article",
       "headline": post.title,
       "author": {
-        "@type": "Person",
+        "@type": "Organization",
         "name": post.author || "Social Ninja's Team"
       },
       "datePublished": post.publishedAt ? post.publishedAt.substring(0, 10) : '2026-06-15',
-      "dateModified": post.publishedAt ? post.publishedAt.substring(0, 10) : '2026-06-15',
+      "dateModified": post.updatedAt ? post.updatedAt : post.publishedAt ? post.publishedAt.substring(0, 10) : '2026-06-15',
       "publisher": {
         "@type": "Organization",
         "name": "Social Ninja's",
@@ -445,7 +387,7 @@ blogPosts.forEach(post => {
       "description": post.excerpt,
       "mainEntityOfPage": {
         "@type": "WebPage",
-        "@id": `https://socialninjas.in/blog/${post.id}`
+        "@id": `https://socialninjas.in/blog/${post.id}/`
       }
     };
 
@@ -488,6 +430,7 @@ function generateSitemap(posts) {
     { loc: 'https://socialninjas.in/services/instagram-seo', lastmod: '2026-09-29', changefreq: 'weekly', priority: '0.8' },
     { loc: 'https://socialninjas.in/services/meta-ads-audit', lastmod: '2026-09-29', changefreq: 'weekly', priority: '0.8' },
     { loc: 'https://socialninjas.in/services/ai-appointment-setter', lastmod: '2026-09-29', changefreq: 'weekly', priority: '0.8' },
+    ...businesses.map(b => ({ loc: `https://socialninjas.in/${b.path}`, lastmod: '2026-12-30', changefreq: 'monthly', priority: '0.9' })),
     { loc: 'https://socialninjas.in/samples', lastmod: '2026-12-15', changefreq: 'monthly', priority: '0.8' },
     { loc: 'https://socialninjas.in/tools', lastmod: '2026-09-29', changefreq: 'weekly', priority: '0.8' },
     { loc: 'https://socialninjas.in/about', lastmod: '2026-09-26', changefreq: 'monthly', priority: '0.7' },
@@ -509,7 +452,7 @@ function generateSitemap(posts) {
   const sortedPosts = [...posts].filter(p => !p.canonical).sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''));
   const blogEntries = sortedPosts.map(p => ({
     loc: `https://socialninjas.in/blog/${p.id}`,
-    lastmod: p.publishedAt || '2026-06-28',
+    lastmod: p.updatedAt || p.publishedAt || '2026-06-28',
     changefreq: 'monthly',
     priority: '0.6'
   }));

@@ -9,6 +9,7 @@ import './faq.css';
 import './scene.css';
 import '../../pages/home/home.css';
 import '../../pages/home/house.css';
+import '../../pages/business/business.css';
 import '../../pages/services/services.css';
 import '../../pages/services/detail.css';
 import '../../pages/contact/contact.css';

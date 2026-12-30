@@ -1,0 +1,51 @@
+/* The pages for one kind of business. The first screen comes from pages/home/home.css; here is only what differs. */
+.sn .hero.one .say .lead { display: block; margin: 20px 0 0; max-width: 20em; }
+.sn .hero.one[data-state=intro] .low .fine { display: block; }
+.sn .hero.one .poke, .sn .hero.one .star { display: none; }
+.sn .hero.one[data-state] .ask { margin: 14px 0 0; width: auto; padding: 0; }
+.sn .hero.one .ask button { visibility: hidden; }
+.sn .hero.one.seen[data-state=intro] .ask [data-id] { visibility: visible; }
+.sn.business .two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 110px); }
+.sn .shows ol { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(48px, 5vw, 88px) clamp(20px, 3vw, 56px); margin-top: clamp(40px, 5vw, 80px); }
+.sn .shows li:nth-child(even) { margin-top: clamp(0px, 6vw, 110px); }
+.sn .shows img, .sn .kinds5 img { width: 100%; height: auto; border-radius: 6px; background: var(--blue); }
+.sn .shows h3 { margin-top: 22px; font-size: clamp(24px, 2.2vw, 36px); letter-spacing: -.03em; }
+.sn .shows h3 a:hover { text-decoration: underline; text-decoration-color: var(--sky); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.sn .shows li p { margin-top: 10px; max-width: 30em; }
+.sn .ideas li { padding: 20px 0; border-top: 1px solid #c9c6c0; font-weight: 500; font-size: clamp(22px, 2.1vw, 34px); line-height: 1.2; letter-spacing: -.025em; }
+.sn .ideas li:last-child { border-bottom: 1px solid #c9c6c0; }
+.sn .ideas .soft { margin: 24px 0 8px; }
+.sn .asks h3 { margin-top: clamp(32px, 4vw, 64px); }
+.sn .asks h3 + p { margin-top: 8px; max-width: 24em; }
+.sn .asks .chat { display: flex; flex-direction: column; gap: 10px; font-size: clamp(18px, 1.5vw, 23px); line-height: 1.35; }
+.sn .asks .chat p:not(.fine) { padding: 14px 20px; border-radius: 20px; max-width: 82%; }
+.sn .asks .them { background: #fff; color: var(--night); align-self: flex-start; border-bottom-left-radius: 5px !important; }
+.sn .asks .us { background: var(--sky); color: var(--night); font-weight: 550; align-self: flex-end; border-bottom-right-radius: 5px !important; margin-bottom: 14px; }
+.sn .proof1 .two { align-items: end; }
+.sn .proof1 .lead { margin-bottom: 22px; }
+.sn .proof1 .fine { margin-top: 22px; }
+.sn .kinds5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 24px clamp(14px, 1.6vw, 28px); margin-top: clamp(28px, 3vw, 48px); }
+.sn .kinds5 h3 { margin-top: 12px; }
+.sn .kinds5 a:hover h3 { text-decoration: underline; text-decoration-color: var(--sky); text-underline-offset: 6px; }
+@media (max-width: 960px) { .sn.business .two { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .sn .shows ol { grid-template-columns: minmax(0, 1fr); }
+  .sn .shows li:nth-child(even) { margin-top: 0; }
+  .sn .kinds5 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
+  /* phones: only the headline above, so the bookings board stays free. The buttons stand on the floor below him */
+  .sn .hero.one[data-state=intro] :is(.say .lead, .jobs4) { display: none; }
+  .sn .hero.one[data-state=intro] .acts, .sn .hero.one[data-state] .ask { position: absolute; bottom: calc(40px + var(--under)); margin: 0; }
+  .sn .hero.one[data-state=intro] .acts { left: var(--gut); }
+  .sn .hero.one[data-state] .ask { right: var(--gut); }
+  .sn .hero.one .ask button { min-height: 50px; }
+  .sn .hero.one .low .fine { left: 46px; bottom: 0; }
+  .sn .hero.one[data-state] #pause { bottom: -12px; }
+  .sn .hero.one .shade { background: linear-gradient(180deg, #0b1728e0, #0b1728b8 16%, #0b172800 36%); }
+}
+@media (max-width: 760px) and (max-height: 720px) {
+  .sn .hero.one[data-state=intro] .acts, .sn .hero.one[data-state] .ask { bottom: calc(6px + var(--under)); }
+  .sn .hero.one .low { bottom: 4px; }
+}
+@media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) { .sn .hero.one h1 { max-width: none; } }

@@ -7,11 +7,12 @@ import { Arrow, Closing, More, SiteFooter, TopBar } from '../../components/site/
 import { DETAILS } from '../services/detail';
 
 /* One article. scripts/prerender.js makes the static pages from this file too. No small ninja here: people come to read. */
-export type Post = { id: string; title: string; excerpt: string; content?: string; category?: string; date?: string; publishedAt?: string; readTime?: string; author?: string; seoTitle?: string; canonical?: string };
+export type Post = { id: string; title: string; excerpt: string; content?: string; category?: string; date?: string; publishedAt?: string; updatedAt?: string; readTime?: string; author?: string; seoTitle?: string; canonical?: string };
 
 const PLUGINS: any[] = [[remarkGfm, { singleTilde: false }]];
 // Wide tables scroll sideways on phones instead of stretching the page
-const PARTS: any = { table: ({ node, ...p }: any) => <div className="table" tabIndex={0} role="region" aria-label="Table"><table {...p} /></div> };
+// and a page has one main heading: its title
+const PARTS: any = { h1: ({ node, ...p }: any) => <h2 {...p} />, table: ({ node, ...p }: any) => <div className="table" tabIndex={0} role="region" aria-label="Table"><table {...p} /></div> };
 const Text: React.FC<{ children: string }> = ({ children }) => <ReactMarkdown remarkPlugins={PLUGINS} components={PARTS}>{children}</ReactMarkdown>;
 const Ad = () => <AdSense client="ca-pub-7295477262076788" slot="1337170960" />;
 
@@ -32,6 +33,7 @@ const PostView: React.FC<{ post: Post; related: Post[] }> = ({ post, related }) 
   const salary = /salary|hour|take-home/i.test(`${post.id} ${post.title}`);
   const s = DETAILS.find(x => x.id === serviceFor(post))!;
   const date = post.date || (post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '');
+  const updated = post.updatedAt && new Date(post.updatedAt).toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   return (
     <div className="sn post">
       <TopBar here="/blog" />
@@ -41,7 +43,7 @@ const PostView: React.FC<{ post: Post; related: Post[] }> = ({ post, related }) 
             <p className="fine"><Link to="/blog">All articles</Link>{post.category && `, ${post.category}`}</p>
             <h1>{post.title}</h1>
             <p className="lead">{post.excerpt}</p>
-            <p className="fine">{post.author || "Social Ninja's Team"}, {date}{post.readTime && `, ${post.readTime.replace(/( read)?$/, ' read')}`}</p>
+            <p className="fine">{post.author || "Social Ninja's Team"}, {updated ? `updated ${updated}` : date}{post.readTime && `, ${post.readTime.replace(/( read)?$/, ' read')}`}</p>
           </header>
           <div className="read words">
             <Ad />

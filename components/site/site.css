@@ -126,7 +126,7 @@
 .sn footer .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; }
 .sn footer .who p { color: #a9b8cb; margin: 18px 0; max-width: 20em; }
 .sn footer .who > a { text-decoration: underline; text-decoration-color: var(--blue); text-underline-offset: 6px; }
-.sn footer .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.sn footer .cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
 .sn footer .cols h2 { font-size: 15px; line-height: 1.5; letter-spacing: 0; font-weight: 400; color: #a9b8cb; margin-bottom: 8px; }
 .sn footer .cols a { display: block; width: fit-content; padding: 7px 0; }
 .sn footer .cols a:hover { color: var(--sky); }

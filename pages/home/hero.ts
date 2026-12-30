@@ -21,6 +21,7 @@ export function startHero(root: HTMLElement): () => void {
   const film = makeFilm(clips, tall, signal);
   const look = hover && !tall && !still ? startLook($<HTMLCanvasElement>('#look'), hero, film.current, signal) : null;
   hero.classList.add('live');
+  const only = DEMOS.find(d => d.id === hero.dataset.only) || null; // a business page: one film, and its last picture is already there
 
   let out = false; // he is down in the house
 
@@ -37,6 +38,7 @@ export function startHero(root: HTMLElement): () => void {
   };
   const finish = () => {
     if (!demo) return;
+    if (only) { words(99); story.hidden = true; hero.dataset.state = 'intro'; hero.classList.add('seen'); return; }
     hero.dataset.state = 'done'; words(99); tell(`Want this for ${demo.your}?`);
     said.textContent = `Example for ${demo.your}. ${demo.steps.join(' ')}`;
   };
@@ -62,6 +64,11 @@ export function startHero(root: HTMLElement): () => void {
   };
   const begin = async () => {
     if (still) { hero.classList.add('still'); return; }
+    if (only) {
+      const read = new Promise(ok => setTimeout(ok, 2600)); // time to read the headline first
+      try { await film.get(only.id); await read; if (!signal.aborted && !demo) choose(only); } catch { /* the picture tells it too */ }
+      return;
+    }
     try {
       const first = film.get('open'), next = first.then(() => film.get('idle')); next.catch(() => {});
       const v = await first;
