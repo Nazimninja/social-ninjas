@@ -1,3 +1,4 @@
+import { sendLead } from '../../lib/sendLead';
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { BookButton, SiteFooter, TopBar } from '../../components/site/Parts';
@@ -14,8 +15,6 @@ const PRODUCT_NAMES: Record<string, string> = {
   'reporting-assistant': 'AI Reporting Assistant (Waitlist / Early Access)',
   'fit-ninja': 'Fit Ninja Pro',
 };
-/* no longer asked in the form: it is talked about on the call */
-const BUDGET = 'Not asked';
 const MAPS = "https://www.google.com/maps/place/Social+Ninja's/@21.0680074,82.7525294,17z/data=!3m1!4b1!4m6!3m5!1s0x2027c91d5288325f:0xbad4c06d3856e671!8m2!3d21.0680074!4d82.7525294!16s%2Fg%2F11zyznkfn_";
 
 const ContactView: React.FC = () => {
@@ -44,50 +43,8 @@ const ContactView: React.FC = () => {
     e.preventDefault();
     setIsSubmitting(true);
     setState('form');
-    let arrived = false;
-
-    // 1. The email to our inbox
-    try {
-      const r = await fetch('https://formsubmit.co/ajax/info@socialninjas.in', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-          _subject: `🔥 New Lead from socialninjas.in: ${fullName}`,
-          _template: 'table',
-          Name: fullName,
-          Email: email,
-          Phone: phone || 'Not provided',
-          Budget: BUDGET,
-          'Business & Goals': goals || 'Not provided',
-          Source: productKey ? `Early Access: ${productKey}` : 'Free Strategy Audit',
-          Date: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }),
-        }),
-      });
-      arrived = r.ok;
-    } catch (fsErr) {
-      console.warn('FormSubmit note:', fsErr);
-    }
-
-    // 2. The CRM. The lead is saved on the server by /api/jarvis: the browser may not write to `leads`.
-    try {
-      const r = await fetch('/api/jarvis', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: fullName.trim(),
-          email: email.trim(),
-          phone: phone.trim() || null,
-          budget: BUDGET,
-          goals: goals || 'Strategy session inquiry',
-          source: productKey ? `waitlist-${productKey}` : 'main-contact-page',
-        }),
-      });
-      arrived = arrived || r.ok;
-    } catch (jErr) {
-      console.warn('J.A.R.V.I.S. trigger note:', jErr);
-    }
-
-    // 3. Count it, but only when it really arrived
+    const arrived = await sendLead({ name: fullName, email, phone, goals: goals || 'Strategy session inquiry', source: productKey ? `waitlist-${productKey}` : 'main-contact-page' });
+    // Count it, but only when it really arrived
     if (arrived) lead(productKey || 'Strategy Audit');
     setState(arrived ? 'sent' : 'failed');
     setIsSubmitting(false);

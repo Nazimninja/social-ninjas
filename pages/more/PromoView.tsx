@@ -2,22 +2,22 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Name, Opener } from '../../components/site/Parts';
 import { WHATSAPP_URL } from '../../components/site/settings';
-import { submitToGoogleSheets } from '../../services/googleSheets';
+import { sendLead } from '../../lib/sendLead';
+import { lead } from '../../lib/track';
 import { Gets, Questions, Turns } from './MoreViews';
 import { PROMO } from './words';
 
 /* The page for ads about AI replies. It has no site menu on purpose: the only thing to do here is to ask for the demo.
-   The form sends the same fields to the same place as before (services/googleSheets.ts). */
+   The form goes to HQ like the one on the contact page (lib/sendLead.ts). */
 const PromoView: React.FC = () => {
   const [state, setState] = useState<'form' | 'sending' | 'sent' | 'failed'>('form');
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget), v = (n: string) => String(f.get(n) || '');
     setState('sending');
-    try {
-      await submitToGoogleSheets({ type: 'Leads', Name: v('name'), Email: v('email'), Phone: v('phone'), Company: v('businessName'), Source: 'Promo Page (AI Lead Handling)', Date: new Date().toISOString() });
-      setState('sent');
-    } catch { setState('failed'); }
+    const arrived = await sendLead({ name: v('name'), email: v('email'), phone: v('phone'), goals: `Wants a demo of the AI replies. Business: ${v('businessName')}`, source: 'promo-ai-lead-handling' });
+    if (arrived) lead('Promo demo');
+    setState(arrived ? 'sent' : 'failed');
   };
   return (
     <div className="sn detail promo">

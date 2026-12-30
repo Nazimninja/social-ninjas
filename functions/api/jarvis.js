@@ -233,7 +233,7 @@ Pitch Script: ${aiAnalysis.pitch_script}`;
           `Wants: ${lead.goals.slice(0, 600)}\n\n` +
           `Brief: ${aiAnalysis.executive_summary}\n\n` +
           `Suggested reply: ${aiAnalysis.pitch_script}\n\n` +
-          (saved ? `Saved in CRM as ${leadId}.` : `⚠️ NOT saved in CRM. Copy is in info@ email.`) +
+          (saved ? `Saved in CRM as ${leadId}.` : `⚠️ NOT saved in HQ. This message is the only copy.`) +
           `\nReply within 1 hour.`;
 
         await fetch(`https://api.telegram.org/bot${telegramToken}/sendMessage`, {

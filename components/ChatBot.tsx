@@ -1,4 +1,5 @@
 
+import { sendLead } from '../lib/sendLead';
 import React, { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { MessageSquare, Send, Sparkles, ChevronDown, User, X, Bot } from 'lucide-react';
@@ -128,28 +129,8 @@ const ChatBot: React.FC = () => {
     if (step === 'GOAL') {
       setLeadData(prev => ({ ...prev, goal: userMsg }));
 
-      // 1. Send Data to FormSubmit via AJAX
-      try {
-        await fetch("https://formsubmit.co/ajax/info@socialninjas.in", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-          },
-          body: JSON.stringify({
-            _subject: `New Lead via Chatbot: ${leadData.name}`,
-            _template: "table",
-            Name: leadData.name,
-            Phone: leadData.phone,
-            Email: leadData.email,
-            Goal: userMsg,
-            Source: "Chatbot"
-          })
-        });
-        console.log("Lead captured via FormSubmit");
-      } catch (e) {
-        console.error("Failed to email lead", e);
-      }
+      // 1. Save the lead in HQ (functions/api/jarvis.js)
+      await sendLead({ name: leadData.name, email: leadData.email, phone: leadData.phone, goals: userMsg, source: 'website-chatbot' });
 
       // 2. Transition to AI Chat
       setTimeout(() => {
