@@ -4,21 +4,8 @@ import { FILMS } from './demos';
 
 export type Film = ReturnType<typeof makeFilm>;
 
-/* the smallest file this device can play without effort: AV1, then HEVC (iPhone), then H.264 (everything) */
-async function best(tall: boolean): Promise<string> {
-  const size = tall ? { width: 1080, height: 2160 } : { width: 1920, height: 1200 };
-  for (const [name, codec] of [['av1', 'av01.0.09M.10'], ['hevc', 'hvc1.2.4.L123.B0']]) {
-    try {
-      const r = await navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: `video/mp4; codecs="${codec}"`, ...size, bitrate: 3e6, framerate: 30 } });
-      if (r.supported && r.smooth && r.powerEfficient) return name;
-    } catch { /* an older browser: H.264 */ }
-  }
-  return 'h264';
-}
-
-let asked: Promise<string> | null = null;
 export function makeFilm(box: HTMLElement, tall: boolean, signal: AbortSignal, dir = FILMS) {
-  const shape = tall ? 'p' : 'w', kind = (asked ??= best(tall)), clips = new Map<string, Promise<HTMLVideoElement>>(), urls: string[] = [];
+  const shape = tall ? 'p' : 'w', clips = new Map<string, Promise<HTMLVideoElement>>(), urls: string[] = [];
   let now: HTMLVideoElement | null = null, z = 1, turn = 0, held = false;
 
   /* fetch a clip and lay it ready, unseen */
@@ -26,7 +13,7 @@ export function makeFilm(box: HTMLElement, tall: boolean, signal: AbortSignal, d
     let p = clips.get(name);
     if (p) return p;
     p = (async () => {
-      const r = await fetch(`${dir}/${name}-${shape}.${await kind}.mp4`, { signal });
+      const r = await fetch(`${dir}/${name}-${shape}.h264.mp4`, { signal });
       if (!r.ok) throw new Error(`${name}: ${r.status}`);
       const url = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'video/mp4' })); urls.push(url);
       const v = document.createElement('video');

@@ -19,7 +19,7 @@ const First = () => (
 const ROAD: [string, string][] = [
   ['We talk', '30 minutes, online and free. You tell us what you sell and what is not working.'],
   ['You get a plan and a price', 'After the call. You decide, with no pressure.'],
-  ['We build it', 'Videos, ads, AI replies and your website, made for your business. You see everything before it goes out.'],
+  ['We build it', 'Videos, ads, AI replies and your website, made for your business and written the way you speak.'],
   ['We keep what works', 'We look at the messages that came in, do more of what brought them and stop the rest.'],
 ];
 

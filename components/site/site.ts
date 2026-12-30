@@ -13,7 +13,7 @@ export function startSite(root: HTMLElement, path: string): () => void {
 
   /* the bar turns white after the first bit of scrolling */
   const bar = $('.bar');
-  const tone = () => { bar.classList.toggle('solid', scrollY > 24); };
+  const tone = () => { bar.classList.toggle('solid', scrollY > 24); root.classList.toggle('down', scrollY > innerHeight * .8); };
   tone();
   addEventListener('scroll', tone, { passive: true, signal });
 

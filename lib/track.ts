@@ -4,7 +4,8 @@
    whatsapp_click, book_call_click, contact_click and generate_lead (the form, only when the message arrived). */
 type Tags = { gtag?: (...a: unknown[]) => void; fbq?: (...a: unknown[]) => void };
 const tags = () => window as unknown as Tags;
-const ours = (path: string) => /^\/(admin|app|standalone-crm)(\/|$)/.test(path);
+/* also not on a test address of Cloudflare */
+const ours = (path: string) => location.hostname.endsWith('.pages.dev') || /^\/(admin|app|standalone-crm)(\/|$)/.test(path);
 
 /* always with the slash at the end, so one page is one line in the report */
 const here = () => location.pathname.replace(/\/*$/, '/');
