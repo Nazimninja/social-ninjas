@@ -32,6 +32,7 @@ export function offer() {
   button.addEventListener('click', () => {
     wanted = true;
     while (pool.length < MANY) { const v = fresh(); v.load(); pool.push(v); }
+    document.querySelectorAll<HTMLVideoElement>('.sn .reel video').forEach(v => v.load()); // the sample Reels are in the page already
     button?.remove(); button = null; again?.();
   });
   (document.querySelector('.sn') ?? document.body).append(button);

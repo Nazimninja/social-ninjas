@@ -51,8 +51,9 @@ const Turnable: React.FC<{ b: Biz; near: boolean; auto?: boolean; onTurn?: () =>
 
 const Heart = () => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21S3 15.2 3 8.9A4.9 4.9 0 0 1 12 6a4.9 4.9 0 0 1 9 2.9C21 15.2 12 21 12 21z" /></svg>;
 
-const Live: React.FC = () => {
-  const [b, setB] = useState<Biz>(LIVES[0]), [typed, setTyped] = useState(''), [view, setView] = useState<View>(0), [near, setNear] = useState(false);
+/* only: a business page shows its own kind, without the choice */
+const Live: React.FC<{ only?: string }> = ({ only }) => {
+  const [b, setB] = useState<Biz>(LIVES.find(x => x.id === only) ?? LIVES[0]), [typed, setTyped] = useState(''), [view, setView] = useState<View>(0), [near, setNear] = useState(false);
   const [line, setLine] = useState(0), [likes, setLikes] = useState<number[]>([]), [turned, setTurned] = useState(false);
   const [chat, setChat] = useState<Msg[]>([]), [writing, setWriting] = useState(false), [offer, setOffer] = useState(false), [text, setText] = useState('');
   const [day, setDay] = useState('Saturday'), [booked, setBooked] = useState('');
@@ -93,7 +94,7 @@ const Live: React.FC = () => {
           <p className="lead">Type your business name. Then touch everything on the phone. It works.</p>
           <label htmlFor="bizname">Your business name</label>
           <input id="bizname" value={typed} maxLength={26} autoComplete="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" placeholder={b.sample} onChange={e => type(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
-          <div className="kindrow" role="group" aria-label="Kind of business">{LIVES.map(x => <button key={x.id} type="button" aria-pressed={x === b} onClick={() => pick(x)}>{x.name}</button>)}</div>
+          {!only && <div className="kindrow" role="group" aria-label="Kind of business">{LIVES.map(x => <button key={x.id} type="button" aria-pressed={x === b} onClick={() => pick(x)}>{x.name}</button>)}</div>}
         </div>
 
         <div className="device">

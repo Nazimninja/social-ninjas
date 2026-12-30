@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { BookButton, Closing, More, SiteFooter, TopBar } from '../../components/site/Parts';
 import { TALL, WHATSAPP_URL } from '../../components/site/settings';
 import { DEMOS, FILMS, JOBS } from '../home/demos';
+import Live from '../home/live/Live';
 import { BUSINESSES, type Business } from './words';
 
 /* One page for each kind of business. The first screen is the home page's first screen with one film: it is complete as a still
@@ -39,6 +40,8 @@ const BusinessView: React.FC<{ b: Business }> = ({ b }) => {
           </div>
           <div className="wrap low"><span className="fine">An example, not a client.</span><button id="pause" aria-pressed="false"><span>Pause</span></button></div>
         </section>
+
+        <Live only={b.id} />
 
         <section className="pad shows">
           <div className="wrap">

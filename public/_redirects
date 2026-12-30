@@ -49,3 +49,6 @@
 /reels /samples/ 301
 /portfolio/reels /samples/ 301
 # /samples is a prerendered page (dist/samples). Do not add a rewrite here: it sends visitors to the home page.
+# short names people may type
+/results /case-studies/ 301
+/results/ /case-studies/ 301

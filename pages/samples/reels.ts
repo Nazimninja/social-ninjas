@@ -1,3 +1,4 @@
+import { offer } from '../../components/site/films';
 /* The sample Reels: a film plays without sound while it is in view and rests when it is not. One film at a time may have sound. */
 export function startReels(root: HTMLElement): () => void {
   const gone = new AbortController(), signal = gone.signal;
@@ -12,7 +13,7 @@ export function startReels(root: HTMLElement): () => void {
     r.halt.addEventListener('click', () => { r.stopped = !r.v.paused; if (r.stopped) r.v.pause(); else r.v.play().catch(() => {}); }, { signal });
     for (const n of ['play', 'pause']) r.v.addEventListener(n, show, { signal });
   }
-  const eye = new IntersectionObserver(l => l.forEach(e => { const r = all.find(x => x.box === e.target)!; if (e.isIntersecting) { if (!r.stopped) r.v.play().catch(() => {}); } else r.v.pause(); }), { threshold: .6 });
+  const eye = new IntersectionObserver(l => l.forEach(e => { const r = all.find(x => x.box === e.target)!; if (e.isIntersecting) { if (!r.stopped) r.v.play().catch(x => { if ((x as Error).name === 'NotAllowedError') offer(); }); } else r.v.pause(); }), { threshold: .6 });
   all.forEach(r => eye.observe(r.box));
   return () => { gone.abort(); eye.disconnect(); all.forEach(r => r.v.pause()); };
 }
