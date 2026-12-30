@@ -21,3 +21,8 @@
 .sn .endline .wrap { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 28px clamp(40px, 6vw, 110px); align-items: end; }
 .sn .endline p { margin-bottom: 26px; }
 @media (max-width: 960px) { .sn .endline .wrap { grid-template-columns: minmax(0, 1fr); } }
+
+/* films may not start by themselves here (films.ts) */
+.sn .taptoplay { position: fixed; z-index: 35; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 24px 0 20px; border-radius: 26px; background: #fff; color: var(--night); font-weight: 600; font-size: 17px; white-space: nowrap; box-shadow: 0 2px 4px #0b172833, 0 12px 34px #0b172866; }
+.sn .taptoplay svg { width: 20px; height: 20px; color: var(--blue); }
+@media (min-width: 961px) { .sn .taptoplay { left: 72%; } }

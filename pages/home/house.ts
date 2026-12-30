@@ -4,6 +4,7 @@
    Without films (reduced motion, data saver, not allowed) every room keeps its picture, with him in it.
    The inner pages use it too: every element with data-room is a scene. data-dir: its folder, data-clips: the films it has.
    startHouse() returns a function that undoes everything. */
+import { calm, offer, settled } from '../../components/site/films';
 import { TALL } from '../../components/site/settings';
 import { makeFilm } from './film';
 import { guide } from './guide';
@@ -25,7 +26,8 @@ export function startHouse(root: HTMLElement): () => void {
   type R = typeof rooms[number];
   /* the picture with him in it, for a scene that starts empty */
   const full = (r: R) => { const i = new Image(); i.alt = ''; i.fetchPriority = 'high'; i.src = `${r.dir}/${r.id}-${tall ? 'p' : 'w-1920'}.webp`; return i.decode().then(() => { if (!r.reel.classList.contains('on')) { r.reel.append(i); r.reel.classList.add('on'); } }).catch(() => {}); };
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return () => {};
+  scenes.forEach(el => { const r = el.querySelector('.shots'); r?.classList.remove('on'); r?.replaceChildren(); }); // it can start a second time (films.ts)
+  if (calm()) return () => {};
   if (net?.saveData) { rooms.forEach(r => { if ('first' in r.el.dataset) full(r); }); return () => {}; }
   let opened: 'in' | 'loop' = 'in', began = !!hero, cur = -1 /* -1: the first screen */, moving = false, off = false, paused = false, turn = 0, raf = 0;
 
@@ -81,7 +83,7 @@ export function startHouse(root: HTMLElement): () => void {
       setTimeout(() => { if (mine === turn && r.film === f) { for (const c of ['back', 'up']) if (r.has.includes(c)) f.get(`${r.id}-${c}`).catch(() => {}); } }, 2500);
     } catch (e) { if ((e as Error).name === 'NotAllowedError') stop(); }
   };
-  const stop = () => { off = true; turn++; rooms.forEach(r => { r.film?.end(); r.film = null; r.reel.classList.remove('on'); r.reel.replaceChildren(); r.el.dataset.now = 'here'; if ('first' in r.el.dataset) full(r); }); bubbles.forEach(b => b.classList.add('on')); };
+  const stop = () => { offer(); off = true; turn++; rooms.forEach(r => { r.film?.end(); r.film = null; r.reel.classList.remove('on'); r.reel.replaceChildren(); r.el.dataset.now = 'here'; if ('first' in r.el.dataset) full(r); }); bubbles.forEach(b => b.classList.add('on')); };
 
   /* he goes out of the room he is in. Answers when the next room may start */
   const leave = async (r: R, how: 'down' | 'up') => {
@@ -155,14 +157,14 @@ export function startHouse(root: HTMLElement): () => void {
   }, { rootMargin: '120% 0px' });
   /* an inner page: he comes in as soon as his film is there. When that takes longer than a second, the picture with him in it is shown instead */
   const enter = async () => {
-    const r = rooms[0], loaded = new Promise<void>(ok => document.readyState === 'complete' ? ok() : addEventListener('load', () => ok(), { once: true, signal }));
+    const r = rooms[0], loaded = settled();
     const film = loaded.then(() => { rooms.slice(1).forEach(x => { if (seen(x.set) === 0) empty(x, 'before'); }); return load(r).get(`${r.id}-in`); }).then(() => 'in' as const).catch(() => 'loop' as const);
     opened = await Promise.race([film, wait(1000).then(() => 'loop' as const)]);
     if (opened === 'loop') { await full(r); await loaded; }
     if (!signal.aborted) { began = true; look(); }
   };
   const go = () => first.observe(house);
-  if (!hero) enter(); else if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true, signal });
+  if (!hero) enter(); else settled().then(() => { if (!signal.aborted) go(); });
 
   return () => { gone.abort(); cancelAnimationFrame(raf); clearTimeout(beat); io.disconnect(); first.disconnect(); rooms.forEach(r => r.film?.end()); };
 }

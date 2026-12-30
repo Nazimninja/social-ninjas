@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { startActor } from './actor';
+import { onTap } from './films';
 import { nav, places, startSite } from './site';
 /* All looks are loaded here together (about 4 KB more), so a static page is already right before its own code arrives */
 import './site.css';
@@ -9,6 +10,7 @@ import './faq.css';
 import './scene.css';
 import '../../pages/home/home.css';
 import '../../pages/home/house.css';
+import '../../pages/home/live/live.css';
 import '../../pages/business/business.css';
 import '../../pages/services/services.css';
 import '../../pages/services/detail.css';
@@ -30,7 +32,9 @@ const SitePage: React.FC<{ children: React.ReactNode; start?: (root: HTMLElement
 
   useLayoutEffect(() => {
     const root = box.current!.querySelector<HTMLElement>('.sn')!;
-    const stops = [startSite(root, path), start?.(root), startActor(root)];
+    const site = startSite(root, path), move = () => [start?.(root), startActor(root)];
+    let stops = move();
+    onTap(() => { stops.forEach(f => f?.()); stops = move(); });
     const back = nav.back;
     let again = 0;
     if (!firstLoad && !location.hash) {
@@ -39,7 +43,7 @@ const SitePage: React.FC<{ children: React.ReactNode; start?: (root: HTMLElement
       // Once more a moment later: the browser may still be gliding to the spot it remembered itself
       again = requestAnimationFrame(() => { again = requestAnimationFrame(put); });
     }
-    return () => { cancelAnimationFrame(again); stops.forEach(f => f?.()); };
+    return () => { cancelAnimationFrame(again); onTap(null); site(); stops.forEach(f => f?.()); };
   }, []);
 
   return <div ref={box} className="w-full">{children}</div>;

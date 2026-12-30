@@ -5,6 +5,7 @@
    The films show him from a camera that goes up and down with him. moves.ts says how high he is in each picture (1 = his own
    height) and this file does the travelling, so one film fits every screen.
    Reduced motion, data saver, or a phone that does not let films play: one still picture in every place. */
+import { calm, giveBack, newVideo, offer, settled } from './films';
 import { MOVES } from './moves';
 
 const DIR = '/home-v3', FRAME = { w: 1.7045, h: 1.8182, floor: .875 }; // size of a picture and where his feet are, in his own heights
@@ -65,7 +66,8 @@ export function startActor(root: HTMLElement): () => void {
   const net = (navigator as any).connection as { saveData?: boolean } | undefined;
   let dead = false;
   const pictures = () => { for (const p of places) if (!p.el.querySelector('img')) { const i = new Image(); i.loading = 'lazy'; i.alt = ''; i.src = `${DIR}/mv-stand.webp`; i.width = 840; i.height = 896; p.el.append(i); } };
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches || net?.saveData) { pictures(); return () => {}; }
+  places.forEach(p => p.el.replaceChildren()); // it can start a second time (films.ts)
+  if (calm() || net?.saveData) { pictures(); return () => {}; }
 
   const layer = document.createElement('div'), canvas = document.createElement('canvas'), shade = document.createElement('div'), hit = document.createElement('button');
   layer.className = 'actor'; layer.setAttribute('aria-hidden', 'true'); shade.className = 'under'; hit.tabIndex = -1; hit.type = 'button';
@@ -79,8 +81,7 @@ export function startActor(root: HTMLElement): () => void {
     let p = clips.get(name);
     if (p) return p;
     p = file(name, small).then(async url => {
-      const v = document.createElement('video');
-      v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.disablePictureInPicture = true; v.preload = 'auto'; v.tabIndex = -1; v.src = url; layer.append(v);
+      const v = newVideo(); v.src = url; layer.append(v);
       if (v.readyState < 2) await new Promise<void>((ok, no) => { v.addEventListener('loadeddata', () => ok(), { once: true }); v.addEventListener('error', no, { once: true }); setTimeout(ok, 4000); v.load(); });
       return { v, z: MOVES[name] };
     });
@@ -187,7 +188,7 @@ export function startActor(root: HTMLElement): () => void {
   const fail = (e: unknown) => {
     busy = false;
     if (dead) return;
-    if ((e as Error)?.name === 'NotAllowedError') { stop(); pictures(); } else hide();
+    if ((e as Error)?.name === 'NotAllowedError') { offer(); stop(); pictures(); } else hide();
   };
   const eye = new IntersectionObserver(l => { l.forEach(e => seen.set(e.target, e.intersectionRatio)); decide(); }, { rootMargin: '0px 0px -5% 0px', threshold: [0, .1, .22, .3, .4, .5, .7, .9, 1] });
   let queue = Promise.resolve();
@@ -207,8 +208,8 @@ export function startActor(root: HTMLElement): () => void {
   }, { signal });
   document.addEventListener('visibilitychange', () => { if (document.hidden) now?.v.pause(); else { if (now && !now.v.ended) { now.v.play().catch(() => {}); wake(); } decide(); } }, { signal });
 
-  const stop = () => { dead = true; turn++; gone.abort(); clearTimeout(timer); clearTimeout(soon); cancelAnimationFrame(raf); eye.disconnect(); near.disconnect(); size.disconnect(); clips.forEach(p => p.then(c => { c.v.pause(); c.v.removeAttribute('src'); c.v.load(); }).catch(() => {})); film.end(); layer.remove(); };
+  const stop = () => { dead = true; turn++; gone.abort(); clearTimeout(timer); clearTimeout(soon); cancelAnimationFrame(raf); eye.disconnect(); near.disconnect(); size.disconnect(); clips.forEach(p => p.then(c => giveBack(c.v)).catch(() => {})); film.end(); layer.remove(); };
   const start = () => { if (dead) return; spots.forEach(e => { eye.observe(e); near.observe(e); }); marks.forEach(e => eye.observe(e)); size.observe(root); };
-  if (document.readyState === 'complete') start(); else addEventListener('load', start, { signal, once: true });
+  settled().then(start);
   return stop;
 }

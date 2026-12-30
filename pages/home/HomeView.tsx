@@ -2,6 +2,7 @@ import React from 'react';
 import { BookButton, More, SiteFooter, TopBar } from '../../components/site/Parts';
 import { FAQ, FOUNDER, FOUNDER_PHOTO, TALL, WHATSAPP_URL } from '../../components/site/settings';
 import House from './HouseView';
+import Live from './live/Live';
 import { DEMOS, FILMS, JOBS } from './demos';
 
 /* The whole home page, as plain markup. scripts/prerender.js turns this same file into the static
@@ -59,10 +60,13 @@ const HomeView: React.FC = () => (
         <div className="wrap low"><span className="fine">An example, not a client.</span><button id="pause" aria-pressed="false"><span>Pause</span></button></div>
       </section>
 
-      {/* 2. Down through the house: what we do, floor by floor, one real result, and the call */}
+      {/* 2. The visitor's own name on a Reel, an ad, a chat and a website, all of them working */}
+      <Live />
+
+      {/* 3. Down through the house: what we do, floor by floor, one real result, and the call */}
       <House />
 
-      {/* 3. How it starts */}
+      {/* 4. How it starts */}
       <section className="pad after" id="start">
         <div className="wrap">
           <div className="who1">

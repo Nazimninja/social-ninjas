@@ -2,6 +2,7 @@
    we would do for it, and the words here follow the film. Nothing listens to scrolling. If films are not allowed (reduced
    motion, data saver, low power mode) the same story is told with one still picture and all four lines.
    startHero() returns a function that undoes everything. */
+import { calm, offer, settled } from '../../components/site/films';
 import { TALL } from '../../components/site/settings';
 import { AT, DEMOS, FILMS, type Demo } from './demos';
 import { makeFilm } from './film';
@@ -16,10 +17,11 @@ export function startHero(root: HTMLElement): () => void {
   const hero = $('.hero'), clips = $('#clips'), stage = $('.stage'), story = $('#story'), line = $('#line'), said = $('#said'), talk = $('#talk1'), poke = $('#poke'), pause = $('#pause');
   const picks = $$<HTMLButtonElement>('#ask [data-id]'), jobs = $$('#jobs4 li');
   const tall = matchMedia(TALL).matches, hover = matchMedia('(hover:hover) and (pointer:fine)').matches;
-  let still = matchMedia('(prefers-reduced-motion:reduce)').matches || !!net?.saveData;
+  let still = calm() || !!net?.saveData;
   let demo: Demo | null = null, paused = false, raf = 0, step = -1, waiting = false;
   const film = makeFilm(clips, tall, signal);
-  const look = hover && !tall && !still ? startLook($<HTMLCanvasElement>('#look'), hero, film.current, signal) : null;
+  const look = !hero.dataset.only && !net?.saveData ? startLook($<HTMLCanvasElement>('#look'), hero, () => still ? $<HTMLImageElement>('.stage > picture img') : film.current(), signal, tall) : null;
+  hero.classList.remove('still', 'moving', 'seen', 'held'); hero.dataset.state = 'intro'; story.hidden = true; clips.replaceChildren(); // it can start a second time (films.ts)
   hero.classList.add('live');
   const only = DEMOS.find(d => d.id === hero.dataset.only) || null; // a business page: one film, and its last picture is already there
 
@@ -60,10 +62,10 @@ export function startHero(root: HTMLElement): () => void {
   const idle = async (fade = 0) => { if (out) return; if (await film.show('idle', { loop: true, fade })) look?.on(true); };
   const fail = () => { // films may not play here: tell it with pictures
     if (signal.aborted) return;
-    still = true; hero.classList.add('still'); look?.on(false); clips.replaceChildren(); if (demo) picture(demo);
+    offer(); still = true; hero.classList.add('still'); clips.replaceChildren(); look?.on(!demo); if (demo) picture(demo);
   };
   const begin = async () => {
-    if (still) { hero.classList.add('still'); return; }
+    if (still) { hero.classList.add('still'); look?.on(true); return; }
     if (only) {
       const read = new Promise(ok => setTimeout(ok, 2600)); // time to read the headline first
       try { await film.get(only.id); await read; if (!signal.aborted && !demo) choose(only); } catch { /* the picture tells it too */ }
@@ -148,7 +150,7 @@ export function startHero(root: HTMLElement): () => void {
   const seen = new IntersectionObserver(([e]) => { away = e.intersectionRatio < .08; hold(); }, { threshold: [0, .08, .2] });
   seen.observe(hero);
 
-  if (document.readyState === 'complete') begin(); else addEventListener('load', begin, { signal, once: true });
+  settled().then(() => { if (!signal.aborted) begin(); });
 
   return () => { gone.abort(); guide.hero = null; cancelAnimationFrame(raf); seen.disconnect(); fits.disconnect(); film.end(); };
 }

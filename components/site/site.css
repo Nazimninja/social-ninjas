@@ -165,6 +165,7 @@
 /* the round WhatsApp button */
 .sn .wa { position: fixed; z-index: 30; right: max(16px, env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); width: 58px; height: 58px; display: grid; place-items: center; border-radius: 50%; background: #1fae54; color: #fff; box-shadow: 0 2px 4px #0b172833, 0 10px 26px #0b172847; visibility: hidden; opacity: 0; transform: translateY(12px); transition: opacity .25s, transform .25s, visibility .25s, background-color .2s; }
 .sn.down .wa { visibility: visible; opacity: 1; transform: none; }
+.sn.trying .wa { visibility: hidden; opacity: 0; }
 .sn .wa:hover { background: #178f44; }
 .sn .wa svg { width: 31px; height: 31px; }
 @media (prefers-reduced-motion: reduce) { .sn .wa { transition: none; } }

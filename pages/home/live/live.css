@@ -1,0 +1,106 @@
+/* "Put your name on it" (Live.tsx) */
+.sn .yourname { background: #a9c6e1; color: var(--night); padding-block: clamp(64px, 7vw, 120px); overflow: hidden; overflow: clip; }
+.sn .yourname .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); grid-template-rows: auto 1fr; gap: 34px clamp(40px, 6vw, 120px); align-items: start; }
+.sn .yourname .lead { margin: 16px 0 30px; max-width: 24em; }
+.sn .yourname label { display: block; font-weight: 550; font-size: 16px; margin-bottom: 8px; }
+.sn .yourname .ask2 input { width: 100%; max-width: 480px; height: 66px; padding: 0 20px; border: 2px solid var(--navy); border-radius: 8px; background: #fff; color: var(--night); font: 550 25px/1 'Instrument Sans SN', 'SN Fallback', sans-serif; letter-spacing: -.02em; }
+.sn .yourname .ask2 input::placeholder { color: #6a7b90; font-weight: 450; }
+.sn .yourname .kindrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; max-width: 560px; }
+.sn .yourname .kindrow button { min-height: 46px; padding: 0 17px; border: 1px solid #152a4580; border-radius: 6px; font-weight: 500; font-size: 16.5px; white-space: nowrap; transition: background-color .2s, color .2s; }
+.sn .yourname .kindrow button:hover { background: #ffffff66; }
+.sn .yourname :is(.kindrow, .tabs) button[aria-pressed=true] { background: var(--navy); color: #fff; border-color: var(--navy); }
+.sn .yourname .want { grid-column: 1; align-self: end; }
+.sn .yourname .want p { font-weight: 500; font-size: clamp(21px, 1.8vw, 28px); letter-spacing: -.02em; margin-bottom: 14px; }
+.sn .yourname .want .btn { max-width: 100%; white-space: normal; text-align: center; padding-block: 10px; line-height: 1.25; overflow-wrap: anywhere; }
+.sn .yourname .want .fine { display: block; margin-top: 12px; color: #26405f; }
+.sn .yourname .want { position: relative; }
+.sn .yourname .lane { --body: clamp(190px, 17vw, 270px); --open: 1; right: 0; bottom: 0; }
+
+.sn .yourname .device { grid-column: 2; grid-row: 1 / 3; justify-self: center; width: 100%; max-width: clamp(318px, calc((100svh - 190px) * .51), 390px); }
+.sn .yourname .tabs { display: grid; grid-template-columns: repeat(4, auto); gap: 4px; padding: 4px; border-radius: 9px; background: #ffffff70; margin-bottom: 16px; }
+.sn .yourname .tabs button { min-height: 44px; border-radius: 6px; font-weight: 550; font-size: 15.5px; white-space: nowrap; }
+.sn .yourname .phone { position: relative; aspect-ratio: 372 / 730; border: 9px solid #0b111d; border-radius: 50px; background: #0b111d; box-shadow: 0 2px 3px #0b172840, 0 34px 60px -14px #0b172873; }
+.sn .yourname .scr { position: absolute; inset: 0; border-radius: 41px; overflow: hidden; background: #fff; display: flex; flex-direction: column; font-size: 16px; line-height: 1.35; animation: sn-scr .28s cubic-bezier(.2, .8, .3, 1); }
+@keyframes sn-scr { from { opacity: 0; transform: scale(.985); } }
+.sn .yourname .turn { display: block; width: 100%; height: 100%; object-fit: cover; background: #2c5479 center / cover; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.sn .yourname .turn:active { cursor: grabbing; }
+
+/* the video */
+.sn .yourname .lv-vid { color: #fff; }
+.sn .yourname .lv-vid .turn { position: absolute; inset: 0; }
+.sn .yourname .lv-vid::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#0b1728b0, #0b172800 34%, #0b172800 68%, #0b1728c0); }
+.sn .yourname .lv-vid > :not(.turn) { z-index: 1; }
+.sn .yourname .lv-vid .lv-line { position: absolute; left: 22px; right: 22px; top: 46px; font-weight: 650; font-size: 29px; line-height: 1.1; letter-spacing: -.03em; pointer-events: none; }
+.sn .yourname .lv-vid .lv-line span { display: inline-block; white-space: pre; animation: sn-word .34s both cubic-bezier(.2, .8, .3, 1); }
+@keyframes sn-word { from { opacity: 0; transform: translateY(12px); } }
+.sn .yourname .lv-vid .lv-drag { position: absolute; left: 50%; bottom: 128px; transform: translateX(-50%); padding: 9px 15px; border-radius: 20px; background: #0b1728b3; font-size: 15px; white-space: nowrap; pointer-events: none; transition: opacity .3s; }
+.sn .yourname .lv-vid .lv-drag.gone { opacity: 0; }
+.sn .yourname .lv-vid .lv-like { position: absolute; right: 12px; bottom: 122px; width: 50px; height: 50px; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
+.sn .yourname .lv-vid .lv-like svg { width: 32px; height: 32px; filter: drop-shadow(0 1px 4px #0b172899); }
+.sn .yourname .lv-vid .lv-like i { position: absolute; bottom: 12px; color: var(--sky); pointer-events: none; animation: sn-up 1.3s both ease-out; }
+@keyframes sn-up { from { opacity: 1; transform: scale(.6); } to { opacity: 0; transform: translateY(-190px) scale(1.15); } }
+.sn .yourname .lv-vid .lv-by { position: absolute; left: 20px; right: 20px; bottom: 24px; display: grid; gap: 10px; }
+.sn .yourname .lv-vid .lv-by b { font-size: 18px; overflow-wrap: anywhere; }
+.sn .yourname .lv-vid .lv-by button { min-height: 46px; border-radius: 8px; background: #ffffffeb; color: var(--night); font-weight: 550; }
+
+/* the ad, and the top of the chat */
+.sn .yourname .scr header { display: flex; align-items: center; gap: 11px; padding: 34px 18px 12px; }
+.sn .yourname .scr header i { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: #fff; font-style: normal; font-weight: 600; font-size: 19px; }
+.sn .yourname .scr header p { min-width: 0; line-height: 1.25; }
+.sn .yourname .scr header b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sn .yourname .scr header span { font-size: 14px; color: var(--soft); }
+.sn .yourname .lv-ad .copy { padding: 0 18px 12px; }
+.sn .yourname .lv-ad .pic { flex: 1; min-height: 0; }
+.sn .yourname .lv-ad .cta { display: grid; gap: 1px; margin: 14px 16px 22px; padding: 11px; border-radius: 9px; background: var(--navy); color: #fff; font-weight: 600; font-size: 18px; }
+.sn .yourname .lv-ad .cta small { font-weight: 400; font-size: 14px; color: #c3d6e8; }
+
+/* the chat */
+.sn .yourname .lv-chat { background: #e8eef4; }
+.sn .yourname .lv-chat header { background: #fff; }
+.sn .yourname .lv-chat .log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px; display: flex; flex-direction: column; gap: 8px; scrollbar-width: none; }
+.sn .yourname .lv-chat .log > :first-child { margin-top: auto; }
+.sn .yourname .lv-chat .log p { max-width: 84%; padding: 9px 13px; border-radius: 16px; overflow-wrap: anywhere; animation: sn-in .3s cubic-bezier(.2, .8, .3, 1); }
+.sn .yourname .lv-chat .us { align-self: flex-start; background: #fff; border-bottom-left-radius: 5px; }
+.sn .yourname .lv-chat .me { align-self: flex-end; background: var(--navy); color: #fff; border-bottom-right-radius: 5px; }
+.sn .yourname .lv-chat .dots { display: flex; gap: 5px; padding: 14px; }
+.sn .yourname .lv-chat .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); animation: sn-dot 1s infinite; }
+.sn .yourname .lv-chat .dots i:nth-child(2) { animation-delay: .15s; } .sn .yourname .lv-chat .dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes sn-dot { 0%, 60%, 100% { opacity: .3; } 30% { opacity: 1; } }
+.sn .yourname .lv-chat .quick { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; padding: 0 12px 10px; }
+.sn .yourname .lv-chat .quick button { min-height: 44px; padding: 5px 14px; border: 1.5px solid var(--blue); border-radius: 22px; background: #fff; color: #274f74; font-weight: 550; font-size: 15px; }
+.sn .yourname .lv-chat form { display: flex; gap: 8px; padding: 10px 12px 20px; background: #fff; }
+.sn .yourname .lv-chat form input { flex: 1; min-width: 0; height: 46px; padding: 0 16px; border: 1px solid #b9c5d2; border-radius: 23px; background: #fff; color: var(--night); font: 400 16px/1 'Instrument Sans SN', sans-serif; }
+.sn .yourname .lv-chat form button { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: var(--navy); color: #fff; }
+.sn .yourname .lv-chat form svg { width: 21px; height: 21px; }
+
+/* the website */
+.sn .yourname .lv-site { background: #fff; }
+.sn .yourname .lv-site .top3 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 34px 20px 12px; }
+.sn .yourname .lv-site .top3 b { font-weight: 650; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sn .yourname .lv-site .top3 span { font-size: 14px; color: var(--soft); }
+.sn .yourname .lv-site .face { position: relative; flex: 1; min-height: 0; overflow: hidden; color: #fff; }
+.sn .yourname .lv-site .face::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#0b1728a6, #0b172800 62%); }
+.sn .yourname .lv-site .face h3 { position: absolute; z-index: 1; left: 20px; right: 20px; top: 18px; font-size: 31px; line-height: 1.04; letter-spacing: -.035em; pointer-events: none; }
+.sn .yourname .lv-site > p { padding: 12px 20px 0; }
+.sn .yourname .lv-site .cal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; padding: 12px 20px 0; }
+.sn .yourname .lv-site .cal div { display: grid; gap: 6px; text-align: center; font-size: 15px; }
+.sn .yourname .lv-site .cal b { font-weight: 550; }
+.sn .yourname .lv-site .cal button { min-height: 44px; border-radius: 7px; background: #e3ebf3; font-weight: 550; transition: background-color .2s; }
+.sn .yourname .lv-site .cal button[aria-pressed=true] { background: var(--navy); color: #fff; }
+.sn .yourname .lv-site > .done { padding-bottom: 20px; }
+
+@media (min-width: 961px) { .sn .yourname .want > :is(p, .fine, .btn) { max-width: calc(100% - clamp(190px, 17vw, 270px) - 40px); } }
+.sn.home .actor .under { background: radial-gradient(closest-side, #1b365966, #1b365933 45%, #1b365900); }
+@media (max-width: 960px) {
+  .sn .yourname .wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 26px; }
+  .sn .yourname .device { max-width: 372px; }
+  .sn .yourname .device, .sn .yourname .want { grid-column: 1; grid-row: auto; }
+  .sn .yourname .lane { display: none; }
+}
+@media (max-width: 760px) {
+  .sn .yourname { padding-block: 48px 56px; }
+  .sn .yourname .lead { margin: 12px 0 20px; }
+  .sn .yourname .ask2 input { height: 60px; font-size: 22px; }
+  .sn .yourname .kindrow { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); max-width: none; }
+  .sn .yourname .want .btn { width: 100%; }
+}
