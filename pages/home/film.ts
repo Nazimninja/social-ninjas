@@ -34,10 +34,10 @@ export function makeFilm(box: HTMLElement, tall: boolean, signal: AbortSignal, d
   });
 
   /* put a clip on top. Rejects when the device does not allow films to play by themselves. Answers false if something newer came first */
-  const show = async (name: string, o: { loop?: boolean; fade?: number; wipe?: (v: HTMLVideoElement) => Promise<unknown> } = {}) => {
+  const show = async (name: string, o: { loop?: boolean; at?: number; fade?: number; wipe?: (v: HTMLVideoElement) => Promise<unknown> } = {}) => {
     const mine = ++turn, v = await get(name);
     if (mine !== turn || signal.aborted) return false;
-    v.loop = !!o.loop; if (v.currentTime > 0) v.currentTime = 0;
+    v.loop = !!o.loop; const from = o.at ?? 0; if (Math.abs(v.currentTime - from) > .01) v.currentTime = from;
     await v.play();
     await drawn(v);
     if (mine !== turn || signal.aborted) { if (v !== now) v.pause(); return false; }

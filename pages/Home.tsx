@@ -3,9 +3,9 @@ import SEO from '../components/SEO';
 import SitePage from '../components/site/SitePage';
 import HomeView from './home/HomeView';
 import { startHero } from './home/hero';
-import { startHouse } from './home/house';
+import { startRide } from './home/ride';
 
-const start = (root: HTMLElement) => { const stops = [startHero(root), startHouse(root)]; return () => stops.forEach(f => f()); };
+const start = (root: HTMLElement) => { const stops = [startHero(root), startRide(root)]; return () => stops.forEach(f => f()); };
 
 const Home: React.FC = () => (
   <SitePage start={start}>
